@@ -5,7 +5,7 @@
  * 기준 구현: scripts/check_model.py 의 dmax / project (결과가 같아야 한다)
  * 먼저 js/convert.js를 불러와야 한다 (학점 가중 평균을 같이 쓴다).
  *
- * 1단계에서는 계산만 만든다. 시나리오 화면(B·C 탭)은 5단계에서 붙인다.
+ * 시나리오 화면(B·C 탭)은 js/ui-scenario.js에 있다. 비교표는 compare, 다음 학기 추천은 nextTarget.
  */
 (function (root) {
   'use strict';
@@ -27,6 +27,7 @@
   const BEST_GRADE = 1.0; // 5등급제에서 가장 좋은 평균
   const TOTAL_SEMESTERS = 5; // 수시 반영 학기: 1-1, 1-2, 2-1, 2-2, 3-1
   const DEFAULT_STEP = 0.15; // '꾸준한 상승' 기본 학기당 상승폭
+  const STEP_RANGE = { min: 0.05, max: 0.5, step: 0.05 }; // '꾸준한 상승' 슬라이더 범위와 눈금
   // 2.7 − 0.7 같은 계산이 1.9999999…가 되어 표의 칸이 바뀌는 일을 막는 아주 작은 여유
   const EPS = 1e-9;
 
@@ -37,6 +38,7 @@
     ceiling: '남은 학기 전부 1등급 (이론상 최대)',
     custom: '직접 설정',
   };
+  const ORDER = ['keep', 'steady', 'max', 'custom', 'ceiling']; // 화면과 비교표의 순서
 
   function convertApi() {
     if (root.GC && root.GC.convert) return root.GC.convert;
@@ -129,13 +131,89 @@
     };
   }
 
+  /**
+   * project에 넘길 5학기 학점 칸.
+   * 끝난 학기 모두에 학점이 있을 때만 쓰고, 남은 학기는 끝난 학기 학점의 평균으로 본다 (CLAUDE.md 3-4, 3-6과 같은 약속).
+   * 하나라도 없으면 null = 모든 학기를 같은 비중으로.
+   */
+  function creditsFor(doneCredits, doneCount) {
+    if (!Array.isArray(doneCredits) || doneCount < 1 || doneCredits.length !== doneCount) return null;
+    if (!doneCredits.every((c) => isNum(c) && c > 0)) return null;
+    const avg = doneCredits.reduce((s, c) => s + c, 0) / doneCount;
+    const out = doneCredits.slice();
+    while (out.length < TOTAL_SEMESTERS) out.push(avg);
+    return out;
+  }
+
+  function customReady(done, custom) {
+    if (!Array.isArray(custom)) return false;
+    for (let i = 0; i < TOTAL_SEMESTERS - done.length; i++) {
+      if (!isNum(custom[i])) return false;
+    }
+    return true;
+  }
+
+  /**
+   * 시나리오 비교표: ORDER 순서로 시나리오마다 project 결과를 낸다.
+   * 직접 설정 값이 남은 학기 수만큼 다 있지 않으면 그 줄의 result는 null이다.
+   *
+   * @param {number[]} done  완료한 학기의 5등급 평균
+   * @param {object}   [opts] project와 같다 (step, custom, credits). mode는 쓰지 않는다.
+   * @returns {Array<{mode: string, label: string, result: object|null}>}
+   */
+  function compare(done, opts) {
+    const o = opts || {};
+    return ORDER.map((mode) => ({
+      mode: mode,
+      label: MODES[mode],
+      result: mode === 'custom' && !customReady(done, o.custom) ? null : project(done, Object.assign({}, o, { mode: mode })),
+    }));
+  }
+
+  /**
+   * 다음 학기 도전 내신 (C탭).
+   * 추천 목표 = 최대 도전의 첫 남은 학기 = max(1.0, 마지막 학기 − dmax(마지막 학기)).
+   * target(사용자가 고친 목표, 생략하면 추천 목표)을 받았을 때의 누적 평균도 낸다.
+   *
+   * @param {number[]} done  완료한 학기의 5등급 평균 (1~4개)
+   * @param {object}   [opts] target, credits(creditsFor의 5칸, 생략하면 같은 비중)
+   * @returns {{last, up, suggested, target, current, next, semesters}}
+   *   up = dmax(마지막 학기), semesters = 목표 학기까지 쌓인 학기 수(환산의 n). 평균은 반올림하지 않는다.
+   */
+  function nextTarget(done, opts) {
+    const o = opts || {};
+    const credits = o.credits || [];
+    if (Array.isArray(done) && done.length >= TOTAL_SEMESTERS) {
+      throw new Error('남은 학기가 없어 다음 학기 목표를 정할 수 없습니다.');
+    }
+    const max = project(done, { mode: 'max', credits: credits }); // 완료 학기 검사도 여기서 한다
+    const n = done.length;
+    const target = o.target == null ? max.semesters[n] : o.target;
+    if (!isNum(target)) throw new TypeError('다음 학기 목표가 숫자가 아닙니다: ' + target);
+    return {
+      last: done[n - 1],
+      up: dmax(done[n - 1]),
+      suggested: max.semesters[n],
+      target: target,
+      current: max.current,
+      next: convertApi().weightedAverage(done.concat([target]), credits.slice(0, n + 1)),
+      semesters: n + 1,
+    };
+  }
+
   const api = {
     DMAX_TABLE: DMAX_TABLE,
     TOTAL_SEMESTERS: TOTAL_SEMESTERS,
+    BEST_GRADE: BEST_GRADE,
     DEFAULT_STEP: DEFAULT_STEP,
+    STEP_RANGE: STEP_RANGE,
     MODES: MODES,
+    ORDER: ORDER,
     dmax: dmax,
     project: project,
+    creditsFor: creditsFor,
+    compare: compare,
+    nextTarget: nextTarget,
   };
 
   const GC = (root.GC = root.GC || {});

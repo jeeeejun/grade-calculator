@@ -1429,3 +1429,1191 @@ h2[tabindex="-1"]:focus {
   padding: 4px 0;
   border-top: 1px solid var(--line);
 }
+
+/* ===========================================================================
+   목표 학과 계획(goal.html) · 두 페이지 사이 링크
+   =========================================================================== */
+
+/* 맨 위 페이지 링크: 지금 페이지는 aria-current로 표시 */
+.page-nav {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.page-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-nav a:hover {
+  color: var(--accent);
+}
+
+.page-nav a[aria-current="page"] {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.page-nav a:focus-visible,
+.input-box > summary:focus-visible,
+.example-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 그래프·계획 색 (색과 함께 선 모양도 달리한다) */
+:root {
+  --c-keep: #7d8494;
+  --c-steady: #11703a;
+  --c-max: #d9480f;
+  --c-target: #2f54eb;
+  --c-custom: #9c36b5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-keep: #8b93a5;
+    --c-steady: #6fd697;
+    --c-max: #ff922b;
+    --c-target: #8aa2ff;
+    --c-custom: #e599f7;
+  }
+}
+
+/* 1. 목표 고르기 */
+.goal-form {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+
+@media (min-width: 560px) {
+  .goal-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+
+.goal-results {
+  margin-top: 4px;
+}
+
+.example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.example-btn {
+  min-height: 40px;
+  padding: 4px 16px;
+  border-radius: 999px;
+}
+
+.median-line {
+  margin-top: 10px;
+}
+
+.median-line .btn-text,
+.uc-pick {
+  color: var(--accent);
+}
+
+.median-line .btn-text {
+  padding-left: 0;
+}
+
+.opt:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.opt:disabled:hover {
+  border-color: var(--line-strong);
+}
+
+.target-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  margin: 8px 0 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--accent-bg);
+}
+
+.tc-text {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+
+.tc-name {
+  margin: 0 0 2px;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.target-card .btn {
+  flex: none;
+}
+
+/* 2. 내 내신: 계산기와 같은 입력을 접었다 펴는 상자 안에 */
+.input-box {
+  margin-top: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.input-box > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.input-box > summary::-webkit-details-marker {
+  display: none;
+}
+
+.input-box > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.input-box[open] > summary {
+  border-bottom: 1px solid var(--line);
+  border-radius: 10px 10px 0 0;
+}
+
+.input-box[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.embedded-input {
+  padding: 12px 14px 14px;
+}
+
+/* 3. 앞으로 필요한 내신 */
+.target-line {
+  margin: 0 0 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.need-stats .label .chip {
+  margin-left: 2px;
+  font-size: 0.75rem;
+  vertical-align: 1px;
+}
+
+.verdict {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict.good {
+  border-left-color: var(--pass);
+  background: var(--pass-bg);
+}
+
+.verdict.mid {
+  border-left-color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.verdict.hard,
+.verdict.bad {
+  border-left-color: var(--fail);
+  background: var(--fail-bg);
+}
+
+.path-box {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.path-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+  margin: 6px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.path-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: var(--accent-bg);
+}
+
+.path-list .k,
+.path-list .u {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.path-list .k {
+  font-weight: 600;
+}
+
+.path-list .v {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. 상승 곡선 */
+.chart-box {
+  margin: 12px 0 4px;
+}
+
+.chart-cap {
+  margin: 0 0 4px;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.chart .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart .tick {
+  fill: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .tick.done {
+  fill: var(--text);
+  font-weight: 700;
+}
+
+.ser-done,
+.sw-done {
+  --c: var(--text);
+}
+
+.ser-keep,
+.sw-keep {
+  --c: var(--c-keep);
+}
+
+.ser-steady,
+.sw-steady {
+  --c: var(--c-steady);
+}
+
+.ser-max,
+.sw-max {
+  --c: var(--c-max);
+}
+
+.ser-target,
+.sw-target {
+  --c: var(--c-target);
+}
+
+.ser-custom,
+.sw-custom {
+  --c: var(--c-custom);
+}
+
+.sw-ceiling {
+  --c: var(--line-strong);
+}
+
+.chart .ser polyline {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart .ser-done polyline {
+  stroke-width: 3;
+}
+
+.chart .ser-keep polyline {
+  stroke-dasharray: 1 5;
+}
+
+.chart .ser-target polyline {
+  stroke-dasharray: 7 5;
+}
+
+.chart .ser circle {
+  fill: var(--card);
+  stroke: var(--c);
+  stroke-width: 2;
+}
+
+.chart .ser-done circle {
+  fill: var(--c);
+}
+
+/* 선 모양 견본: 그래프와 같은 색·모양 */
+.sw {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 0;
+  border-top: 3px solid var(--c);
+  vertical-align: middle;
+}
+
+.sw-keep {
+  border-top-style: dotted;
+}
+
+.sw-target {
+  border-top-style: dashed;
+}
+
+.line-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.line-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sub-title {
+  margin-top: 20px;
+}
+
+.plan-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-row {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.plan-row.is-reach {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.pr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pr-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-width: 0;
+}
+
+.pr-note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.pr-sems,
+.pr-line {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-flag {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.custom-box {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.custom-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.custom-field {
+  min-width: 0;
+}
+
+.custom-field .input {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 칸 아래 안내가 두 줄이 되어도 줄 간격이 벌어지지 않게 (계산기 B·목표 계획 페이지가 같이 씀).
+   :not([hidden]) — display를 정하면 hidden 속성이 무시되므로 숨긴 빈 안내는 건드리지 않는다 */
+.custom-field .field-msg:not([hidden]) {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.custom-box .btn-text {
+  margin-top: 4px;
+}
+
+.custom-out {
+  margin-top: 10px;
+}
+
+.custom-result {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-result .chip {
+  vertical-align: 1px;
+}
+
+/* 상승폭 근거와 한계 */
+.evidence {
+  margin-top: 16px;
+}
+
+.evidence[open] {
+  padding-bottom: 12px;
+}
+
+.warn-box {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.step-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.step-table caption {
+  padding-bottom: 6px;
+  text-align: left;
+}
+
+.step-table th,
+.step-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.step-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.step-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.evidence h4 {
+  margin: 14px 0 6px;
+  font-size: 0.9375rem;
+}
+
+/* 5. 이 계획으로 노려 볼 학과 */
+.seg-plan,
+.seg-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 560px) {
+  .seg-plan {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.seg-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.seg + .filter-label {
+  margin-top: 12px;
+}
+
+.rec-basis {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--accent-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit-card.is-target {
+  background: var(--accent-bg);
+}
+
+.tag-target {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+
+.uc-pick {
+  min-height: 40px;
+  padding: 6px 0 0;
+}
+
+.result-stats .big-stat.is-text .value {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+/* ===========================================================================
+   5단계: 계산 방식 탭(A·B·C) · 시나리오 비교 · 다음 학기 도전 내신
+   =========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 탭: 좁은 화면에서는 글자를 두세 줄로 */
+.rtabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 4px 0 14px;
+}
+
+/* .tabs가 display: grid라 hidden 속성만으로는 숨겨지지 않는다 (데이터를 못 불러왔을 때 탭을 숨김) */
+.rtabs[hidden] {
+  display: none;
+}
+
+.rtab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 72px;
+  padding: 8px 4px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.rtab-key {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.rtab[aria-selected="true"] .rtab-key {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (min-width: 560px) {
+  .rtab {
+    flex-direction: row;
+    justify-content: center;
+    min-height: 48px;
+    font-size: 0.9375rem;
+  }
+}
+
+/* 판정에 쓴 값 */
+.basis-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 2px 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--accent-bg);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.basis-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.basis-line b {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.basis-line .rtab-key {
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  color: var(--on-accent);
+  vertical-align: 1px;
+}
+
+.scn {
+  margin-bottom: 14px;
+}
+
+.scn-notice .btn {
+  margin-top: 4px;
+}
+
+.warn-line {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.875rem;
+}
+
+/* B. 시나리오 비교표 */
+.cmp-wrap {
+  margin-top: 12px;
+}
+
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp-table caption {
+  padding-bottom: 6px;
+  text-align: left;
+}
+
+.cmp-title {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cmp-hint {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.cmp-table th,
+.cmp-table td {
+  padding: 6px 3px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cmp-table thead th {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  vertical-align: bottom;
+}
+
+.cmp-table .num {
+  text-align: center;
+}
+
+.cmp-table .cmp-first {
+  text-align: left;
+}
+
+.cmp-group {
+  border-bottom-color: var(--line-strong);
+}
+
+.cmp-table thead .lv-h {
+  font-weight: 700;
+}
+
+.lv-h.lv-safe {
+  color: var(--pass);
+}
+
+.lv-h.lv-fit {
+  color: var(--accent);
+}
+
+.lv-h.lv-reach {
+  color: var(--warn);
+}
+
+.lv-h.lv-challenge {
+  color: var(--fail);
+}
+
+.cmp-table tbody tr {
+  cursor: pointer;
+}
+
+.cmp-table tbody tr:hover {
+  background: var(--bg);
+}
+
+.cmp-table tbody tr.is-on {
+  background: var(--accent-bg);
+}
+
+.cmp-table tbody tr.is-on .cmp-first {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.cmp-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-left: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cmp-pick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.cmp-pick input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cmp-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.cmp-sub {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cmp-sub.is-ref {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.cmp-sub.is-warn {
+  color: var(--fail);
+  font-weight: 600;
+}
+
+.cmp-table .cmp-nine {
+  font-weight: 700;
+}
+
+.cmp-table tr.is-on .cmp-nine {
+  color: var(--accent);
+}
+
+.cmp-table td.zero {
+  color: var(--muted);
+}
+
+.cmp-note {
+  margin-top: 6px;
+}
+
+/* B. 고른 시나리오 */
+.scn-detail {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.scn-detail > .custom-box,
+.scn-detail > .step-box,
+.scn-detail > .max-box,
+.scn-detail > .warn-box {
+  margin: 10px 0;
+}
+
+.step-box {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.step-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.step-head .filter-label {
+  margin-bottom: 0;
+}
+
+.step-out {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.range {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.range-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rise-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rise-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rise-list .rise-v {
+  font-weight: 700;
+}
+
+.max-box .dmax-box,
+.assume .dmax-box {
+  margin-top: 4px;
+}
+
+.step-table tr.is-on td {
+  background: var(--accent-bg);
+  font-weight: 700;
+}
+
+.tag-now {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
+/* 학기 띠: 끝난 학기는 회색, 시나리오로 채운 학기는 점선 */
+.sem-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0 4px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sem-strip li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  line-height: 1.3;
+}
+
+.sem-strip li.done {
+  background: var(--bg);
+}
+
+.sem-strip li.future {
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+}
+
+.sem-strip .k,
+.sem-strip .t {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.sem-strip .v {
+  font-size: 1rem;
+}
+
+/* C. 다음 학기 도전 내신 */
+.target-eq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 4px;
+  margin: 10px 0 6px;
+}
+
+.eq-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--bg);
+  text-align: center;
+}
+
+.eq-box .label {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.eq-box .value {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.eq-box.is-assume {
+  border: 1px dashed var(--warn);
+}
+
+.eq-tag {
+  display: block;
+  width: fit-content;
+  margin: 2px auto 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.eq-box.is-result {
+  background: var(--accent-bg);
+}
+
+.eq-box.is-result .value {
+  color: var(--accent);
+}
+
+.eq-op {
+  align-self: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.target-field {
+  margin: 14px 0;
+}
+
+.target-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.target-input {
+  width: 112px;
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.target-field .field-msg {
+  margin-top: 4px;
+}
+
+.nn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nn-table caption {
+  padding-bottom: 6px;
+  text-align: left;
+}
+
+.nn-table th,
+.nn-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.nn-table thead th {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  vertical-align: bottom;
+}
+
+.nn-table small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.nn-table .num {
+  text-align: right;
+}
+
+.nn-table .to {
+  background: var(--accent-bg);
+  font-weight: 700;
+}
+
+.nn-table tbody th {
+  font-weight: 600;
+}
+
+.nn-table tbody th small {
+  display: inline;
+  margin-left: 4px;
+  color: var(--muted);
+}
+
+.delta {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.delta.better {
+  color: var(--pass);
+}
+
+.delta.worse {
+  color: var(--fail);
+}
+
+.delta.same {
+  color: var(--muted);
+}
+
+.assume {
+  margin-top: 12px;
+}

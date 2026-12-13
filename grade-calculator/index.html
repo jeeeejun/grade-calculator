@@ -6,10 +6,14 @@
   <title>내신 등급 계산기</title>
   <meta name="description" content="5등급제 내신 평균을 9등급제로 환산하고 갈 수 있는 대학·학과를 찾아보는 계산기">
   <!-- ?v=숫자: 단계마다 올려서 브라우저가 예전 CSS·JS를 쓰지 않게 한다 -->
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
   <header class="site-header">
+    <nav class="page-nav" aria-label="페이지">
+      <a href="index.html" aria-current="page">내신 계산기</a>
+      <a href="goal.html">목표 학과 계획</a>
+    </nav>
     <h1>내신 등급 계산기</h1>
     <p class="lead">5등급제 내신 평균을 9등급제로 환산하고, 갈 수 있는 대학·학과를 찾아봐요.</p>
     <p id="data-status" class="data-status small" data-state="loading" aria-live="polite">데이터를 불러오는 중…</p>
@@ -37,20 +41,21 @@
 
   <footer class="site-footer">
     <p class="disclaimer">이 계산기의 결과는 예상치이며 실제 합격을 보장하지 않습니다.</p>
-    <p class="small"><a href="test.html">계산 검증 페이지 보기</a></p>
+    <p class="small"><a href="goal.html">목표 학과 계획 보기</a> · <a href="test.html">계산 검증 페이지 보기</a></p>
   </footer>
 
-  <script src="js/dom.js?v=4"></script>
-  <script src="js/data.js?v=4"></script>
-  <script src="js/convert.js?v=4"></script>
-  <script src="js/scenario.js?v=4"></script>
-  <script src="js/grades.js?v=4"></script>
-  <script src="js/storage.js?v=4"></script>
-  <script src="js/judge.js?v=4"></script>
-  <script src="js/dept-search.js?v=4"></script>
-  <script src="js/ui-input.js?v=4"></script>
-  <script src="js/ui-dept.js?v=4"></script>
-  <script src="js/ui-result.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/dom.js?v=7"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/convert.js?v=7"></script>
+  <script src="js/scenario.js?v=7"></script>
+  <script src="js/grades.js?v=7"></script>
+  <script src="js/storage.js?v=7"></script>
+  <script src="js/judge.js?v=7"></script>
+  <script src="js/dept-search.js?v=7"></script>
+  <script src="js/ui-input.js?v=7"></script>
+  <script src="js/ui-dept.js?v=7"></script>
+  <script src="js/ui-scenario.js?v=7"></script>
+  <script src="js/ui-result.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

@@ -2,7 +2,8 @@
  * test.js — test.html에서 쓰는 검증 (CLAUDE.md "검증 기준" 표)
  *
  * run(data)는 화면과 상관없이 결과만 계산한다. render는 그 결과를 표로 그린다.
- * 먼저 js/dom.js, data.js, convert.js, scenario.js, grades.js, storage.js, judge.js, dept-search.js를 불러와야 한다.
+ * 먼저 js/dom.js, data.js, convert.js, scenario.js, grades.js, storage.js, judge.js, plan.js, dept-search.js, ui-scenario.js를 불러와야 한다.
+ * (6단계 점검은 화면 코드 ui-scenario.js를 페이지에 붙이지 않고 만들어 보므로 브라우저에서만 돈다)
  */
 (function (root) {
   'use strict';
@@ -888,11 +889,624 @@
     },
   ];
 
-  /** 점검 목록 실행 (각 점검은 data를 받아도 되고 안 받아도 된다) */
-  function runCases(cases, data) {
+  // ---------------------------------------------------------------------------
+  // 5단계: 목표 계획 (goal.html)
+  // js/plan.js(목표 역산·상승 곡선), data/growth.json(상승폭 추정), js/dept-search.js findUnits(목표 찾기),
+  // js/storage.js(두 페이지가 같은 내신을 씀). CLAUDE.md 3-6, 3-7
+  // ---------------------------------------------------------------------------
+  const P = () => root.GC.plan;
+  const f3 = (x) => C().fmt(x, 3);
+  const f2s = (list) => list.map((v) => C().fmt2(v)).join(' → ');
+
+  function sameList(xs, ys) {
+    return xs.length === ys.length && xs.every((x, i) => near(x, ys[i], EXACT));
+  }
+
+  /** 자료에서 대학(·학과) 찾기. 없으면 오류를 던져 그 점검이 실패로 보이게 한다. */
+  function unitByName(data, univName, deptName) {
+    const U = data.universities.universities;
+    const u = U.findIndex((x) => x.name === univName);
+    if (u < 0) throw new Error('자료에 ' + univName + '이(가) 없음');
+    if (deptName == null) return { u: u, univ: U[u], d: null, dept: null };
+    const d = U[u].depts.findIndex((x) => x.name === deptName);
+    if (d < 0) throw new Error('자료에 ' + univName + ' ' + deptName + '이(가) 없음');
+    return { u: u, univ: U[u], d: d, dept: U[u].depts[d] };
+  }
+
+  /** 점검이 따로 계산한 상승 곡선: 직전 g → max(1.0, g − 폭), 폭은 growth.json에서 g가 min 이상인 첫 칸 */
+  function curveByHand(last, n, steps) {
+    const out = [];
+    let g = last;
+    for (let k = 0; k < n; k++) {
+      const row = steps.filter((s) => g >= s.min - EPS)[0] || steps[steps.length - 1];
+      g = Math.max(1, g - row.step);
+      out.push(g);
+    }
+    return out;
+  }
+
+  function planName(growth, id) {
+    const fixed = { ceiling: '남은 학기 전부 1.0', done: '이미 끝남', impossible: '닿는 계획 없음' };
+    return fixed[id] || P().effortOf(growth, id).label;
+  }
+
+  /** 전형마다 자료에 나오는 70%컷 값 (같은 값은 한 번만) */
+  function cutValues(data, trackId) {
+    const field = JG().getTrack(trackId).cut;
+    const seen = {};
+    data.universities.universities.forEach((u) => {
+      u.depts.forEach((d) => {
+        if (typeof d[field] === 'number') seen[d[field]] = true;
+      });
+    });
+    return Object.keys(seen).map(Number).sort((a, b) => a - b);
+  }
+
+  const GOAL_TRACKS = ['gyogwa', 'jonghap', 'jonghap2'];
+
+  const STEP5_CASES = [
+    {
+      name: '남은 학기에 받아야 할 평균(손 계산): 2.0·2.0이 끝나고 최종 1.60이 목표면 남은 3학기 1.333 · 학점 10·30으로 2.0·1.0이면 최종 1.20까지 남은 학기 1.167',
+      run: () => {
+        const b1 = P().basis([2.0, 2.0]);
+        const n1 = P().futureNeeded(b1, 1.6);
+        const b2 = P().basis([2.0, 1.0], [10, 30]);
+        const n2 = P().futureNeeded(b2, 1.2);
+        const back = P().finalAverage(b2, [n2, n2, n2]);
+        const finished = P().futureNeeded(P().basis([1.2, 1.2, 1.2, 1.2, 1.2]), 1.2);
+        const pass = near(n1, 4 / 3, EXACT) && near(b2.current, 1.25, EXACT) && near(b2.futureWeight, 20, EXACT) &&
+          near(n2, 70 / 60, EXACT) && near(back, 1.2, EXACT) && finished === null;
+        return {
+          pass: pass,
+          detail: '남은 3학기 ' + f3(n1) + ' · 학점 반영 누적 ' + f3(b2.current) + ', 남은 학기도 ' + b2.futureWeight + '학점으로 보고 ' + f3(n2) +
+            ' (그대로 받으면 최종 ' + f3(back) + ') · 5학기가 다 끝나면 ' + (finished === null ? '계산 안 함' : f3(finished)),
+        };
+      },
+    },
+    {
+      name: '목표값은 넘지 않게 내림: 1.2349 → 1.23, 1.13 → 1.13 (소수 계산 오차 112.999…로 1.12가 되지 않음)',
+      run: () => {
+        const a = P().floor2(1.2349);
+        const b = P().floor2(1.13);
+        const c = P().floor2(0.29 + 1);
+        return { pass: a === 1.23 && b === 1.13 && c === 1.29, detail: '1.2349 → ' + a + ' · 1.13 → ' + b + ' · 1.29 → ' + c };
+      },
+    },
+    {
+      name: '목표 경로(3-6 예시): 직전 2.20, 남은 3학기, 필요 1.80 → 학기마다 0.20씩 2.00 → 1.80 → 1.60 · 1.0 아래로는 안 내려감 · 1.0보다 좋아야 하면 경로 없음',
+      run: () => {
+        const b = P().basis([2.3, 2.2]);
+        const a = P().pathTo(b, 1.8);
+        const flat = P().pathTo(b, 2.5);
+        const clamp = P().pathTo(P().basis([1.5, 1.4]), 1.05);
+        const none = P().pathTo(b, 0.9);
+        const pass = !!a && a.kind === 'rise' && near(a.step, 0.2, EXACT) && sameList(a.future, [2.0, 1.8, 1.6]) &&
+          !!flat && flat.kind === 'flat' && sameList(flat.future, [2.5, 2.5, 2.5]) &&
+          !!clamp && near(clamp.step, 0.25, EXACT) && sameList(clamp.future, [1.15, 1.0, 1.0]) && none === null;
+        return {
+          pass: pass,
+          detail: '필요 1.80 → ' + (a ? f2s(a.future) + ' (학기당 ' + f2(a.step) + ')' : '없음') +
+            ' · 필요 2.50(직전보다 나빠도 됨) → ' + (flat ? f2s(flat.future) : '없음') +
+            ' · 직전 1.40, 필요 1.05 → ' + (clamp ? f2s(clamp.future) + ' (학기당 ' + f2(clamp.step) + ')' : '없음') +
+            ' · 필요 0.90 → ' + (none === null ? '경로 없음' : '경로가 나옴'),
+        };
+      },
+    },
+    {
+      name: '목표 역산(실제 학과): 서울시립대 통계학과 교과 70%컷 1.97, 1-1 1.50 · 1-2 1.45 · 2-1 1.40 → 남은 두 학기 평균 1.28 이하, ‘꾸준한 노력’(1.32 → 1.24)이면 컷에 닿음',
+      run: (data, growth) => {
+        const t = unitByName(data, '서울시립대', '통계학과');
+        const sum = G().summarize(avgState({ '1-1': ['1.50'], '1-2': ['1.45'], '2-1': ['1.40'] }));
+        const b = P().basis(sum.done, sum.doneCredits);
+        const cut = P().cutOf(t.univ, t.dept, 'gyogwa');
+        const g = P().goal(b, cut, 'gyogwa', data.conversion, growth);
+        const t0 = g.targets[0];
+        const steady = g.plans.filter((p) => p.id === 'steady')[0];
+        const pass = cut === t.dept.g && cut === 1.97 && b.remaining === 2 && t0.status === 'improve' &&
+          P().floor2(t0.need) === 1.28 && g.reach === 'steady' && t0.reach === 'steady' &&
+          steady.future.map(P().floor2).join() === '1.32,1.24' && steady.judge.d <= EPS;
+        return {
+          pass: pass,
+          detail: '70%컷 ' + f2(cut) + ' → 5학기 최종 ' + f3(t0.final) + ' 이하 → 남은 학기 평균 ' + C().fmt2(P().floor2(t0.need)) +
+            ' 이하 · 닿는 가장 쉬운 계획: ' + planName(growth, g.reach) + ' (' + f2s(steady.future) + ', 환산 ' + f2(steady.judge.x) + ')',
+        };
+      },
+    },
+    {
+      name: '안 되는 목표는 안 된다고 함: 같은 학과에서 1.60 · 1.50 · 1.40이면 ‘안정’은 남은 학기를 1.0보다 좋게 받아야 해서 불가능, ‘컷’은 최대 노력으로 닿음',
+      run: (data, growth) => {
+        const t = unitByName(data, '서울시립대', '통계학과');
+        const b = P().basis([1.6, 1.5, 1.4]);
+        const g = P().goal(b, t.dept.g, 'gyogwa', data.conversion, growth);
+        const t0 = g.targets[0];
+        const t1 = g.targets[1];
+        const pass = t0.status === 'improve' && t0.reach === 'max' && t1.status === 'impossible' && t1.need < 1 && t1.path === null &&
+          t1.reach === 'impossible' && t1.level === 'safe' && t0.level === 'fit';
+        return {
+          pass: pass,
+          detail: JG().levelLabel(t0.level) + '(컷): 남은 학기 ' + f3(t0.need) + ' 이하, ' + planName(growth, t0.reach) + ' · ' +
+            JG().levelLabel(t1.level) + ': 남은 학기 ' + f3(t1.need) + ' 이하 → ' + (t1.status === 'impossible' ? '불가능' : t1.status) + ', ' + planName(growth, t1.reach),
+        };
+      },
+    },
+    {
+      name: '목표선 경계: 계산한 5학기 최종 평균 상한까지는 목표 안, 0.000001만 나빠도 밖 (자료의 모든 70%컷 · 교과·종합·종합 2)',
+      run: (data) => {
+        const conv = data.conversion;
+        const bad = [];
+        let checked = 0;
+        GOAL_TRACKS.forEach((trackId) => {
+          const maxDs = [0, JG().rulesFor(trackId)[0].max];
+          cutValues(data, trackId).forEach((cut) => {
+            maxDs.forEach((maxD) => {
+              const F = P().maxFinalFor(cut, maxD, conv);
+              const d = (f) => P().judgeFinal(f, cut, trackId, conv).d;
+              let ok;
+              if (F === null) ok = d(1) > maxD + EPS;
+              else if (F >= 5 - EPS) ok = d(5) <= maxD + EPS;
+              else ok = d(F) <= maxD + EPS && d(F + 1e-6) > maxD + EPS;
+              checked++;
+              if (!ok) bad.push(trackId + ' 컷 ' + f2(cut) + ' d ≤ ' + f2(maxD));
+            });
+          });
+        });
+        return { pass: checked > 0 && bad.length === 0, detail: bad.length ? '안 맞음: ' + bad.slice(0, 5).join(', ') : '컷 × 목표선 ' + checked + '가지 모두 맞음' };
+      },
+    },
+    {
+      name: '화면에 보이는 값(소수 둘째 자리 내림)을 그대로 받아도 목표에 닿음: 목표 경로 · 남은 학기 평균 모두',
+      run: (data, growth) => {
+        const conv = data.conversion;
+        const doneList = [[2.4], [2.1, 1.9], [1.8, 1.7, 1.6], [1.6, 1.5, 1.45, 1.4], [3.2, 2.9]];
+        const bad = [];
+        let checked = 0;
+        GOAL_TRACKS.forEach((trackId) => {
+          const cuts = cutValues(data, trackId).filter((c, i) => i % 11 === 0);
+          cuts.forEach((cut) => {
+            doneList.forEach((done) => {
+              const b = P().basis(done);
+              P().goal(b, cut, trackId, conv, growth).targets.forEach((t) => {
+                if (t.status !== 'improve') return;
+                const shown = t.path.future.map(P().floor2);
+                const viaPath = P().customPlan(b, shown, cut, trackId, conv).judge.d;
+                const flatNeed = done.length < 5 ? P().customPlan(b, shown.map(() => P().floor2(t.need)), cut, trackId, conv).judge.d : null;
+                checked++;
+                if (viaPath > t.maxD + EPS || (flatNeed !== null && flatNeed > t.maxD + EPS)) bad.push(trackId + ' 컷 ' + f2(cut) + ' [' + done.join(', ') + ']');
+              });
+            });
+          });
+        });
+        return { pass: checked > 0 && bad.length === 0, detail: bad.length ? '안 맞음: ' + bad.slice(0, 5).join(', ') : '올려야 하는 목표 ' + checked + '가지 모두 닿음' };
+      },
+    },
+    {
+      name: '상승 곡선(3-7): 유지는 지금 누적 평균, 꾸준한·최대 노력은 직전 학기에서 growth.json 폭만큼, 이론상 최대는 모두 1.0',
+      run: (data, growth) => {
+        const b = P().basis([2.3, 2.2]);
+        const keep = P().curve(b, 'keep', growth);
+        const steady = P().curve(b, 'steady', growth);
+        const max = P().curve(b, 'max', growth);
+        const ceil = P().curve(b, 'ceiling', growth);
+        const pass = sameList(keep.future, [2.25, 2.25, 2.25]) &&
+          sameList(steady.future, curveByHand(2.2, 3, P().effortOf(growth, 'steady').steps)) &&
+          sameList(max.future, curveByHand(2.2, 3, P().effortOf(growth, 'max').steps)) &&
+          sameList(ceil.future, [1, 1, 1]) && near(steady.final, P().finalAverage(b, steady.future), EXACT) &&
+          P().curve(P().basis([]), 'steady', growth) === null;
+        return {
+          pass: pass,
+          detail: '1-1 2.30 · 1-2 2.20 → 유지 ' + f2s(keep.future) + ' · 꾸준한 노력 ' + f2s(steady.future) + ' · 최대 노력 ' + f2s(max.future) + ' · 이론상 최대 ' + f2s(ceil.future),
+        };
+      },
+    },
+    {
+      name: '상승 곡선은 나빠지지 않음: 직전 학기 1.0~5.0(0.1 간격) × 남은 1~4학기 모두 1.0 이상, 학기마다 같거나 좋아지고, 최대 노력이 꾸준한 노력보다 나쁘지 않음',
+      run: (data, growth) => {
+        const bad = [];
+        let checked = 0;
+        for (let r = 1; r <= 4; r++) {
+          for (let i = 0; i <= 40; i++) {
+            const last = C().round(1 + i * 0.1, 6);
+            const done = [];
+            for (let k = 0; k < 5 - r; k++) done.push(last);
+            const b = P().basis(done);
+            const s = P().curve(b, 'steady', growth).future;
+            const m = P().curve(b, 'max', growth).future;
+            const rising = (list) => list.every((g, k) => g >= 1 - EPS && g <= (k ? list[k - 1] : last) + EPS);
+            checked++;
+            if (!rising(s) || !rising(m) || m.some((g, k) => g > s[k] + EPS)) bad.push(f2(last) + '(남은 ' + r + '학기)');
+          }
+        }
+        return { pass: bad.length === 0, detail: bad.length ? '안 맞음: ' + bad.slice(0, 5).join(', ') : checked + '가지 모두 맞음' };
+      },
+    },
+    {
+      name: 'growth.json: 노력 수준 3가지, 폭은 0~1이고 1등급에 가까울수록 작음, 최대 노력 ≥ 꾸준한 노력 · 추정치라는 안내와 근거(출처 링크)가 있음',
+      run: (data, growth) => {
+        const st = P().effortOf(growth, 'steady').steps;
+        const mx = P().effortOf(growth, 'max').steps;
+        const ordered = (steps) => steps.length > 0 && steps[steps.length - 1].min === 0 &&
+          steps.every((s, i) => s.step > 0 && s.step < 1 && (i === 0 || (s.min < steps[i - 1].min && s.step <= steps[i - 1].step)));
+        const sameBands = st.length === mx.length && st.every((s, i) => s.min === mx[i].min && mx[i].step >= s.step);
+        const meta = growth.meta || {};
+        const ev = Array.isArray(growth.evidence) ? growth.evidence : [];
+        const evOk = ev.length > 0 && ev.every((x) => x.who && x.finding && /^https:\/\//.test(x.url || ''));
+        const pass = P().effortOf(growth, 'keep').steps === null && ordered(st) && ordered(mx) && sameBands &&
+          typeof meta.warning === 'string' && meta.warning.length > 0 && evOk;
+        return {
+          pass: pass,
+          detail: '직전 학기 ' + st.map((s) => s.min).join('/') + ' 이상일 때 꾸준한 노력 ' + st.map((s) => f2(s.step)).join('/') +
+            ' · 최대 노력 ' + mx.map((s) => f2(s.step)).join('/') + ' · 근거 ' + ev.length + '개' + (meta.warning ? ' · 안내 있음' : ' · 안내 없음'),
+        };
+      },
+    },
+    {
+      name: '두 번째 종합 전형(j2): 서울대 지역균형·고려대 계열적합에만 있고, 판정 기준과 계산은 학생부종합과 같음',
+      run: (data, growth) => {
+        const U = data.universities.universities;
+        const withJ2 = U.filter((u) => u.depts.some((d) => typeof d.j2 === 'number')).map((u) => u.name);
+        const named = U.filter((u) => u.jonghap2Name).map((u) => u.name);
+        const sameRules = JSON.stringify(JG().rulesFor('jonghap2')) === JSON.stringify(JG().rulesFor('jonghap'));
+        const b = P().basis([2.0, 1.9]);
+        const strip = (g) => JSON.stringify(Object.assign({}, g, { track: null }));
+        const a = P().goal(b, 2.16, 'jonghap', data.conversion, growth);
+        const c = P().goal(b, 2.16, 'jonghap2', data.conversion, growth);
+        const t = unitByName(data, '서울대', '통계학과');
+        const cutJ2 = P().cutOf(t.univ, t.dept, 'jonghap2');
+        const pass = withJ2.join() === named.join() && named.slice().sort().join() === ['고려대', '서울대'].sort().join() && sameRules &&
+          strip(a) === strip(c) && c.targets.map((x) => x.level).join() === 'reach,fit' &&
+          cutJ2 === t.dept.j2 && P().cutOf(t.univ, t.dept, 'jonghap') === null;
+        return {
+          pass: pass,
+          detail: 'j2가 있는 대학: ' + withJ2.map((n) => n + ' ' + U.filter((u) => u.name === n)[0].jonghap2Name).join(', ') + ' · 판정 기준 ' + (sameRules ? '종합과 같음' : '다름') +
+            ' · 목표선 ' + c.targets.map((x) => JG().levelLabel(x.level) + ' d ≤ ' + f2(x.maxD)).join(', ') +
+            ' · 서울대 통계학과 종합 2 컷 ' + f2(cutJ2) + '(종합 컷은 ' + (t.dept.j == null ? '없음' : f2(t.dept.j)) + ')',
+        };
+      },
+    },
+    {
+      name: '두 번째 종합 전형으로 학과 추천: 서울대·고려대 학과만 판정하고, 그 전형이 없는 대학 학과는 ‘전형 없음’으로 뺌',
+      run: (data) => {
+        const refs = DS().unitsFor(data, [{ type: 'cat', id: 'data' }]);
+        const r = JG().judgeUnits(data, refs, 1.5, { track: 'jonghap2' });
+        const judged = allUnitItems(r);
+        const noTrack = r.undisclosed.filter((it) => it.reason === 'no-track');
+        const pass = judged.length > 0 && judged.every((it) => it.univ.jonghap2Name && typeof it.dept.j2 === 'number') &&
+          noTrack.length > 0 && noTrack.every((it) => !it.univ.jonghap2Name) && judged.length + r.undisclosed.length === r.total;
+        return {
+          pass: pass,
+          detail: '데이터·통계 학과 ' + r.total + '개 → 판정 ' + judged.length + '개(' + uniq(judged.map((it) => it.univName)).join(', ') + ') · 전형 없음 ' + noTrack.length + '개',
+        };
+      },
+    },
+    {
+      name: '대학 이름을 붙인 목표 찾기: ‘연세대 통계’·‘연세대학교 통계’·‘연세대학 통계’·‘연세대통계’·‘연세 통계’는 모두 연세대 안에서 ‘통계’를 찾음',
+      run: (data) => {
+        const yon = unitByName(data, '연세대').u;
+        const qs = ['연세대 통계', '연세대학교 통계', '연세대학 통계', '연세대통계', '연세 통계'];
+        const bad = qs.filter((q) => {
+          const r = DS().findUnits(data, q);
+          return !(r.typedUniv && r.univIndex === yon && r.text === nz('통계'));
+        });
+        return { pass: bad.length === 0, detail: bad.length ? '안 맞음: ' + bad.join(', ') : qs.length + '가지 모두 연세대 · 학과 검색어 ‘통계’' };
+      },
+    },
+    {
+      name: '대학 이름 + 학과: ‘서울시립대 통계’ → 서울시립대 통계학과(서울대로 헷갈리지 않음) · ‘고려대 데이터’ → 고려대 학과만 · 대학 이름만 치면 그 대학 학과 전부',
+      run: (data) => {
+        const U = data.universities.universities;
+        const name = (x) => U[x.univIndex].name + ' ' + U[x.univIndex].depts[x.deptIndex].name;
+        const ku = unitByName(data, '고려대');
+        const a = DS().findUnits(data, '서울시립대 통계');
+        const b = DS().findUnits(data, '서울시립대학교 통계학과');
+        const c = DS().findUnits(data, '고려대 데이터');
+        const d = DS().findUnits(data, '고려대');
+        const e = DS().findUnits(data, '통계', { univIndex: ku.u });
+        const pass = a.units.length === 1 && name(a.units[0]) === '서울시립대 통계학과' &&
+          b.units.length === 1 && b.units[0].tier === 0 && name(b.units[0]) === '서울시립대 통계학과' &&
+          c.units.length > 0 && c.units.every((x) => x.univIndex === ku.u) && c.units.some((x) => name(x) === '고려대 데이터과학과') &&
+          d.typedUniv && d.text === '' && d.units.length === ku.univ.depts.length &&
+          e.units.length > 0 && e.units.every((x) => x.univIndex === ku.u);
+        return {
+          pass: pass,
+          detail: '서울시립대 통계 → ' + a.units.map(name).join(', ') + ' · 고려대 데이터 → ' + c.units.map(name).join(', ') +
+            ' · 고려대 → 학과 ' + d.units.length + '개 · 고려대로 범위를 정하고 ‘통계’ → ' + e.units.map(name).join(', '),
+        };
+      },
+    },
+    {
+      name: '자료에 없는 학과는 만들지 않음: ‘연세대 응용통계’ → 0개 · 전체 대학 ‘응용통계’ → 이름에 응용통계가 든 수록 모집단위만',
+      run: (data) => {
+        const U = data.universities.universities;
+        const yon = unitByName(data, '연세대').u;
+        const a = DS().findUnits(data, '연세대 응용통계');
+        const b = DS().findUnits(data, '응용통계');
+        const names = b.units.map((x) => {
+          const d = U[x.univIndex] ? U[x.univIndex].depts[x.deptIndex] : null;
+          return d ? U[x.univIndex].name + ' ' + d.name : null;
+        });
+        const pass = a.typedUniv && a.univIndex === yon && a.units.length === 0 &&
+          !b.typedUniv && b.units.length > 0 && names.every((n) => n !== null && nz(n).indexOf(nz('응용통계')) >= 0) &&
+          b.units.every((x) => x.univIndex !== yon);
+        return { pass: pass, detail: '연세대 응용통계 → ' + a.units.length + '개 · 전체 ‘응용통계’ → ' + names.join(', ') };
+      },
+    },
+    {
+      name: '두 페이지가 같은 내신을 씀: 계산기와 목표 페이지의 저장 이름이 같고, 다른 페이지에서 바꾸면 알아챔',
+      run: () => {
+        const mem = memoryStore();
+        const goalPage = ST().create(() => mem);
+        const calcPage = ST().create(() => mem);
+        const K = ST().KEYS;
+        const names = Object.keys(K).map((k) => K[k]);
+        const keysOk = K.input === 'grade-calculator:v1:input' && uniq(names).length === names.length;
+        goalPage.save(K.input, { v: 1 });
+        const before = goalPage.changedOutside([K.input, K.goal]);
+        calcPage.save(K.input, { v: 2 });
+        const after = goalPage.changedOutside([K.input, K.goal]);
+        const read = goalPage.load(K.input, null);
+        const settled = goalPage.changedOutside([K.input, K.goal]);
+        const pass = keysOk && before === false && after === true && !!read && read.v === 2 && settled === false;
+        return {
+          pass: pass,
+          detail: '저장 이름 ' + K.input + ' · 저장 직후 ' + (before ? '바뀜' : '그대로') + ' → 다른 페이지가 저장 ' + (after ? '바뀜' : '그대로') +
+            ' → 다시 읽으면 ' + (read ? 'v' + read.v : '없음') + ', ' + (settled ? '바뀜' : '그대로'),
+        };
+      },
+    },
+  ];
+
+  // ---------------------------------------------------------------------------
+  // 6단계: 계산기 결과의 계산 방식 탭 (B 앞으로 내신 정하기 · C 다음 학기 도전 내신 추천)
+  // ---------------------------------------------------------------------------
+  const SUI = () => root.GC.scenarioUI;
+
+  /** CLAUDE.md 3-4의 dmax 표 그대로 (직전 학기 평균이 min 이상이면 step) */
+  const DMAX_EXPECT = [
+    { min: 3.0, step: 0.8 },
+    { min: 2.5, step: 0.7 },
+    { min: 2.0, step: 0.5 },
+    { min: 1.5, step: 0.35 },
+    { min: 1.2, step: 0.2 },
+    { min: -Infinity, step: 0.1 },
+  ];
+
+  function listNear(a, b) {
+    return Array.isArray(a) && a.length === b.length && a.every((v, i) => near(v, b[i], EXACT));
+  }
+
+  function rowOf(rows, mode) {
+    return rows.filter((r) => r.mode === mode)[0];
+  }
+
+  const STEP6_CASES = [
+    {
+      name: 'dmax 표가 CLAUDE.md 3-4와 같음 (6구간)',
+      run: () => {
+        const t = S().DMAX_TABLE;
+        const pass = t.length === DMAX_EXPECT.length && t.every((r, i) => r.min === DMAX_EXPECT[i].min && r.step === DMAX_EXPECT[i].step);
+        return { pass: pass, detail: t.map((r) => (isFinite(r.min) ? r.min.toFixed(1) + ' 이상' : '그 아래') + ' → ' + r.step).join(' · ') };
+      },
+    },
+    {
+      name: 'dmax 구간 경계: 경계값은 위 구간, 0.001 아래는 아래 구간',
+      run: () => {
+        const f3 = (v) => C().fmt(v, 3);
+        const problems = [];
+        const shown = [];
+        for (let i = 0; i < DMAX_EXPECT.length - 1; i++) {
+          const b = DMAX_EXPECT[i].min;
+          const below = C().round(b - 0.001, 3);
+          const at = S().dmax(b);
+          const under = S().dmax(below);
+          const over = S().dmax(C().round(b + 0.001, 3));
+          if (at !== DMAX_EXPECT[i].step || over !== DMAX_EXPECT[i].step) problems.push(f3(b) + ' → ' + at + '(기대 ' + DMAX_EXPECT[i].step + ')');
+          if (under !== DMAX_EXPECT[i + 1].step) problems.push(f3(below) + ' → ' + under + '(기대 ' + DMAX_EXPECT[i + 1].step + ')');
+          shown.push(f3(b) + '→' + at + ', ' + f3(below) + '→' + under);
+        }
+        const ends = S().dmax(5) === 0.8 && S().dmax(1) === 0.1;
+        if (!ends) problems.push('양 끝(5.00·1.00)');
+        return { pass: !problems.length, detail: problems.length ? '틀림: ' + problems.join(' / ') : shown.join(' · ') + ' · 5.000→0.8, 1.000→0.1' };
+      },
+    },
+    {
+      name: 'dmax 경계: 빼기의 소수 오차(1.9999…)가 구간을 바꾸지 않음',
+      run: () => {
+        // 2.3 − 0.3 = 1.9999999999999998, 2.01 − 0.51 = 1.4999999999999998, 1.88 − 0.68 = 1.1999999999999997
+        const cases = [[2.7 - 0.7, 0.5], [2.3 - 0.3, 0.5], [2.01 - 0.51, 0.35], [1.88 - 0.68, 0.2]];
+        const bad = cases.filter((c) => S().dmax(c[0]) !== c[1]);
+        return {
+          pass: !bad.length,
+          detail: cases.map((c) => String(c[0]) + ' → ' + S().dmax(c[0])).join(' · ') + (bad.length ? ' (틀림 ' + bad.length + '개)' : ''),
+        };
+      },
+    },
+    {
+      name: '시나리오 비교표 예시: [2.7, 2.7] 완료 → 순서·학기 값·최종 평균·9등급',
+      run: (data) => {
+        const conv = data.conversion;
+        const rows = S().compare([2.7, 2.7], {});
+        const want = {
+          keep: { sem: [2.7, 2.7, 2.7], final: 2.7 },
+          steady: { sem: [2.55, 2.4, 2.25], final: 2.52 },
+          max: { sem: [2.0, 1.75, 1.575], final: 2.145, nine: 3.41 }, // CLAUDE.md 검증표
+          ceiling: { sem: [1, 1, 1], final: 1.68 },
+        };
+        const order = rows.map((r) => r.mode).join(',');
+        const problems = [];
+        if (order !== 'keep,steady,max,custom,ceiling') problems.push('순서 ' + order);
+        rows.forEach((r) => {
+          const w = want[r.mode];
+          if (!w) {
+            if (r.result !== null) problems.push('직접 설정 값이 없는데 계산함');
+            return;
+          }
+          if (!listNear(r.result.semesters.slice(2), w.sem)) problems.push(r.mode + ' 학기 ' + list3(r.result.semesters));
+          if (!near(r.result.final, w.final, EXACT)) problems.push(r.mode + ' 최종 ' + r.result.final);
+          if (w.nine != null && !near(C().toNine(r.result.final, 5, conv).nine, w.nine, 0.02)) problems.push(r.mode + ' 9등급');
+        });
+        return {
+          pass: !problems.length,
+          detail: (problems.length ? '틀림: ' + problems.join(' / ') + ' · ' : '') + rows.map((r) => r.label.split(' (')[0] + ' ' +
+            (r.result ? C().fmt(r.result.final, 3) + '→' + C().fmt2(C().toNine(r.result.final, 5, conv).nine) : '값 없음')).join(' · '),
+        };
+      },
+    },
+    {
+      name: '직접 설정: 남은 학기 값이 모두 있어야 계산 (2.00·1.80·1.60 → 최종 2.16)',
+      run: () => {
+        const part = rowOf(S().compare([2.7, 2.7], { custom: [2.0, 1.8] }), 'custom');
+        const full = rowOf(S().compare([2.7, 2.7], { custom: [2.0, 1.8, 1.6] }), 'custom');
+        const pass = part.result === null && !!full.result && near(full.result.final, 2.16, EXACT) &&
+          listNear(full.result.semesters, [2.7, 2.7, 2.0, 1.8, 1.6]);
+        return {
+          pass: pass,
+          detail: '두 칸만 → ' + (part.result ? '계산함(틀림)' : '계산 안 함') + ' · 세 칸 → 최종 ' + (full.result ? C().fmt(full.result.final, 3) : '없음'),
+        };
+      },
+    },
+    {
+      name: '꾸준한 상승 상승폭: 0.05~0.50을 0.05 눈금으로, 1.00보다 좋아지지 않음',
+      run: () => {
+        const snap = SUI().snapStep;
+        const r = S().STEP_RANGE;
+        const stops = [];
+        for (let i = 1; i <= 10; i++) stops.push(C().round(i * 0.05, 2));
+        const stopsOk = stops.every((v) => snap(v) === v);
+        const cases = [[0, 0.05], [0.01, 0.05], [0.9, 0.5], [0.17, 0.15], [0.33, 0.35], [NaN, 0.15], ['0.2', 0.15]];
+        const bad = cases.filter((c) => snap(c[0]) !== c[1]);
+        const p = S().project([1.2], { mode: 'steady', step: 0.5 });
+        const floorOk = listNear(p.semesters, [1.2, 1.0, 1.0, 1.0, 1.0]);
+        const pass = stopsOk && !bad.length && floorOk && r.min === 0.05 && r.max === 0.5 && r.step === 0.05 && S().DEFAULT_STEP === 0.15;
+        return {
+          pass: pass,
+          detail: '눈금 ' + stops.length + '개 ' + (stopsOk ? '그대로' : '틀림') + ' · ' + cases.map((c) => String(c[0]) + '→' + snap(c[0])).join(', ') +
+            ' · 1.20에서 0.50씩 → ' + list3(p.semesters),
+        };
+      },
+    },
+    {
+      name: '다음 학기 추천 목표(C) = 마지막 학기 − dmax, 구간 경계와 1.00 바닥',
+      run: () => {
+        const cases = [
+          { done: [2.7, 2.7], want: 2.0 },
+          { done: [3.0], want: 2.2 }, // 3.0 이상 → 0.8
+          { done: [2.99], want: 2.29 }, // 2.5~3.0 → 0.7
+          { done: [2.0], want: 1.5 }, // 2.0~2.5 → 0.5
+          { done: [1.99], want: 1.64 }, // 1.5~2.0 → 0.35
+          { done: [1.2], want: 1.0 }, // 1.2~1.5 → 0.2
+          { done: [1.19], want: 1.09 }, // 1.2 미만 → 0.1
+          { done: [1.05], want: 1.0 }, // 0.95가 되지만 1.00에서 멈춤
+        ];
+        const got = cases.map((c) => S().nextTarget(c.done).suggested);
+        const bad = cases.filter((c, i) => !near(got[i], c.want, EXACT));
+        let blocked = false;
+        try {
+          S().nextTarget([2, 2, 2, 2, 2]);
+        } catch (e) {
+          blocked = true;
+        }
+        return {
+          pass: !bad.length && blocked,
+          detail: cases.map((c, i) => C().fmt2(c.done[c.done.length - 1]) + '→' + C().fmt2(got[i])).join(' · ') +
+            ' · 5학기를 모두 넣으면 ' + (blocked ? '추천 안 함' : '추천함(틀림)'),
+        };
+      },
+    },
+    {
+      name: 'C 목표 달성 시: [2.7, 2.7] + 2.00 → 누적 2.4667을 3학기로 환산, 목표를 2.30으로 고치면 2.5667',
+      run: (data) => {
+        const a = S().nextTarget([2.7, 2.7]);
+        const b = S().nextTarget([2.7, 2.7], { target: 2.3 });
+        const nine = C().toNine(a.next, a.semesters, data.conversion).nine;
+        const pass = a.current === 2.7 && a.up === 0.7 && a.suggested === 2.0 && a.semesters === 3 && near(a.next, 7.4 / 3, EXACT) &&
+          b.suggested === 2.0 && b.target === 2.3 && near(b.next, 7.7 / 3, EXACT);
+        return {
+          pass: pass,
+          detail: '2.70 − ' + C().fmt2(a.up) + ' = ' + C().fmt2(a.suggested) + ' → 누적 ' + C().fmt(a.next, 4) + ', ' + a.semesters + '학기 9등급 ' +
+            C().fmt2(nine) + ' · 목표 2.30 → 누적 ' + C().fmt(b.next, 4),
+        };
+      },
+    },
+    {
+      name: '학점을 넣으면 남은 학기 학점 = 끝난 학기 학점의 평균 (B·C 같음)',
+      run: () => {
+        const cr = S().creditsFor([20, 30], 2);
+        const w = S().creditsFor([10, 30], 2);
+        const keep = S().project([2.0, 1.0], { mode: 'keep', credits: w });
+        const next = S().nextTarget([2.0, 1.0], { credits: w, target: 1.0 });
+        // 지금 (2.0×10 + 1.0×30) ÷ 40 = 1.25 · 다음 학기 학점 20 → (20 + 30 + 20) ÷ 60 = 1.1667
+        const pass = listNear(cr, [20, 30, 25, 25, 25]) && S().creditsFor([20, null], 2) === null && S().creditsFor(null, 2) === null &&
+          near(keep.current, 1.25, EXACT) && near(keep.final, 1.25, EXACT) && near(next.next, 70 / 60, EXACT);
+        return {
+          pass: pass,
+          detail: '학점 [20, 30] → ' + JSON.stringify(cr) + ' · 한 칸 비면 같은 비중 · [2.0×10, 1.0×30] 유지 → ' + C().fmt(keep.final, 4) +
+            ' · 다음 학기 1.00 → 누적 ' + C().fmt(next.next, 4),
+        };
+      },
+    },
+    {
+      name: '저장값 정리: 모르는 탭·시나리오, 망가진 상승폭·직접 값·목표는 처음 값으로',
+      run: () => {
+        const n = SUI().normalize;
+        const a = n(null);
+        const b = n({ tab: 'Z', mode: 'boost', step: 0.33, custom: { '2-1': '2.0', '9-9': '1.0', '2-2': 5 }, target: { base: 2.7, count: 2, text: '2.30' } });
+        const c = n({ tab: 'C', mode: 'max', step: 'x', target: { base: '2.7', count: 2, text: '2.3' } });
+        const pass = a.tab === 'A' && a.mode === 'keep' && a.step === 0.15 && !Object.keys(a.custom).length && a.target === null &&
+          b.tab === 'A' && b.mode === 'keep' && b.step === 0.35 && JSON.stringify(b.custom) === '{"2-1":"2.0"}' && !!b.target && b.target.text === '2.30' &&
+          c.tab === 'C' && c.mode === 'max' && c.step === 0.15 && c.target === null;
+        return {
+          pass: pass,
+          detail: '빈 값 → ' + a.tab + '·' + a.mode + '·' + a.step + ' · 모르는 값 → ' + b.tab + '·' + b.mode + '·' + b.step + '·' + JSON.stringify(b.custom) +
+            ' · 목표 기준이 글자 → ' + (c.target ? '씀(틀림)' : '버림'),
+        };
+      },
+    },
+    {
+      name: 'B·C 화면이 판정에 넘기는 값: A는 결과 화면이, B는 5학기 최종, C는 목표 달성 시 누적',
+      run: (data) => {
+        // 실제 화면 코드(ui-scenario.js)를 페이지에 붙이지 않고 만들어 돌려 본다
+        const box = (id) => {
+          const e = document.createElement('div');
+          if (id) e.id = id;
+          return e;
+        };
+        const mk = (state) => SUI().mount({ tablist: box(), panel: box('test-scn-panel'), hostB: box(), hostC: box(), state: state });
+        const counted = [];
+        const ctx = (sum) => ({
+          sum: sum, data: data, deptMode: false,
+          countAt: (x) => {
+            counted.push(x);
+            return { total: 0, shown: 0, levels: { safe: 0, fit: 0, reach: 0, challenge: 0 } };
+          },
+        });
+        const two = G().summarize(avgState({ '1-1': ['2.7'], '1-2': ['2.7'] }));
+        const five = G().summarize(avgState({ '1-1': ['2'], '1-2': ['2'], '2-1': ['2'], '2-2': ['2'], '3-1': ['2'] }));
+        const a = mk({ tab: 'A' }).render(ctx(two));
+        const b = mk({ tab: 'B', mode: 'max' }).render(ctx(two));
+        const c = mk({ tab: 'C' }).render(ctx(two));
+        const empty = mk({ tab: 'B' }).render(ctx(G().summarize(G().emptyState())));
+        const full = mk({ tab: 'C' }).render(ctx(five));
+        const conv = data.conversion;
+        const bx = JG().judgeX(C().toNine(2.145, 5, conv).nine);
+        const cx = JG().judgeX(C().toNine(7.4 / 3, 3, conv).nine);
+        const pass = a === null && b.state === 'ready' && b.x === bx && near(b.x, 3.41, 0.02) && b.attrs.scenario === 'max' &&
+          c.state === 'ready' && c.x === cx && empty.state === 'empty' && empty.x === null && full.state === 'final' && full.x === null &&
+          counted.length === 7;
+        return {
+          pass: pass,
+          detail: 'A → ' + (a === null ? '결과 화면이 그림' : '틀림') + ' · B 최대 도전 → ' + (b.x == null ? '없음' : C().fmt2(b.x)) +
+            ' · C 2-1 목표 2.00 → ' + (c.x == null ? '없음' : C().fmt2(c.x)) + ' · 빈 입력 → ' + empty.state + ' · 5학기 → ' + full.state +
+            ' · 대학 수를 ' + counted.length + '번 셈 (B 다섯 줄 + C 지금·목표)',
+        };
+      },
+    },
+  ];
+
+  /** 점검 목록 실행 (각 점검은 data·growth를 받아도 되고 안 받아도 된다) */
+  function runCases(cases, data, growth) {
     return cases.map((c) => {
       try {
-        const r = c.run(data);
+        const r = c.run(data, growth);
         return { name: c.name, pass: !!r.pass, detail: r.detail };
       } catch (e) {
         return { name: c.name, pass: false, detail: '점검 중 오류: ' + e.message };
@@ -900,8 +1514,8 @@
     });
   }
 
-  /** 모든 검증을 실행하고 결과만 돌려준다. */
-  function run(data) {
+  /** 모든 검증을 실행하고 결과만 돌려준다. growth = data/growth.json (5단계 점검용) */
+  function run(data, growth) {
     const conv = data.conversion;
     const rows = CONVERT_CASES.map((c) => runConvertCase(c, conv));
     rows.push(runScenarioCase(SCENARIO_CASE, conv));
@@ -914,17 +1528,23 @@
     const step2 = runCases(STEP2_CASES, data);
     const step3 = runCases(STEP3_CASES, data);
     const step4 = runCases(STEP4_CASES, data);
+    const step5 = runCases(STEP5_CASES, data, growth);
+    const step6 = runCases(STEP6_CASES, data);
     const passed = rows.filter((r) => r.pass).length;
     const extraPassed = extras.filter((x) => x.pass).length;
     const step2Passed = step2.filter((x) => x.pass).length;
     const step3Passed = step3.filter((x) => x.pass).length;
     const step4Passed = step4.filter((x) => x.pass).length;
+    const step5Passed = step5.filter((x) => x.pass).length;
+    const step6Passed = step6.filter((x) => x.pass).length;
     return {
       rows: rows,
       extras: extras,
       step2: step2,
       step3: step3,
       step4: step4,
+      step5: step5,
+      step6: step6,
       passed: passed,
       total: rows.length,
       extraPassed: extraPassed,
@@ -935,8 +1555,12 @@
       step3Total: step3.length,
       step4Passed: step4Passed,
       step4Total: step4.length,
+      step5Passed: step5Passed,
+      step5Total: step5.length,
+      step6Passed: step6Passed,
+      step6Total: step6.length,
       allPass: passed === rows.length && extraPassed === extras.length && step2Passed === step2.length &&
-        step3Passed === step3.length && step4Passed === step4.length,
+        step3Passed === step3.length && step4Passed === step4.length && step5Passed === step5.length && step6Passed === step6.length,
     };
   }
 
@@ -995,12 +1619,15 @@
     summaryEl.setAttribute('data-step2', res.step2Passed + '/' + res.step2Total);
     summaryEl.setAttribute('data-step3', res.step3Passed + '/' + res.step3Total);
     summaryEl.setAttribute('data-step4', res.step4Passed + '/' + res.step4Total);
+    summaryEl.setAttribute('data-step5', res.step5Passed + '/' + res.step5Total);
+    summaryEl.setAttribute('data-step6', res.step6Passed + '/' + res.step6Total);
     setChildren(summaryEl, [
       el('p', {
         class: 'banner-title',
         text: (res.allPass ? '✓ ' : '✕ ') + '검증표 ' + res.passed + '/' + res.total + ' 통과 · 추가 점검 ' +
           res.extraPassed + '/' + res.extraTotal + ' 통과 · 2단계 점검 ' + res.step2Passed + '/' + res.step2Total + ' 통과 · 3단계 점검 ' +
-          res.step3Passed + '/' + res.step3Total + ' 통과 · 4단계 점검 ' + res.step4Passed + '/' + res.step4Total + ' 통과',
+          res.step3Passed + '/' + res.step3Total + ' 통과 · 4단계 점검 ' + res.step4Passed + '/' + res.step4Total + ' 통과 · 5단계 점검 ' +
+          res.step5Passed + '/' + res.step5Total + ' 통과 · 6단계 점검 ' + res.step6Passed + '/' + res.step6Total + ' 통과',
       }),
       el('p', { class: 'small muted', text: '데이터: 대학 ' + s.univCount + '개 · 모집단위 ' + s.unitCount.toLocaleString('ko-KR') + '개 · 학과 분류 ' + s.categoryCount + '개 (수집일 ' + s.collectedAt + ')' }),
     ]);
@@ -1025,6 +1652,8 @@
     setChildren(document.getElementById('step2'), res.step2.map(checkItem));
     setChildren(document.getElementById('step3'), res.step3.map(checkItem));
     setChildren(document.getElementById('step4'), res.step4.map(checkItem));
+    setChildren(document.getElementById('step5'), res.step5.map(checkItem));
+    setChildren(document.getElementById('step6'), res.step6.map(checkItem));
   }
 
   function showError(message) {
@@ -1035,10 +1664,11 @@
   }
 
   function start() {
-    root.GC.data.loadAll().then(
-      (data) => {
+    Promise.all([root.GC.data.loadAll(), root.GC.data.loadGrowth()]).then(
+      (list) => {
+        const data = list[0];
         try {
-          render(run(data), data);
+          render(run(data, list[1]), data);
         } catch (e) {
           showError('검증 중 오류: ' + e.message);
         }
@@ -1049,7 +1679,7 @@
 
   const api = {
     CONVERT_CASES: CONVERT_CASES, SCENARIO_CASE: SCENARIO_CASE,
-    STEP2_CASES: STEP2_CASES, STEP3_CASES: STEP3_CASES, STEP4_CASES: STEP4_CASES, run: run,
+    STEP2_CASES: STEP2_CASES, STEP3_CASES: STEP3_CASES, STEP4_CASES: STEP4_CASES, STEP5_CASES: STEP5_CASES, STEP6_CASES: STEP6_CASES, run: run,
   };
   const GC = (root.GC = root.GC || {});
   GC.tests = api;

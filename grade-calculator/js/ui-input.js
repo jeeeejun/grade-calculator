@@ -60,6 +60,8 @@
    *   state      처음 상태 (저장값, 비었거나 망가져도 됨)
    *   storageOk  localStorage를 쓸 수 있는지
    *   onChange   (state, summary) => void — 사용자가 값을 바꿀 때마다
+   *   embedded   true면 다른 페이지(goal.html) 안에 넣는 모양: 입력·요약의 제목(h2)을 빼고 요약 끝 안내를 hint로 바꾼다
+   *   hint       embedded일 때 요약 맨 끝 안내 문구 (없으면 뺀다)
    */
   function mount(opts) {
     const ui = {
@@ -68,6 +70,8 @@
       summaryEl: opts.summaryEl,
       storageOk: opts.storageOk !== false,
       onChange: opts.onChange || function () {},
+      embedded: !!opts.embedded,
+      hint: opts.hint || null,
       summary: null,
     };
     build(ui);
@@ -105,7 +109,7 @@
     reset.addEventListener('click', () => resetAll(ui));
 
     setChildren(ui.section, [
-      el('h2', { id: 'input-title', text: '내신 입력' }),
+      ui.embedded ? null : el('h2', { id: 'input-title', text: '내신 입력' }),
       el('p', {
         class: 'small muted',
         text: '5등급제 성적을 넣어 주세요. 값을 넣은 학기를 끝난 학기로 봅니다.' +
@@ -395,9 +399,12 @@
     }
     if (!ui.storageOk) notes.push(['info', '이 브라우저에서는 입력값을 저장할 수 없어요(사생활 보호 모드 등). 페이지를 닫으면 사라져요.']);
 
-    const children = [el('h2', { text: '입력 요약' })];
+    const children = ui.embedded ? [] : [el('h2', { text: '입력 요약' })];
     if (!sum.completedCount) {
-      children.push(el('p', { class: 'muted', text: '아직 넣은 학기가 없어요. 위에서 1학년 1학기부터 넣어 주세요.' }));
+      children.push(el('p', {
+        class: 'muted',
+        text: '아직 넣은 학기가 없어요. ' + (ui.embedded ? '아래 ‘내신 넣기·고치기’를 열어' : '위에서') + ' 1학년 1학기부터 넣어 주세요.',
+      }));
     } else {
       const unit = (s) => (s.credits != null ? ' (' + num(s.credits) + '학점)' : '');
       children.push(
@@ -416,10 +423,12 @@
           .filter((s) => s.status === 'ok')
           .map((s) => el('li', {}, [s.key + ' ', el('b', { text: fmt2(s.avg) }), unit(s)]))),
         el('p', { class: 'small muted', text: weightNote(sum) }),
-        el('p', {
-          class: 'small muted',
-          text: '9등급 환산은 끝난 학기 수(' + sum.completedCount + '학기)를 기준으로 해요. 환산값과 갈 수 있는 대학은 아래 ‘결과’에 나와요.',
-        })
+        ui.embedded
+          ? (ui.hint ? el('p', { class: 'small muted', text: ui.hint }) : null)
+          : el('p', {
+            class: 'small muted',
+            text: '9등급 환산은 끝난 학기 수(' + sum.completedCount + '학기)를 기준으로 해요. 환산값과 갈 수 있는 대학은 아래 ‘결과’에 나와요.',
+          })
       );
     }
     if (notes.length) children.push(el('ul', { class: 'notes' }, notes.map((n) => el('li', { class: n[0], text: n[1] }))));

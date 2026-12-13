@@ -37,10 +37,12 @@
     ],
   };
 
-  /** 전형마다 universities.json에서 읽을 칸 */
+  /** 전형마다 universities.json에서 읽을 칸과 판정 기준(rules) */
   const TRACKS = {
-    gyogwa: { id: 'gyogwa', label: '학생부교과', cut: 'g', summary: 'gyogwa', nameField: 'gyogwaName' },
-    jonghap: { id: 'jonghap', label: '학생부종합', cut: 'j', summary: 'jonghap', nameField: 'jonghapName' },
+    gyogwa: { id: 'gyogwa', label: '학생부교과', cut: 'g', summary: 'gyogwa', nameField: 'gyogwaName', rules: 'gyogwa' },
+    jonghap: { id: 'jonghap', label: '학생부종합', cut: 'j', summary: 'jonghap', nameField: 'jonghapName', rules: 'jonghap' },
+    // 두 번째 종합 전형(서울대 지역균형, 고려대 계열적합). 목표 학과 계획(goal.html)에서만 고를 수 있고, 판정 기준은 종합과 같다.
+    jonghap2: { id: 'jonghap2', label: '학생부종합 2', cut: 'j2', summary: 'jonghap2', nameField: 'jonghap2Name', rules: 'jonghap' },
   };
 
   /** 계열 필터를 보여 줄 순서(이름만). 목록에 없는 계열이 데이터에 생기면 뒤에 붙인다. */
@@ -74,6 +76,11 @@
     return t;
   }
 
+  /** 그 전형의 판정 기준 (CLAUDE.md 3-5 표) */
+  function rulesFor(trackId) {
+    return RULES[getTrack(trackId).rules];
+  }
+
   function levelLabel(id) {
     const l = LEVELS.filter((x) => x.id === id)[0];
     return l ? l.label : '';
@@ -86,7 +93,7 @@
    */
   function classify(x, c, trackId) {
     if (!isNum(x)) throw new TypeError('내 환산값이 숫자가 아닙니다: ' + x);
-    const rules = RULES[getTrack(trackId).id];
+    const rules = rulesFor(trackId);
     if (!isNum(c)) return { d: null, level: null, undisclosed: true };
     const d = x - c;
     for (let i = 0; i < rules.length; i++) {
@@ -109,7 +116,7 @@
 
   /** 판정 기준 설명: [{level, label, text}] + 숨김 기준. 숫자는 RULES에서 만든다. */
   function describeRules(trackId) {
-    const rules = RULES[getTrack(trackId).id];
+    const rules = rulesFor(trackId);
     const f = (v) => Math.abs(v).toFixed(2);
     const list = rules.map((r, i) => {
       const prev = i ? rules[i - 1].max : null;
@@ -387,6 +394,8 @@
     FIELD_ORDER: FIELD_ORDER,
     EPS: EPS,
     judgeX: judgeX,
+    getTrack: getTrack,
+    rulesFor: rulesFor,
     levelLabel: levelLabel,
     classify: classify,
     gap: gap,

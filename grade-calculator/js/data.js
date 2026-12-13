@@ -2,6 +2,7 @@
  * data.js — data/*.json 불러오기
  *
  * 세 파일을 fetch로 한꺼번에 읽는다. 숫자는 손대지 않고 그대로 넘긴다.
+ * 목표 계획 페이지(goal.html)는 상승폭 추정(growth.json)을 loadGrowth로 따로 읽는다.
  * 브라우저는 파일을 더블클릭해서 연 페이지(file://)의 fetch를 막으므로,
  * GitHub Pages 주소나 로컬 서버로 열어야 한다. 실패하면 그 안내를 보여 준다.
  */
@@ -13,6 +14,7 @@
     universities: 'data/universities.json',
     departments: 'data/departments.json',
   };
+  const GROWTH_FILE = 'data/growth.json';
 
   function fetchJson(path) {
     return fetch(path, { cache: 'no-cache' }).then((res) => {
@@ -45,6 +47,17 @@
       });
   }
 
+  /** 목표 계획 페이지용 상승폭 추정 (data/growth.json). 형식만 확인한다. */
+  function loadGrowth() {
+    return fetchJson(GROWTH_FILE).then((g) => {
+      const efforts = g && Array.isArray(g.efforts) ? g.efforts : [];
+      const ok = ['keep', 'steady', 'max'].every((id) => efforts.some((e) => e.id === id)) &&
+        efforts.every((e) => e.steps === null || (Array.isArray(e.steps) && e.steps.length > 0));
+      if (!ok) throw new Error('growth.json 형식이 예상과 다릅니다');
+      return g;
+    });
+  }
+
   /** 화면에 보여 줄 실패 안내 */
   function errorMessage(err) {
     if (root.location && root.location.protocol === 'file:') {
@@ -69,7 +82,7 @@
     };
   }
 
-  const api = { FILES: FILES, loadAll: loadAll, errorMessage: errorMessage, summary: summary };
+  const api = { FILES: FILES, GROWTH_FILE: GROWTH_FILE, loadAll: loadAll, loadGrowth: loadGrowth, errorMessage: errorMessage, summary: summary };
 
   const GC = (root.GC = root.GC || {});
   GC.data = api;

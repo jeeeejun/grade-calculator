@@ -8,7 +8,9 @@
  * - 학과를 고르지 않았으면 대학 대표값으로 대학 단위 판정, 카드를 누르면 학과별 판정이 펼쳐진다
  * - 학과를 골랐으면(시작 화면) 고른 학과마다 카드: 대학, 학과, 전형명, 70%컷, 내 환산값과의 차이, note
  * - 맨 아래: 면책 문구와 데이터 출처·한계 요약(docs/research.md)
- * 먼저 dom.js, data.js, convert.js, judge.js, dept-search.js를 불러와야 한다.
+ * - 계산 방식 탭(A·B·C, ui-scenario.js): 탭마다 판정에 쓰는 환산값만 바뀌고, 학과 선택·필터·판정 카드는 그대로 쓴다.
+ *   B·C 비교표의 대학·학과 수는 countAt(x)로 센다 (지금 필터·고른 학과 조건 그대로).
+ * 먼저 dom.js, data.js, convert.js, scenario.js, grades.js, judge.js, dept-search.js, ui-scenario.js를 불러와야 한다.
  */
 (function (root) {
   'use strict';
@@ -54,6 +56,8 @@
    *   filters          처음 필터 값(저장값, 비었거나 망가져도 됨)
    *   onFiltersChange  (filters) => void — 사용자가 필터를 바꿀 때마다
    *   onEditSelection  () => void — '학과 바꾸기'·'학과 고르기'를 누를 때 (시작 화면의 학과 선택으로)
+   *   scenario         계산 방식 탭과 B·C 값의 저장값 (없거나 망가져도 됨)
+   *   onScenarioChange (state) => void — 탭이나 B·C 값을 바꿀 때마다
    */
   function mount(opts) {
     const ui = {
@@ -61,6 +65,10 @@
       savedFilters: opts.filters || null,
       onFiltersChange: opts.onFiltersChange || function () {},
       onEditSelection: opts.onEditSelection || function () {},
+      savedScenario: opts.scenario || null,
+      onScenarioChange: opts.onScenarioChange || function () {},
+      counts: {}, // countAt 결과 (환산값·필터·고른 학과가 같으면 다시 세지 않는다)
+      countSize: 0,
       data: null,
       error: null,
       input: null,
@@ -80,6 +88,8 @@
       setData: (data) => {
         ui.data = data;
         ui.error = null;
+        ui.counts = {};
+        ui.countSize = 0;
         ui.options = J.filterOptions(data);
         ui.filters = J.normalizeFilters(ui.savedFilters, ui.options);
         buildFilters(ui);
@@ -108,8 +118,10 @@
     ui.filtersEl = el('div', { class: 'filters' });
     ui.countEl = el('p', { class: 'result-count', 'aria-live': 'polite' });
     ui.listEl = el('div', { class: 'result-list' });
+    ui.basisEl = el('p', { class: 'basis-line', id: 'judge-basis' });
     ui.judgeArea = el('div', { class: 'judge-area', hidden: true }, [
       ui.judgeTitle,
+      ui.basisEl,
       el('p', {
         class: 'small muted',
         text: '2026학년도 수시 최종등록자 70%컷(9등급제)과 내 환산값을 비교해요. 9등급은 숫자가 작을수록 좋아요. ' +
@@ -124,7 +136,22 @@
       ui.listEl,
     ]);
     ui.foot = el('div', { class: 'result-foot' });
-    setChildren(ui.section, [el('h2', { id: 'result-title', text: '결과' }), ui.head, ui.judgeArea, ui.foot]);
+
+    // 계산 방식 탭: A는 이 파일이 그리고(ui.head), B·C는 ui-scenario.js가 hostB·hostC에 그린다
+    ui.tablist = el('div', { class: 'tabs rtabs', role: 'tablist', 'aria-label': '계산 방식' });
+    ui.hostB = el('div', { class: 'scn', id: 'scn-b', hidden: true });
+    ui.hostC = el('div', { class: 'scn', id: 'scn-c', hidden: true });
+    ui.panel = el('div', { class: 'rpanel', role: 'tabpanel', id: 'result-panel' }, [ui.head, ui.hostB, ui.hostC, ui.judgeArea]);
+    setChildren(ui.section, [el('h2', { id: 'result-title', text: '결과' }), ui.tablist, ui.panel, ui.foot]);
+    ui.scn = GC.scenarioUI.mount({
+      tablist: ui.tablist,
+      panel: ui.panel,
+      hostB: ui.hostB,
+      hostC: ui.hostC,
+      state: ui.savedScenario,
+      onChange: ui.onScenarioChange,
+      onUpdate: () => render(ui),
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -190,11 +217,36 @@
   // ---------------------------------------------------------------------------
   // 그리기
   // ---------------------------------------------------------------------------
+  // 결과 영역에 붙이는 data-* (검증과 브라우저 점검용). 그릴 때마다 지우고 다시 붙인다
+  const DATA_ATTRS = ['nine', 'x', 'tab', 'scenario', 'final', 'target', 'next'];
+
   function render(ui) {
     const sum = ui.input;
-    ui.section.removeAttribute('data-nine');
-    ui.section.removeAttribute('data-x');
-    if (ui.error) return showOnly(ui, 'error', [el('p', { class: 'result-msg error', text: '결과를 계산하지 못했어요. ' + ui.error })]);
+    DATA_ATTRS.forEach((k) => ui.section.removeAttribute('data-' + k));
+    if (ui.error) {
+      ui.tablist.hidden = true;
+      ui.scn.hide();
+      ui.head.hidden = false;
+      return showOnly(ui, 'error', [el('p', { class: 'result-msg error', text: '결과를 계산하지 못했어요. ' + ui.error })]);
+    }
+    const tab = ui.scn.tab();
+    ui.tablist.hidden = false;
+    ui.head.hidden = tab !== 'A';
+    ui.section.setAttribute('data-tab', tab);
+
+    // B·C: 시나리오 화면이 판정에 쓸 환산값을 돌려준다 (A면 null)
+    const scn = ui.scn.render({ sum: sum, data: ui.data, deptMode: ui.items.length > 0, countAt: (x) => countAt(ui, x) });
+    if (scn) {
+      setChildren(ui.head, []);
+      if (scn.x == null) {
+        ui.judgeArea.hidden = true;
+        ui.section.setAttribute('data-state', scn.state);
+        return;
+      }
+      Object.keys(scn.attrs || {}).forEach((k) => ui.section.setAttribute('data-' + k, String(scn.attrs[k])));
+      return showJudge(ui, scn.x, scn.nine, scn.tag, scn.text);
+    }
+
     if (!sum || !sum.completedCount) {
       return showOnly(ui, 'empty', [el('p', { class: 'muted', text: '내신을 넣으면 이곳에 9등급 환산값과 학생부교과로 갈 수 있는 대학·학과가 나와요.' })]);
     }
@@ -203,10 +255,19 @@
     const conv = C.toNine(sum.current, sum.completedCount, ui.data.conversion);
     const x = J.judgeX(conv.nine); // 판정은 화면에 보이는 환산값(소수 둘째 자리)으로
     renderHead(ui, sum, conv);
+    showJudge(ui, x, conv.nine, 'A', '지금 내신 · 끝난 ' + sum.completedCount + '학기 누적 9등급');
+  }
+
+  /** 판정 영역을 환산값 x로 그린다. 맨 위 한 줄에 어느 탭의 어떤 값으로 판정했는지 적는다 */
+  function showJudge(ui, x, nine, tag, text) {
+    setChildren(ui.basisEl, [
+      el('span', { class: 'basis-label', text: '판정에 쓴 값' }),
+      el('span', { class: 'basis-text' }, [el('span', { class: 'rtab-key', 'aria-hidden': 'true', text: tag }), ' ' + text + ' ', el('b', { text: fmt2(x) })]),
+    ]);
     ui.judgeArea.hidden = false;
     renderJudge(ui, x);
     ui.section.setAttribute('data-state', 'ready');
-    ui.section.setAttribute('data-nine', String(conv.nine));
+    ui.section.setAttribute('data-nine', String(nine));
     ui.section.setAttribute('data-x', String(x));
   }
 
@@ -278,7 +339,7 @@
   // 대학 단위 판정 (학과를 고르지 않았을 때) -------------------------------------
   function renderUnivs(ui, x) {
     const f = ui.filters;
-    const res = J.judgeUniversities(ui.data, x, { track: TRACK, region: f.region, group: f.group, field: f.field });
+    const res = judgeAt(ui, x);
 
     const parts = J.LEVELS.map((l) => l.label + ' ' + res.levels[l.id].length);
     ui.countEl.textContent = '조건에 맞는 대학 ' + res.total + '곳 · ' + parts.join(' · ');
@@ -290,7 +351,7 @@
     if (!res.total) {
       children.push(el('p', { class: 'result-msg', text: '조건에 맞는 대학이 없어요. 필터를 바꿔 보세요.' }));
     } else if (!res.shown) {
-      children.push(el('p', { class: 'result-msg', text: '지금 환산값으로는 판정 범위에 드는 대학이 없어요.' }));
+      children.push(el('p', { class: 'result-msg', text: '이 환산값으로는 판정 범위에 드는 대학이 없어요.' }));
     }
     J.LEVELS.forEach((l) => {
       const items = res.levels[l.id];
@@ -307,9 +368,7 @@
 
   // 학과 단위 판정 (시작 화면에서 학과를 골랐을 때) --------------------------------
   function renderUnits(ui, x) {
-    const f = ui.filters;
-    const refs = DS.unitsFor(ui.data, ui.items);
-    const res = J.judgeUnits(ui.data, refs, x, { track: TRACK, region: f.region, group: f.group, field: f.field });
+    const res = judgeAt(ui, x);
 
     const parts = J.LEVELS.map((l) => l.label + ' ' + res.levels[l.id].length);
     ui.countEl.textContent = '조건에 맞는 학과 ' + count(res.total) + '개(대학 ' + res.univCount + '곳) · ' + parts.join(' · ');
@@ -321,7 +380,7 @@
         text: hasFilter(ui) ? '고른 학과 중 필터 조건에 맞는 학과가 없어요. 필터를 바꿔 보세요.' : '고른 학과가 자료에 없어요. 학과를 다시 골라 주세요.',
       }));
     } else if (!res.shown) {
-      children.push(el('p', { class: 'result-msg', text: '지금 환산값으로는 고른 학과 중 판정 범위에 드는 학과가 없어요.' }));
+      children.push(el('p', { class: 'result-msg', text: '이 환산값으로는 고른 학과 중 판정 범위에 드는 학과가 없어요.' }));
     }
     J.LEVELS.forEach((l) => {
       const items = res.levels[l.id];
@@ -334,6 +393,30 @@
     if (res.undisclosed.length) children.push(undisclosedUnits(res.undisclosed));
     setChildren(ui.listEl, children);
     setCounts(ui, res);
+  }
+
+  /** 환산값 x로 판정 (학과를 골랐으면 고른 학과, 아니면 대학 대표값). 지금 필터 그대로 */
+  function judgeAt(ui, x) {
+    const f = ui.filters;
+    const opts = { track: TRACK, region: f.region, group: f.group, field: f.field };
+    if (ui.items.length) return J.judgeUnits(ui.data, DS.unitsFor(ui.data, ui.items), x, opts);
+    return J.judgeUniversities(ui.data, x, opts);
+  }
+
+  /** B·C 비교표용: 환산값 x일 때 판정 묶음별 대학(학과) 수. 아래 판정 카드와 같은 조건으로 센다 */
+  function countAt(ui, x) {
+    const key = JSON.stringify([x, ui.filters, ui.items]);
+    if (Object.prototype.hasOwnProperty.call(ui.counts, key)) return ui.counts[key];
+    const res = judgeAt(ui, x);
+    const levels = {};
+    J.LEVELS.forEach((l) => {
+      levels[l.id] = res.levels[l.id].length;
+    });
+    if (++ui.countSize > 200) {
+      ui.counts = {};
+      ui.countSize = 1;
+    }
+    return (ui.counts[key] = { total: res.total, shown: res.shown, levels: levels });
   }
 
   function setCounts(ui, res) {

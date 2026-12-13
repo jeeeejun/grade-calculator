@@ -438,6 +438,64 @@
     return { v: 1, mode: mode, items: items };
   }
 
+  /**
+   * 검색어 맨 앞의 대학 이름을 떼어 낸다.
+   * '연세대 통계', '연세대학교 통계', '연세대학 통계', '연세대통계', '연세 통계' → {univIndex: 연세대, rest: '통계'}
+   * 대학 이름으로 시작하지 않으면 null. 두 이름이 다 맞으면 더 긴 이름.
+   * 대학 이름은 모두 '대'로 끝나고 '학'으로 시작하는 학과·분류는 없어서, 이름 바로 뒤의 '학교'·'학'은 대학 이름의 일부로 본다.
+   */
+  function univPrefix(data, raw) {
+    const text = String(raw == null ? '' : raw).trim();
+    const norm = normalize(text).replace(TRAILING_JAMO_RE, '');
+    const first = normalize(text.split(/\s+/)[0]).replace(TRAILING_JAMO_RE, '');
+    let best = null;
+    data.universities.universities.forEach((u, i) => {
+      const n = normalize(u.name);
+      let rest = null;
+      if (n && norm.indexOf(n) === 0) rest = norm.slice(n.length).replace(/^학교?/, '');
+      else if (n.length > 2 && n.slice(-1) === '대' && first === n.slice(0, -1)) rest = norm.slice(first.length);
+      if (rest != null && (!best || n.length > best.len)) best = { univIndex: i, rest: rest, len: n.length };
+    });
+    return best ? { univIndex: best.univIndex, rest: best.rest } : null;
+  }
+
+  /**
+   * 목표 학과 찾기(goal.html): 학과명에 검색어가 들어간 모집단위. 줄임말도 풀고, 맞는 기준은 search와 같다.
+   * 검색어 앞에 대학 이름이 있으면(연세대 통계) 그 대학 안에서만 찾고, 대학 이름만 있으면 그 대학 학과 전부.
+   * 자료(universities.json)에 있는 모집단위만 나온다.
+   * @param opts {univIndex} — 숫자면 그 대학 안에서만 (검색어에 대학 이름이 있으면 그 대학이 먼저)
+   * @returns {{text, univIndex, typedUniv, synonym, units: [{univIndex, deptIndex, tier}]}}
+   *   text: 대학 이름을 뗀 학과 검색어(비교용 글자), univIndex: 찾은 범위의 대학(없으면 null),
+   *   typedUniv: 검색어에서 대학 이름을 찾았는지
+   *   tier 0: 이름 전체가 같음, 1: 낱말 첫머리에서 맞음, 2: 가운데에서 맞음 → tier, 대학 순서, 학과 순서로 정렬
+   */
+  function findUnits(data, raw, opts) {
+    const idx = index(data);
+    const typed = univPrefix(data, raw);
+    const q = expand(idx, typed ? typed.rest : raw);
+    let only = opts && typeof opts.univIndex === 'number' ? opts.univIndex : null;
+    if (typed) only = typed.univIndex;
+    const units = [];
+    if (q.text) {
+      idx.units.forEach((u) => {
+        if (only != null && u.univIndex !== only) return;
+        let best = -1;
+        q.variants.forEach((v) => {
+          best = Math.max(best, hit(u.p, v));
+        });
+        if (best < 0) return;
+        const exact = q.variants.some((v) => u.p.norm === v.text);
+        units.push({ univIndex: u.univIndex, deptIndex: u.deptIndex, tier: exact ? 0 : best === 1 ? 1 : 2 });
+      });
+      units.sort((a, b) => a.tier - b.tier || a.univIndex - b.univIndex || a.deptIndex - b.deptIndex);
+    } else if (typed) {
+      const depts = data.universities.universities[only].depts;
+      depts.forEach((d, i) => units.push({ univIndex: only, deptIndex: i, tier: 0 }));
+      units.sort((a, b) => depts[a.deptIndex].name.localeCompare(depts[b.deptIndex].name, 'ko'));
+    }
+    return { text: q.text, univIndex: only, typedUniv: !!typed, synonym: q.synonym, units: units };
+  }
+
   /** 검색어 풀기 결과만 (점검용) */
   function expandQuery(data, raw) {
     return expand(index(data), raw);
@@ -451,6 +509,8 @@
     indexAtStart: indexAtStart,
     expandQuery: expandQuery,
     search: search,
+    findUnits: findUnits,
+    univPrefix: univPrefix,
     browse: browse,
     itemKey: itemKey,
     itemInfo: itemInfo,

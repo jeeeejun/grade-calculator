@@ -4,7 +4,7 @@
  * - data/*.json을 불러와 상태 한 줄을 보여 준다.
  * - 시작 화면의 학과 선택(ui-dept.js)을 붙이고, 고른 학과를 localStorage에 저장한다.
  * - 내신 입력 화면(ui-input.js)을 붙이고, 값이 바뀔 때마다 localStorage에 저장한다.
- * - 결과 화면(ui-result.js)에 입력 요약·고른 학과·데이터를 넘긴다. 필터 값도 따로 저장한다.
+ * - 결과 화면(ui-result.js)에 입력 요약·고른 학과·데이터를 넘긴다. 필터 값과 계산 방식 탭(A·B·C)·B·C 값도 따로 저장한다.
  * - 입력은 데이터 로딩과 상관없이 바로 쓸 수 있다.
  */
 (function (root) {
@@ -12,9 +12,10 @@
 
   const GC = (root.GC = root.GC || {});
 
-  const STORAGE_KEY = 'grade-calculator:v1:input';
-  const FILTER_KEY = 'grade-calculator:v1:filters';
-  const DEPT_KEY = 'grade-calculator:v1:depts';
+  const STORAGE_KEY = GC.storage.KEYS.input;
+  const FILTER_KEY = GC.storage.KEYS.filters;
+  const DEPT_KEY = GC.storage.KEYS.depts;
+  const SCENARIO_KEY = GC.storage.KEYS.scenario;
 
   function count(x) {
     return x.toLocaleString('ko-KR') + '개';
@@ -68,6 +69,10 @@
       onEditSelection: () => {
         if (dept) dept.openSearch();
       },
+      scenario: GC.storage.load(SCENARIO_KEY, null),
+      onScenarioChange: (state) => {
+        if (storageOk) GC.storage.save(SCENARIO_KEY, state);
+      },
     });
 
     dept = GC.deptUI.mount({
@@ -114,9 +119,15 @@
         result.setError(message);
       }
     );
+
+    // 목표 학과 계획(goal.html)도 같은 내신을 쓴다. 거기서 고친 뒤 돌아오면 새로 읽는다.
+    GC.storage.watchOutside([STORAGE_KEY, FILTER_KEY, DEPT_KEY, SCENARIO_KEY]);
   }
 
-  GC.app = { data: null, input: null, selection: null, STORAGE_KEY: STORAGE_KEY, FILTER_KEY: FILTER_KEY, DEPT_KEY: DEPT_KEY, start: start };
+  GC.app = {
+    data: null, input: null, selection: null,
+    STORAGE_KEY: STORAGE_KEY, FILTER_KEY: FILTER_KEY, DEPT_KEY: DEPT_KEY, SCENARIO_KEY: SCENARIO_KEY, start: start,
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
