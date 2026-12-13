@@ -24,4 +24,5 @@
 - 화면의 목표값은 소수 둘째 자리에서 내림한다(보이는 값을 받으면 목표에 닿게).
 - CSS·JS를 바꾸면 세 HTML의 `?v=` 숫자를 함께 올린다(지금 10).
 - 스타일시트에 hidden 속성 전체를 숨기는 규칙이 없다. hidden으로 숨기는 요소에 display를 주면 다시 보이므로 그런 곳은 hidden일 때를 따로 정한다.
+- 저장소 맨 위 `index.html`은 짧은 주소(https://jeeeejun.github.io/grade-calculator/)에서 `grade-calculator/index.html`로 보내는 이동 페이지다. 사용법·배포 방법은 맨 위 `README.md`에 있다(7단계).
 - 작업은 브랜치 `claude/youthful-cori-is6m9o`에 단계마다 커밋해 GitHub에 올린다. main에는 아직 합치지 않았다(PR 없음).
