@@ -2,7 +2,7 @@
  * test.js — test.html에서 쓰는 검증 (CLAUDE.md "검증 기준" 표)
  *
  * run(data)는 화면과 상관없이 결과만 계산한다. render는 그 결과를 표로 그린다.
- * 먼저 js/dom.js, data.js, convert.js, scenario.js, grades.js, storage.js, judge.js를 불러와야 한다.
+ * 먼저 js/dom.js, data.js, convert.js, scenario.js, grades.js, storage.js, judge.js, dept-search.js를 불러와야 한다.
  */
 (function (root) {
   'use strict';
@@ -585,6 +585,309 @@
     },
   ];
 
+  // ---------------------------------------------------------------------------
+  // 4단계 점검: 학과 검색·선택(js/dept-search.js)과 학과별 판정(judge.js의 judgeUnits)
+  // CLAUDE.md "화면 구성 1. 시작 화면", "4. 결과", 3-5
+  // ---------------------------------------------------------------------------
+  const DS = () => root.GC.deptSearch;
+  const nz = (s) => DS().normalize(s);
+
+  /** 모든 모집단위 [{u, d, univ, dept}] */
+  function allUnits(data) {
+    const list = [];
+    data.universities.universities.forEach((univ, u) => {
+      univ.depts.forEach((dept, d) => list.push({ u: u, d: d, univ: univ, dept: dept }));
+    });
+    return list;
+  }
+
+  function refsToNames(data, refs) {
+    const U = data.universities.universities;
+    return refs.map((r) => U[r.univIndex].depts[r.deptIndex].name);
+  }
+
+  function uniq(list) {
+    return list.filter((x, i) => list.indexOf(x) === i);
+  }
+
+  function allUnitItems(r) {
+    return JG().LEVELS.reduce((list, l) => list.concat(r.levels[l.id]), []).concat(r.hidden);
+  }
+
+  const STEP4_CASES = [
+    {
+      name: '줄임말(CLAUDE.md 예시): 컴공→컴퓨터, 전전→전기전자, 데사→데이터사이언스, 의대→의예',
+      run: (data) => {
+        const cases = [
+          ['컴공', '컴퓨터', 'ai', '컴퓨터공학과'],
+          ['전전', '전기전자', 'elec', '전기전자공학부'],
+          ['데사', '데이터사이언스', 'data', '데이터사이언스학과'],
+          ['의대', '의예', 'med', '의예과'],
+        ];
+        const bad = [];
+        const out = cases.map((c) => {
+          const r = DS().search(data, c[0]);
+          const expanded = r.variants.some((v) => v.text === nz(c[1]));
+          const catOk = r.categories.length > 0 && r.categories[0].id === c[2];
+          const nameOk = r.names.some((n) => n.name === c[3]);
+          if (!expanded || !catOk || !nameOk) bad.push(c[0]);
+          return c[0] + '→' + c[1] + ' (분류 ' + (r.categories[0] ? r.categories[0].name : '없음') + ', 학과명 ' + r.names.length + '개)';
+        });
+        return { pass: bad.length === 0, detail: bad.length ? '안 맞음: ' + bad.join(', ') : out.join(' · ') };
+      },
+    },
+    {
+      name: '줄임말 뒤에 ‘과’·‘대’·‘학과’를 붙여도 찾음: 컴공과 → 컴퓨터, 사범대 → 교육, 간호학과 → 간호학부·간호대학도',
+      run: (data) => {
+        const a = DS().search(data, '컴공과');
+        const b = DS().search(data, '사범대');
+        const c = DS().search(data, '간호학과');
+        const has = (r, name) => r.names.some((n) => n.name === name);
+        const pass = a.variants.some((v) => v.text === nz('컴퓨터')) && has(a, '컴퓨터공학과') &&
+          b.variants.some((v) => v.text === nz('교육')) && b.categories[0] && b.categories[0].id === 'edu' && has(b, '수학교육과') &&
+          has(c, '간호학과') && has(c, '간호학부') && has(c, '간호대학');
+        return {
+          pass: pass,
+          detail: '컴공과 → 학과명 ' + a.names.length + '개 · 사범대 → ' + (b.categories[0] ? b.categories[0].name : '분류 없음') + ', 학과명 ' + b.names.length + '개 · 간호학과 → ' + c.names.map((n) => n.name).join(', '),
+        };
+      },
+    },
+    {
+      name: '검색 대상: 분류 이름 · 분류 키워드 · 실제 학과명',
+      run: (data) => {
+        // 분류 이름: 분류마다 자기 이름 그대로 찾으면 그 분류가 맨 위(이름과 똑같음), 이름 일부(의료기사)로도 찾음
+        const cats = DS().browse(data);
+        const badName = cats.filter((c) => {
+          const top = DS().search(data, c.name).categories[0];
+          return !top || top.id !== c.id || top.rank !== 0 || top.by !== 'name';
+        }).map((c) => c.name);
+        const part = DS().search(data, '의료기사').categories.some((c) => c.id === 'health');
+        const byKeyword = DS().search(data, '보험수리');
+        const byDept = DS().search(data, '문헌정보학과');
+        const kw = byKeyword.categories.filter((c) => c.id === 'data')[0];
+        const pass = badName.length === 0 && part && kw && kw.by === 'keyword' && byDept.names[0] && byDept.names[0].name === '문헌정보학과';
+        return {
+          pass: !!pass,
+          detail: badName.length ? '이름으로 안 찾아지는 분류: ' + badName.join(', ')
+            : '분류 ' + cats.length + '개 모두 이름으로 찾음(‘컴퓨터·소프트웨어·AI’ 등), ‘의료기사’ → ' + (part ? '보건·의료기사' : '없음') +
+              ' · ‘보험수리’ → ' + (kw ? kw.name + '(키워드)' : '없음') + ' · ‘문헌정보학과’ → 학과명 ' + (byDept.names[0] ? byDept.names[0].name : '없음'),
+        };
+      },
+    },
+    {
+      name: '결과는 ‘분류’와 ‘학과명’으로 나뉘고, 학과명은 모두 departments.json의 이름이며 검색어(또는 풀어 쓴 말)를 품고 있음',
+      run: (data) => {
+        const names = new Set((data.departments.departments || []).map((n) => n.name));
+        const queries = ['컴공', '경영', '간호', '의대', '화학', 'AI', '교육', '사범대', '국문', '데이터', '로봇', '건축'];
+        const problems = [];
+        let total = 0;
+        queries.forEach((q) => {
+          const r = DS().search(data, q);
+          total += r.names.length;
+          if (!Array.isArray(r.categories) || !Array.isArray(r.names)) problems.push(q + ': 형식');
+          if (uniq(r.names.map((n) => n.name)).length !== r.names.length) problems.push(q + ': 학과명 중복');
+          if (uniq(r.categories.map((c) => c.id)).length !== r.categories.length) problems.push(q + ': 분류 중복');
+          r.categories.forEach((c) => {
+            if (!(c.units > 0)) problems.push(q + ': 학과 없는 분류 ' + c.name);
+          });
+          r.names.forEach((n) => {
+            if (!names.has(n.name)) problems.push(q + ': 없는 학과명 ' + n.name);
+            if (!r.variants.some((v) => nz(n.name).indexOf(v.text) >= 0)) problems.push(q + ': 검색어가 없는 학과명 ' + n.name);
+          });
+        });
+        const empty = DS().search(data, '');
+        if (empty.categories.length || empty.names.length) problems.push('빈 검색어에 결과');
+        return {
+          pass: problems.length === 0,
+          detail: problems.length ? problems.slice(0, 4).join(' / ') : '검색어 ' + queries.length + '개 · 학과명 결과 ' + total + '개 모두 확인 (빈 검색어는 결과 없음 → 화면에서 분류 전체를 보여 줌)',
+        };
+      },
+    },
+    {
+      name: '줄임말이 낱말 가운데 걸린 학과는 빼고 찾음: 기공 ↛ 전기공학과, 수교 ↛ 특수교육과, 자전 ↛ 전자전기공학과 / AI → AI융합학과·컴퓨터·AI학부',
+      run: (data) => {
+        const has = (q, name) => DS().search(data, q).names.some((n) => n.name === name);
+        const checks = [
+          ['기공', '전기공학과', false], ['기공', '기계공학과', true],
+          ['수교', '특수교육과', false], ['수교', '수학교육과', true],
+          ['자전', '전자전기공학과', false], ['자전', '자유전공학부', true],
+          ['AI', 'AI융합학과', true], ['AI', '컴퓨터·AI학부', true], ['AI', '인공지능학과', true],
+        ];
+        const bad = checks.filter((c) => has(c[0], c[1]) !== c[2]);
+        return {
+          pass: bad.length === 0,
+          detail: bad.length ? '안 맞음: ' + bad.map((c) => c[0] + '→' + c[1]).join(', ')
+            : checks.map((c) => c[0] + (c[2] ? ' → ' : ' ↛ ') + c[1]).join(' · '),
+        };
+      },
+    },
+    {
+      name: '분류는 이름·키워드의 낱말 첫머리에서만 맞춤: ‘자유전공’에 생명 분류(키워드 ‘유전’)가, ‘유전’에 자유전공 분류가 딸려 나오지 않음',
+      run: (data) => {
+        const ids = (q) => DS().search(data, q).categories.map((c) => c.id);
+        const lib = ids('자유전공');
+        const gene = ids('유전');
+        const pass = lib.indexOf('liberal') === 0 && lib.indexOf('bio') < 0 && gene.indexOf('bio') === 0 && gene.indexOf('liberal') < 0;
+        const names = (list) => list.map((id) => DS().browse(data).filter((c) => c.id === id).map((c) => c.name)[0] || id).join(', ');
+        return { pass: pass, detail: '자유전공 → ' + names(lib) + ' · 유전 → ' + names(gene) };
+      },
+    },
+    {
+      name: '분류를 고르면 그 분류 전체: 분류마다 비교할 학과 = universities.json에서 그 분류인 학과 전부',
+      run: (data) => {
+        const units = allUnits(data);
+        const cats = DS().browse(data);
+        const bad = [];
+        cats.forEach((c) => {
+          const refs = DS().unitsFor(data, [{ type: 'cat', id: c.id }]);
+          const expect = units.filter((x) => x.dept.cat === c.id).length;
+          const U = data.universities.universities;
+          if (refs.length !== expect || refs.some((r) => U[r.univIndex].depts[r.deptIndex].cat !== c.id)) bad.push(c.name);
+        });
+        const n = cats.reduce((s, c) => s + c.units, 0);
+        // 학과가 하나도 없는 분류(기타)만 목록에서 빠져야 한다
+        const empty = data.departments.categories.filter((c) => !units.some((x) => x.dept.cat === c.id)).map((c) => c.name);
+        const listed = cats.length + empty.length === data.departments.categories.length;
+        return {
+          pass: bad.length === 0 && n === units.length && listed,
+          detail: bad.length ? '안 맞는 분류: ' + bad.join(', ')
+            : '분류 ' + cats.length + '개' + (empty.length ? '(학과가 없는 ‘' + empty.join('’, ‘') + '’ 빼고)' : '') +
+              ' · 학과 ' + n.toLocaleString('ko-KR') + '개 (전체 모집단위와 같음)',
+        };
+      },
+    },
+    {
+      name: '학과명을 고르면 그 이름이 들어간 학과만 (이름 첫머리·괄호·띄어쓰기 뒤에서 시작)',
+      run: (data) => {
+        const names = (n) => uniq(refsToNames(data, DS().unitsFor(data, [{ type: 'name', name: n }])));
+        const biz = names('경영학과');
+        const pharm = names('약학과');
+        const chem = names('화학과');
+        const ok = biz.indexOf('경영학과(글로벌테크노경영)') >= 0 && biz.indexOf('Hospitality경영학과') >= 0 &&
+          biz.indexOf('글로벌경영학과') < 0 && biz.indexOf('기술경영학과') < 0 &&
+          pharm.indexOf('약학과(6년제)') >= 0 && pharm.indexOf('혁신신약학과') < 0 && pharm.indexOf('한약학과') < 0 &&
+          chem.indexOf('역사문화학과') < 0 && chem.indexOf('응용화학과') < 0;
+        // 학과명 1,110개 모두: 이름이 똑같은 학과는 빠짐없이, 들어간 학과는 모두 그 이름을 품고 있음
+        const units = allUnits(data);
+        const bad = [];
+        (data.departments.departments || []).forEach((n) => {
+          const refs = DS().unitsFor(data, [{ type: 'name', name: n.name }]);
+          const got = refsToNames(data, refs);
+          const exact = units.filter((x) => x.dept.name === n.name).length;
+          if (got.filter((g) => g === n.name).length !== exact || got.some((g) => nz(g).indexOf(nz(n.name)) < 0)) bad.push(n.name);
+        });
+        return {
+          pass: ok && bad.length === 0,
+          detail: bad.length ? '안 맞는 학과명: ' + bad.slice(0, 5).join(', ')
+            : '경영학과 → ' + biz.join(', ') + ' · 약학과 → ' + pharm.join(', ') + ' · 화학과 → ' + chem.join(', ') +
+              ' · 학과명 ' + (data.departments.departments || []).length.toLocaleString('ko-KR') + '개 모두 확인',
+        };
+      },
+    },
+    {
+      name: '여러 개를 고르면 합쳐서 비교, 겹치는 학과는 한 번만 (컴퓨터 분류 + 컴퓨터공학과 + 경영학과)',
+      run: (data) => {
+        const items = [{ type: 'cat', id: 'ai' }, { type: 'name', name: '컴퓨터공학과' }, { type: 'name', name: '경영학과' }];
+        const key = (r) => r.univIndex + '/' + r.deptIndex;
+        const each = items.map((it) => DS().unitsFor(data, [it]).map(key));
+        const union = uniq([].concat.apply([], each));
+        const refs = DS().unitsFor(data, items).map(key);
+        const info = DS().selectionInfo(data, items);
+        const pass = refs.length === union.length && uniq(refs).length === refs.length && union.every((k) => refs.indexOf(k) >= 0) && info.units === refs.length;
+        return { pass: pass, detail: each.map((e) => e.length).join(' + ') + ' → 겹침 빼고 ' + refs.length + '개 (대학 ' + info.univs + '곳)' };
+      },
+    },
+    {
+      name: '학과별 판정: 고른 학과마다 자기 70%컷으로 3-5 규칙대로, 묶음 안은 컷이 좋은 순, 빠지는 학과 없음',
+      run: (data) => {
+        const items = [{ type: 'cat', id: 'ai' }, { type: 'cat', id: 'med' }, { type: 'name', name: '경영학과' }, { type: 'cat', id: 'nurse' }];
+        const refs = DS().unitsFor(data, items);
+        const xs = [1.19, 2.0, 2.5, 3.3, 4.0, 5.5];
+        const problems = [];
+        xs.forEach((x) => {
+          const r = JG().judgeUnits(data, refs, x, {});
+          if (r.total !== refs.length || r.shown + r.hidden.length + r.undisclosed.length !== refs.length) problems.push('x ' + x + ': 학과 수');
+          JG().LEVELS.forEach((l) => {
+            const list = r.levels[l.id];
+            if (!sortedByCut(list)) problems.push('x ' + x + ' ' + l.label + ': 정렬');
+            list.forEach((it) => {
+              if (it.c !== it.dept.g || gyogwaByHand(x - it.c) !== l.id) problems.push('x ' + x + ' ' + it.univName + ' ' + it.name);
+            });
+          });
+          r.hidden.forEach((it) => {
+            if (gyogwaByHand(x - it.c) !== null) problems.push('x ' + x + ' ' + it.name + ': 숨기면 안 됨');
+          });
+          r.undisclosed.forEach((it) => {
+            const reason = it.univ.gyogwaName == null ? 'no-track' : 'undisclosed';
+            if (it.dept.g != null || it.reason !== reason) problems.push('x ' + x + ' ' + it.univName + ' ' + it.name + ': 미공개');
+          });
+        });
+        return {
+          pass: problems.length === 0,
+          detail: problems.length ? problems.slice(0, 4).join(' / ') : '고른 학과 ' + refs.length + '개 × 환산값 ' + xs.length + '가지 모두 규칙대로 (서울대처럼 교과전형이 없는 대학은 ‘교과전형 없음’)',
+        };
+      },
+    },
+    {
+      name: '학과별 판정에도 필터 적용: 지역 · 대학 그룹 · 계열',
+      run: (data) => {
+        const fm = fieldMap(data);
+        const refs = DS().unitsFor(data, [{ type: 'cat', id: 'ai' }, { type: 'name', name: '경영학과' }]);
+        const U = data.universities.universities;
+        const count = (pred) => refs.filter((r) => pred(U[r.univIndex], U[r.univIndex].depts[r.deptIndex])).length;
+        const all = (r) => allUnitItems(r).concat(r.undisclosed);
+        const seoul = JG().judgeUnits(data, refs, 3.0, { region: '서울' });
+        const sky = JG().judgeUnits(data, refs, 3.0, { group: 'SKY' });
+        const eng = JG().judgeUnits(data, refs, 3.0, { field: '공학' });
+        const pass = seoul.total === count((u) => u.region === '서울') && all(seoul).every((it) => it.region === '서울') &&
+          sky.total === count((u) => u.group === 'SKY') && all(sky).every((it) => it.group === 'SKY') &&
+          eng.total === count((u, d) => fm[d.cat] === '공학') && all(eng).every((it) => it.field === '공학');
+        return { pass: pass, detail: '컴퓨터 분류 + 경영학과 ' + refs.length + '개 → 서울 ' + seoul.total + ' · SKY ' + sky.total + ' · 공학 계열 ' + eng.total };
+      },
+    },
+    {
+      name: '저장된 학과 선택값이 망가졌거나 없는 학과면 빼고 시작, 10개까지',
+      run: (data) => {
+        const norm = (x) => DS().normalizeSelection(x, data);
+        const a = norm({ mode: 'pick', items: [{ type: 'cat', id: 'ai' }, { type: 'cat', id: 'ai' }, { type: 'cat', id: 'other' }, { type: 'name', name: '없는학과' }, { type: 'name', name: '경영학과' }, null, 'x', { type: 'cat' }] });
+        const broken = [null, 'garbage', 42, [], { items: 'x' }].map(norm);
+        const none = norm({ mode: 'none', items: [] });
+        const many = norm({ items: DS().browse(data).map((c) => ({ type: 'cat', id: c.id })) });
+        const pass = JSON.stringify(a.items) === JSON.stringify([{ type: 'cat', id: 'ai' }, { type: 'name', name: '경영학과' }]) && a.mode === 'pick' &&
+          broken.every((b) => b.mode === 'start' && b.items.length === 0) && none.mode === 'none' &&
+          many.items.length === DS().MAX_ITEMS;
+        return { pass: pass, detail: '항목 8개 중 쓸 수 있는 2개만 남김 · 망가진 값 ' + broken.length + '가지 → 처음 상태 · 분류 ' + DS().browse(data).length + '개 → ' + many.items.length + '개' };
+      },
+    },
+    {
+      name: '학과 분류 데이터: ‘…문화학과’는 물리·화학 분류가 아니고, 의예 분류에는 의대(의예과·의학과·의학부)만',
+      run: (data) => {
+        const units = allUnits(data);
+        const sci = units.filter((x) => x.dept.cat === 'natsci' && x.dept.name.indexOf('문화') >= 0).map((x) => x.dept.name);
+        const med = units.filter((x) => x.dept.cat === 'med');
+        const notMed = med.filter((x) => !/^의(예|학)/.test(x.dept.name)).map((x) => x.dept.name);
+        return {
+          pass: sci.length === 0 && notMed.length === 0 && med.length > 0,
+          detail: sci.length || notMed.length ? '잘못 분류: ' + uniq(sci.concat(notMed)).join(', ')
+            : '의예 분류 ' + med.length + '개: ' + uniq(med.map((x) => x.dept.name)).join(', '),
+        };
+      },
+    },
+    {
+      name: '검증표 예: 5등급 2.00 · 2학기(9등급 3.30)로 컴퓨터·소프트웨어·AI 분류를 고르면',
+      run: (data) => {
+        const x = JG().judgeX(C().toNine(2.0, 2, data.conversion).nine);
+        const refs = DS().unitsFor(data, [{ type: 'cat', id: 'ai' }]);
+        const r = JG().judgeUnits(data, refs, x, {});
+        const counts = JG().LEVELS.map((l) => l.label + ' ' + r.levels[l.id].length).join(' · ');
+        return {
+          pass: x === 3.3 && r.total === refs.length && r.shown > 0,
+          detail: '학과 ' + r.total + '개(대학 ' + r.univCount + '곳) → ' + counts + ' · 숨김 ' + r.hidden.length + ' · 판정 안 함 ' + r.undisclosed.length,
+        };
+      },
+    },
+  ];
+
   /** 점검 목록 실행 (각 점검은 data를 받아도 되고 안 받아도 된다) */
   function runCases(cases, data) {
     return cases.map((c) => {
@@ -610,15 +913,18 @@
     ];
     const step2 = runCases(STEP2_CASES, data);
     const step3 = runCases(STEP3_CASES, data);
+    const step4 = runCases(STEP4_CASES, data);
     const passed = rows.filter((r) => r.pass).length;
     const extraPassed = extras.filter((x) => x.pass).length;
     const step2Passed = step2.filter((x) => x.pass).length;
     const step3Passed = step3.filter((x) => x.pass).length;
+    const step4Passed = step4.filter((x) => x.pass).length;
     return {
       rows: rows,
       extras: extras,
       step2: step2,
       step3: step3,
+      step4: step4,
       passed: passed,
       total: rows.length,
       extraPassed: extraPassed,
@@ -627,7 +933,10 @@
       step2Total: step2.length,
       step3Passed: step3Passed,
       step3Total: step3.length,
-      allPass: passed === rows.length && extraPassed === extras.length && step2Passed === step2.length && step3Passed === step3.length,
+      step4Passed: step4Passed,
+      step4Total: step4.length,
+      allPass: passed === rows.length && extraPassed === extras.length && step2Passed === step2.length &&
+        step3Passed === step3.length && step4Passed === step4.length,
     };
   }
 
@@ -685,12 +994,13 @@
     summaryEl.setAttribute('data-total', String(res.total));
     summaryEl.setAttribute('data-step2', res.step2Passed + '/' + res.step2Total);
     summaryEl.setAttribute('data-step3', res.step3Passed + '/' + res.step3Total);
+    summaryEl.setAttribute('data-step4', res.step4Passed + '/' + res.step4Total);
     setChildren(summaryEl, [
       el('p', {
         class: 'banner-title',
         text: (res.allPass ? '✓ ' : '✕ ') + '검증표 ' + res.passed + '/' + res.total + ' 통과 · 추가 점검 ' +
           res.extraPassed + '/' + res.extraTotal + ' 통과 · 2단계 점검 ' + res.step2Passed + '/' + res.step2Total + ' 통과 · 3단계 점검 ' +
-          res.step3Passed + '/' + res.step3Total + ' 통과',
+          res.step3Passed + '/' + res.step3Total + ' 통과 · 4단계 점검 ' + res.step4Passed + '/' + res.step4Total + ' 통과',
       }),
       el('p', { class: 'small muted', text: '데이터: 대학 ' + s.univCount + '개 · 모집단위 ' + s.unitCount.toLocaleString('ko-KR') + '개 · 학과 분류 ' + s.categoryCount + '개 (수집일 ' + s.collectedAt + ')' }),
     ]);
@@ -714,6 +1024,7 @@
     setChildren(document.getElementById('extra'), res.extras.map(checkItem));
     setChildren(document.getElementById('step2'), res.step2.map(checkItem));
     setChildren(document.getElementById('step3'), res.step3.map(checkItem));
+    setChildren(document.getElementById('step4'), res.step4.map(checkItem));
   }
 
   function showError(message) {
@@ -736,7 +1047,10 @@
     );
   }
 
-  const api = { CONVERT_CASES: CONVERT_CASES, SCENARIO_CASE: SCENARIO_CASE, STEP2_CASES: STEP2_CASES, STEP3_CASES: STEP3_CASES, run: run };
+  const api = {
+    CONVERT_CASES: CONVERT_CASES, SCENARIO_CASE: SCENARIO_CASE,
+    STEP2_CASES: STEP2_CASES, STEP3_CASES: STEP3_CASES, STEP4_CASES: STEP4_CASES, run: run,
+  };
   const GC = (root.GC = root.GC || {});
   GC.tests = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

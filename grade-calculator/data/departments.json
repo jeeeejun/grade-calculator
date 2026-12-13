@@ -2016,7 +2016,7 @@
   },
   {
    "name": "국제지역학부",
-   "cat": "chem_eng",
+   "cat": "social",
    "univs": [
     "pknu"
    ]
@@ -2703,7 +2703,7 @@
   },
   {
    "name": "독일어문·문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "sungshin"
    ]
@@ -2724,7 +2724,7 @@
   },
   {
    "name": "독일언어문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "cbnu"
    ]
@@ -2888,7 +2888,7 @@
   },
   {
    "name": "러시아언어문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "cbnu"
    ]
@@ -4712,7 +4712,7 @@
   },
   {
    "name": "수산생명의학과",
-   "cat": "med",
+   "cat": "bio",
    "univs": [
     "pknu",
     "jeju"
@@ -5067,7 +5067,7 @@
   },
   {
    "name": "식물의학과",
-   "cat": "med",
+   "cat": "bio",
    "univs": [
     "knu",
     "cbnu"
@@ -5757,7 +5757,7 @@
   },
   {
    "name": "역사문화학과",
-   "cat": "natsci",
+   "cat": "humanities",
    "univs": [
     "sookmyung",
     "chosun"
@@ -5808,7 +5808,7 @@
   },
   {
    "name": "영미문학·문화학과(글로벌)",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "hufs"
    ]
@@ -5836,7 +5836,7 @@
   },
   {
    "name": "영상문화학과",
-   "cat": "natsci",
+   "cat": "media",
    "univs": [
     "kangwon"
    ]
@@ -6102,7 +6102,7 @@
   },
   {
    "name": "유럽문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "sogang"
    ]
@@ -6843,7 +6843,7 @@
   },
   {
    "name": "일본어문·문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "sungshin"
    ]
@@ -6864,21 +6864,21 @@
   },
   {
    "name": "일본언어문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "inha"
    ]
   },
   {
    "name": "일본언어문화학부",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "hufs"
    ]
   },
   {
    "name": "일본지역문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "inu"
    ]
@@ -6934,7 +6934,7 @@
   },
   {
    "name": "일어일본문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "cuk"
    ]
@@ -7800,14 +7800,14 @@
   },
   {
    "name": "중국문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "sogang"
    ]
   },
   {
    "name": "중국어문·문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "sungshin"
    ]
@@ -7821,7 +7821,7 @@
   },
   {
    "name": "중국어문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "uos"
    ]
@@ -7842,7 +7842,7 @@
   },
   {
    "name": "중국언어문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "cuk",
     "yu"
@@ -7850,7 +7850,7 @@
   },
   {
    "name": "중국언어문화학부",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "hufs"
    ]
@@ -8845,7 +8845,7 @@
   },
   {
    "name": "프랑스어문·문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "sungshin"
    ]
@@ -8866,7 +8866,7 @@
   },
   {
    "name": "프랑스어문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "cuk"
    ]
@@ -8887,7 +8887,7 @@
   },
   {
    "name": "프랑스언어문화학과",
-   "cat": "natsci",
+   "cat": "lang",
    "univs": [
     "cbnu"
    ]
@@ -9081,7 +9081,7 @@
   },
   {
    "name": "해양식품생명의학부",
-   "cat": "med",
+   "cat": "food",
    "univs": [
     "gnu"
    ]

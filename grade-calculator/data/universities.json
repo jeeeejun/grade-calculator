@@ -1565,14 +1565,14 @@
     },
     {
      "name": "중국문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": 1.64,
      "j": 3.03,
      "j2": null
     },
     {
      "name": "유럽문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": 1.65,
      "j": 3.23,
      "j2": null
@@ -3372,21 +3372,21 @@
     },
     {
      "name": "영미문학·문화학과(글로벌)",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 2.47,
      "j2": null
     },
     {
      "name": "일본언어문화학부",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 2.48,
      "j2": null
     },
     {
      "name": "중국언어문화학부",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 2.5,
      "j2": null
@@ -4005,7 +4005,7 @@
     },
     {
      "name": "중국어문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 3.7,
      "j2": null
@@ -5616,7 +5616,7 @@
     },
     {
      "name": "역사문화학과",
-     "cat": "natsci",
+     "cat": "humanities",
      "g": 2.06,
      "j": 2.42,
      "j2": null
@@ -7740,7 +7740,7 @@
     },
     {
      "name": "일어일본문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": 2.41,
      "j": 5.58,
      "j2": null
@@ -7922,7 +7922,7 @@
     },
     {
      "name": "프랑스어문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": 2.76,
      "j": 4.24,
      "j2": null
@@ -7943,7 +7943,7 @@
     },
     {
      "name": "중국언어문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": 2.82,
      "j": 4.93,
      "j2": null
@@ -8345,7 +8345,7 @@
     },
     {
      "name": "일본언어문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": 2.49,
      "j": 3.3,
      "j2": null
@@ -9278,7 +9278,7 @@
     },
     {
      "name": "일본지역문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": 3.24,
      "j": 3.71,
      "j2": null
@@ -10420,21 +10420,21 @@
     },
     {
      "name": "프랑스어문·문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 3.69,
      "j2": null
     },
     {
      "name": "일본어문·문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 3.76,
      "j2": null
     },
     {
      "name": "중국어문·문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 4.52,
      "j2": null
@@ -10448,7 +10448,7 @@
     },
     {
      "name": "독일어문·문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 4.64,
      "j2": null
@@ -12150,7 +12150,7 @@
     },
     {
      "name": "식물의학과",
-     "cat": "med",
+     "cat": "bio",
      "g": 3.16,
      "j": 4.42,
      "j2": null
@@ -13608,7 +13608,7 @@
     },
     {
      "name": "식물의학과",
-     "cat": "med",
+     "cat": "bio",
      "g": 2.91,
      "j": 3.66,
      "j2": null
@@ -13706,7 +13706,7 @@
     },
     {
      "name": "독일언어문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": 3.15,
      "j": 3.51,
      "j2": null
@@ -13881,7 +13881,7 @@
     },
     {
      "name": "러시아언어문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 3.82,
      "j2": null
@@ -13986,7 +13986,7 @@
     },
     {
      "name": "프랑스언어문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": null,
      "j": 3.69,
      "j2": null
@@ -14517,7 +14517,7 @@
     },
     {
      "name": "영상문화학과",
-     "cat": "natsci",
+     "cat": "media",
      "g": 3.3,
      "j": 3.78,
      "j2": null
@@ -15388,7 +15388,7 @@
     },
     {
      "name": "해양식품생명의학부",
-     "cat": "med",
+     "cat": "food",
      "g": 6.09,
      "j": 5.05,
      "j2": null
@@ -15440,7 +15440,7 @@
    "depts": [
     {
      "name": "수산생명의학과",
-     "cat": "med",
+     "cat": "bio",
      "g": 2.06,
      "j": null,
      "j2": null
@@ -15622,7 +15622,7 @@
     },
     {
      "name": "국제지역학부",
-     "cat": "chem_eng",
+     "cat": "social",
      "g": 3.42,
      "j": 4.83,
      "j2": null
@@ -16178,7 +16178,7 @@
     },
     {
      "name": "중국언어문화학과",
-     "cat": "natsci",
+     "cat": "lang",
      "g": 5.05,
      "j": 5.55,
      "j2": null
@@ -17188,7 +17188,7 @@
     },
     {
      "name": "역사문화학과",
-     "cat": "natsci",
+     "cat": "humanities",
      "g": 5.48,
      "j": 5.93,
      "j2": null
@@ -17771,7 +17771,7 @@
     },
     {
      "name": "수산생명의학과",
-     "cat": "med",
+     "cat": "bio",
      "g": 4.08,
      "j": null,
      "j2": null

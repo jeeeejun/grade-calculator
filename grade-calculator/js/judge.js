@@ -9,6 +9,7 @@
  *   x는 화면에 보이는 환산값(소수 둘째 자리)을 쓴다 → judgeX (기준 구현 scripts/check_model.py와 같음)
  * 학과를 고르지 않았으면 대학별 대표값(교과 summary.gyogwa.median)으로 대학 단위 판정을 한다.
  * 계열 필터를 고르면 그 계열 학과들의 70%컷 중앙값을 대표값으로 쓴다(summary의 중앙값과 같은 방법).
+ * 학과를 골랐으면(4단계) 고른 학과마다 자기 70%컷으로 판정한다 → judgeUnits.
  * 컷 숫자는 data/universities.json 값을 그대로 쓰고, 이 파일에는 판정 경계(3-5)만 둔다.
  */
 (function (root) {
@@ -297,6 +298,88 @@
     return { judged: judged, undisclosed: undisclosed };
   }
 
+  // ---------------------------------------------------------------------------
+  // 학과 단위 판정 (시작 화면에서 학과를 골랐을 때)
+  // ---------------------------------------------------------------------------
+  /**
+   * 고른 학과(모집단위)마다 그 학과의 70%컷으로 판정한다.
+   * @param refs  [{univIndex, deptIndex}] — dept-search.js의 unitsFor 결과
+   * @param x     판정에 쓰는 내 9등급 환산값 (judgeX로 만든 값)
+   * @param opts  {track, region, group, field} — 빈 값이면 전체
+   * @returns {{
+   *   track, x, total, univCount,      // total: 필터에 맞는 학과 수, univCount: 그 학과들의 대학 수
+   *   levels: {safe: [], fit: [], reach: [], challenge: []},   // 각각 컷 오름차순
+   *   hidden: [],                      // 판정 범위 밖(숨김)
+   *   undisclosed: [],                 // 컷 없음: reason 'no-track'(그 대학에 전형 없음) | 'undisclosed'(등급 미공개)
+   *   shown
+   * }}
+   * 항목: {univ, dept, univIndex, deptIndex, id, univName, name, cat, catName, field, region, group, trackName, note, c, d, level, reason}
+   */
+  function judgeUnits(data, refs, x, opts) {
+    const o = opts || {};
+    const t = getTrack(o.track);
+    const cats = categoryIndex(data);
+    const univs = data.universities.universities;
+    const out = { track: t.id, x: x, total: 0, univCount: 0, levels: {}, hidden: [], undisclosed: [], shown: 0 };
+    LEVELS.forEach((l) => {
+      out.levels[l.id] = [];
+    });
+    const seenUniv = {};
+
+    (refs || []).forEach((ref) => {
+      const u = univs[ref.univIndex];
+      const dept = u && u.depts ? u.depts[ref.deptIndex] : null;
+      if (!dept) return;
+      if (o.region && u.region !== o.region) return;
+      if (o.group && u.group !== o.group) return;
+      const cat = cats[dept.cat];
+      const field = cat ? cat.field : '';
+      if (o.field && field !== o.field) return;
+      out.total++;
+      if (!seenUniv[ref.univIndex]) {
+        seenUniv[ref.univIndex] = true;
+        out.univCount++;
+      }
+      const c = isNum(dept[t.cut]) ? dept[t.cut] : null;
+      const r = classify(x, c, t.id);
+      const item = {
+        univ: u,
+        dept: dept,
+        univIndex: ref.univIndex,
+        deptIndex: ref.deptIndex,
+        id: u.id + '/' + ref.deptIndex,
+        univName: u.name,
+        name: dept.name,
+        cat: dept.cat,
+        catName: cat ? cat.name : '',
+        field: field,
+        region: u.region,
+        group: u.group,
+        trackName: u[t.nameField] || null,
+        note: u.note || null,
+        c: c,
+        d: r.d,
+        level: r.level,
+        reason: null,
+      };
+      if (r.undisclosed) {
+        item.reason = u[t.nameField] == null ? 'no-track' : 'undisclosed';
+        out.undisclosed.push(item);
+      } else if (r.level) {
+        out.levels[r.level].push(item);
+      } else {
+        out.hidden.push(item);
+      }
+    });
+
+    const byCut = (a, b) => a.c - b.c || a.univIndex - b.univIndex || a.deptIndex - b.deptIndex;
+    LEVELS.forEach((l) => out.levels[l.id].sort(byCut));
+    out.hidden.sort(byCut);
+    out.undisclosed.sort((a, b) => a.univIndex - b.univIndex || a.deptIndex - b.deptIndex);
+    out.shown = LEVELS.reduce((s, l) => s + out.levels[l.id].length, 0);
+    return out;
+  }
+
   const api = {
     LEVELS: LEVELS,
     RULES: RULES,
@@ -313,6 +396,7 @@
     normalizeFilters: normalizeFilters,
     judgeUniversities: judgeUniversities,
     judgeDepartments: judgeDepartments,
+    judgeUnits: judgeUnits,
   };
 
   const GC = (root.GC = root.GC || {});

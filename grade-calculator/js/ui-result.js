@@ -3,11 +3,12 @@
  *
  * CLAUDE.md "화면 구성 3-A. 지금 내신으로 보기", "4. 결과", "계산 규칙 3-3·3-5"
  * - 5등급 평균, 누적 상위 %, 9등급 환산값과 범위 (계산은 convert.js)
- * - 학생부교과 대학 판정: 안정·적정·소신·도전 카드 (계산은 judge.js)
+ * - 학생부교과 판정: 안정·적정·소신·도전 카드 (계산은 judge.js)
  * - 필터: 지역, 대학 그룹, 계열
  * - 학과를 고르지 않았으면 대학 대표값으로 대학 단위 판정, 카드를 누르면 학과별 판정이 펼쳐진다
+ * - 학과를 골랐으면(시작 화면) 고른 학과마다 카드: 대학, 학과, 전형명, 70%컷, 내 환산값과의 차이, note
  * - 맨 아래: 면책 문구와 데이터 출처·한계 요약(docs/research.md)
- * 먼저 dom.js, data.js, convert.js, judge.js를 불러와야 한다.
+ * 먼저 dom.js, data.js, convert.js, judge.js, dept-search.js를 불러와야 한다.
  */
 (function (root) {
   'use strict';
@@ -17,10 +18,12 @@
   const setChildren = GC.dom.setChildren;
   const C = GC.convert;
   const J = GC.judge;
+  const DS = GC.deptSearch;
   const fmt2 = C.fmt2;
 
   const TRACK = 'gyogwa'; // 이번 화면은 학생부교과만 (학생부종합 탭은 따로 붙인다)
-  const CARD_LIMIT = 8; // 판정 묶음마다 처음에 보여 줄 카드 수 (나머지는 '더 보기')
+  const CARD_FIRST = 8; // 판정 묶음마다 처음에 보여 줄 카드 수
+  const CARD_STEP = 20; // '더 보기'를 누를 때마다 더 보여 줄 카드 수
   const REASON = { 'no-track': '교과전형 없음', undisclosed: '등급 미공개' };
   const RESEARCH_URL = 'docs/research.html'; // GitHub Pages가 docs/research.md를 이 주소로 보여 준다
 
@@ -38,6 +41,10 @@
     return (g.kind === 'margin' ? '여유 ' : '부족 ') + g.value.toFixed(2);
   }
 
+  function gapEl(d) {
+    return el('b', { class: 'uc-gap nowrap ' + J.gap(d).kind, text: gapText(d) });
+  }
+
   // ---------------------------------------------------------------------------
   // 만들기
   // ---------------------------------------------------------------------------
@@ -46,19 +53,22 @@
    *   section          결과 영역 요소
    *   filters          처음 필터 값(저장값, 비었거나 망가져도 됨)
    *   onFiltersChange  (filters) => void — 사용자가 필터를 바꿀 때마다
+   *   onEditSelection  () => void — '학과 바꾸기'·'학과 고르기'를 누를 때 (시작 화면의 학과 선택으로)
    */
   function mount(opts) {
     const ui = {
       section: opts.section,
       savedFilters: opts.filters || null,
       onFiltersChange: opts.onFiltersChange || function () {},
+      onEditSelection: opts.onEditSelection || function () {},
       data: null,
       error: null,
       input: null,
+      items: [], // 시작 화면에서 고른 학과 ({type:'cat', id} | {type:'name', name})
       options: null,
       filters: { region: '', group: '', field: '' },
       open: {}, // 펼친 대학 카드 (id → true)
-      more: {}, // '더 보기'를 누른 판정 묶음 (level → true)
+      more: {}, // '더 보기'로 늘린 판정 묶음 (level → 보여 줄 카드 수)
     };
     build(ui);
     render(ui);
@@ -80,6 +90,11 @@
         ui.error = message;
         render(ui);
       },
+      setSelection: (items) => {
+        ui.items = Array.isArray(items) ? items.slice() : [];
+        ui.more = {};
+        render(ui);
+      },
       getFilters: () => Object.assign({}, ui.filters),
     };
   }
@@ -87,11 +102,14 @@
   function build(ui) {
     const rules = J.describeRules(TRACK);
     ui.head = el('div', { class: 'result-head' });
+    ui.judgeTitle = el('h3', { id: 'judge-title' });
+    ui.selLine = el('div', { class: 'sel-line' });
+    ui.modeNote = el('p', { class: 'small muted' });
     ui.filtersEl = el('div', { class: 'filters' });
     ui.countEl = el('p', { class: 'result-count', 'aria-live': 'polite' });
     ui.listEl = el('div', { class: 'result-list' });
     ui.judgeArea = el('div', { class: 'judge-area', hidden: true }, [
-      el('h3', { id: 'judge-title', text: '학생부교과 대학 판정' }),
+      ui.judgeTitle,
       el('p', {
         class: 'small muted',
         text: '2026학년도 수시 최종등록자 70%컷(9등급제)과 내 환산값을 비교해요. 9등급은 숫자가 작을수록 좋아요. ' +
@@ -99,10 +117,8 @@
       }),
       el('ul', { class: 'legend', 'aria-label': '판정 기준' }, rules.levels.map((r) => el('li', {}, [chip(r.level), ' ' + r.text]))
         .concat([el('li', {}, [chip(null), ' ' + rules.hiddenText])])),
-      el('p', {
-        class: 'small muted',
-        text: '대학 카드는 그 대학 학과들의 70%컷 중앙값으로 판정해요. 카드를 누르면 학과마다 다시 판정한 목록이 나와요.',
-      }),
+      ui.selLine,
+      ui.modeNote,
       ui.filtersEl,
       ui.countEl,
       ui.listEl,
@@ -160,9 +176,15 @@
 
   function setFilter(ui, patch) {
     ui.filters = J.normalizeFilters(Object.assign({}, ui.filters, patch), ui.options);
+    ui.more = {};
     syncFilters(ui);
     ui.onFiltersChange(Object.assign({}, ui.filters));
     render(ui);
+  }
+
+  function hasFilter(ui) {
+    const f = ui.filters;
+    return !!(f.region || f.group || f.field);
   }
 
   // ---------------------------------------------------------------------------
@@ -174,7 +196,7 @@
     ui.section.removeAttribute('data-x');
     if (ui.error) return showOnly(ui, 'error', [el('p', { class: 'result-msg error', text: '결과를 계산하지 못했어요. ' + ui.error })]);
     if (!sum || !sum.completedCount) {
-      return showOnly(ui, 'empty', [el('p', { class: 'muted', text: '내신을 넣으면 이곳에 9등급 환산값과 학생부교과로 갈 수 있는 대학이 나와요.' })]);
+      return showOnly(ui, 'empty', [el('p', { class: 'muted', text: '내신을 넣으면 이곳에 9등급 환산값과 학생부교과로 갈 수 있는 대학·학과가 나와요.' })]);
     }
     if (!ui.data) return showOnly(ui, 'loading', [el('p', { class: 'muted', text: '데이터를 불러오는 중…' })]);
 
@@ -220,6 +242,41 @@
   }
 
   function renderJudge(ui, x) {
+    const deptMode = ui.items.length > 0;
+    ui.section.setAttribute('data-mode', deptMode ? 'dept' : 'univ');
+    ui.judgeTitle.textContent = deptMode ? '학생부교과 학과 판정' : '학생부교과 대학 판정';
+    renderSelLine(ui, deptMode);
+    if (deptMode) renderUnits(ui, x);
+    else renderUnivs(ui, x);
+  }
+
+  /** 고른 학과 한 줄 + [학과 바꾸기] (학과를 고르지 않았으면 [학과 고르기] 안내) */
+  function renderSelLine(ui, deptMode) {
+    const edit = el('button', { type: 'button', class: 'btn-text', id: 'sel-edit', text: deptMode ? '학과 바꾸기' : '학과 고르기' });
+    edit.addEventListener('click', () => ui.onEditSelection());
+    if (!deptMode) {
+      ui.modeNote.textContent = '대학 카드는 그 대학 학과들의 70%컷 중앙값으로 판정해요. 카드를 누르면 학과마다 다시 판정한 목록이 나와요.';
+      setChildren(ui.selLine, [el('p', { class: 'small muted' }, ['학과를 고르면 그 학과만 모아서 판정해요. ', edit])]);
+      return;
+    }
+    ui.modeNote.textContent = '고른 학과마다 그 학과의 70%컷으로 판정해요. 같은 학과라도 대학마다 컷이 달라요.';
+    const labels = ui.items.map((it) => {
+      const info = DS.itemInfo(ui.data, it);
+      return info.label + (info.type === 'cat' ? '(분류)' : '');
+    });
+    // 학과 이름 하나하나는 되도록 한 줄에 (자리가 모자라면 이름 단위로 다음 줄)
+    const names = [];
+    labels.forEach((label, i) => {
+      if (i) names.push(', ');
+      names.push(el('span', { class: 'sel-item', text: label }));
+    });
+    setChildren(ui.selLine, [
+      el('div', { class: 'sel-text' }, [el('p', {}, [el('b', { text: '고른 학과: ' })].concat(names)), edit]),
+    ]);
+  }
+
+  // 대학 단위 판정 (학과를 고르지 않았을 때) -------------------------------------
+  function renderUnivs(ui, x) {
     const f = ui.filters;
     const res = J.judgeUniversities(ui.data, x, { track: TRACK, region: f.region, group: f.group, field: f.field });
 
@@ -237,37 +294,80 @@
     }
     J.LEVELS.forEach((l) => {
       const items = res.levels[l.id];
-      if (items.length) children.push(levelGroup(ui, l, items, x));
+      if (items.length) children.push(levelGroup(ui, l, items, '곳', (it) => uniCard(ui, it, x)));
     });
     if (res.hidden.length) {
-      children.push(el('p', {
-        class: 'small muted hidden-note',
-        text: '판정 범위 밖(' + J.describeRules(TRACK).hiddenText + ')이라 숨긴 대학 ' + res.hidden.length + '곳',
-      }));
+      children.push(outBox('판정 범위 밖(' + J.describeRules(TRACK).hiddenText + ') 대학 ' + res.hidden.length + '곳', res.hidden,
+        (it) => [el('b', { text: it.name }), ' ' + fmt2(it.c) + ' · ' + gapText(it.d)]));
     }
-    if (res.undisclosed.length) children.push(undisclosedBox(res.undisclosed));
+    if (res.undisclosed.length) children.push(undisclosedUnivs(res.undisclosed));
     setChildren(ui.listEl, children);
+    setCounts(ui, res);
+  }
 
+  // 학과 단위 판정 (시작 화면에서 학과를 골랐을 때) --------------------------------
+  function renderUnits(ui, x) {
+    const f = ui.filters;
+    const refs = DS.unitsFor(ui.data, ui.items);
+    const res = J.judgeUnits(ui.data, refs, x, { track: TRACK, region: f.region, group: f.group, field: f.field });
+
+    const parts = J.LEVELS.map((l) => l.label + ' ' + res.levels[l.id].length);
+    ui.countEl.textContent = '조건에 맞는 학과 ' + count(res.total) + '개(대학 ' + res.univCount + '곳) · ' + parts.join(' · ');
+
+    const children = [];
+    if (!res.total) {
+      children.push(el('p', {
+        class: 'result-msg',
+        text: hasFilter(ui) ? '고른 학과 중 필터 조건에 맞는 학과가 없어요. 필터를 바꿔 보세요.' : '고른 학과가 자료에 없어요. 학과를 다시 골라 주세요.',
+      }));
+    } else if (!res.shown) {
+      children.push(el('p', { class: 'result-msg', text: '지금 환산값으로는 고른 학과 중 판정 범위에 드는 학과가 없어요.' }));
+    }
+    J.LEVELS.forEach((l) => {
+      const items = res.levels[l.id];
+      if (items.length) children.push(levelGroup(ui, l, items, '개', (it) => unitCard(it)));
+    });
+    if (res.hidden.length) {
+      children.push(outBox('판정 범위 밖(' + J.describeRules(TRACK).hiddenText + ') 학과 ' + count(res.hidden.length) + '개', res.hidden,
+        (it) => [el('b', { text: it.univName }), ' ' + it.name + ' ' + fmt2(it.c) + ' · ' + gapText(it.d)]));
+    }
+    if (res.undisclosed.length) children.push(undisclosedUnits(res.undisclosed));
+    setChildren(ui.listEl, children);
+    setCounts(ui, res);
+  }
+
+  function setCounts(ui, res) {
     ui.section.setAttribute('data-total', String(res.total));
     J.LEVELS.forEach((l) => ui.section.setAttribute('data-' + l.id, String(res.levels[l.id].length)));
     ui.section.setAttribute('data-hidden', String(res.hidden.length));
+    ui.section.setAttribute('data-undisclosed', String(res.undisclosed.length));
   }
 
-  function levelGroup(ui, level, items, x) {
-    const showAll = ui.more[level.id] || items.length <= CARD_LIMIT;
-    const visible = showAll ? items : items.slice(0, CARD_LIMIT);
-    const cards = el('div', { class: 'cards' }, visible.map((it) => uniCard(ui, it, x)));
-    const group = el('section', { class: 'level-group lv-' + level.id, id: 'lv-' + level.id, 'data-level': level.id, 'aria-label': level.label + ' ' + items.length + '곳' }, [
-      el('h4', {}, [chip(level.id), el('span', { text: items.length + '곳' })]),
-      cards,
+  /** 판정 묶음: 처음 CARD_FIRST개, '더 보기'마다 CARD_STEP개씩 */
+  function levelGroup(ui, level, items, unit, makeCard) {
+    const limit = Math.max(CARD_FIRST, ui.more[level.id] || 0);
+    const visible = items.slice(0, limit);
+    const group = el('section', {
+      class: 'level-group lv-' + level.id, id: 'lv-' + level.id, 'data-level': level.id,
+      'aria-label': level.label + ' ' + items.length + unit,
+    }, [
+      el('h4', {}, [chip(level.id), el('span', { text: count(items.length) + unit })]),
+      el('div', { class: 'cards' }, visible.map(makeCard)),
     ]);
-    if (!showAll) {
-      const more = el('button', { type: 'button', class: 'btn more-btn', text: level.label + ' ' + (items.length - CARD_LIMIT) + '곳 더 보기' });
+    const rest = items.length - visible.length;
+    if (rest > 0) {
+      const add = Math.min(CARD_STEP, rest);
+      const more = el('button', {
+        type: 'button', class: 'btn more-btn',
+        text: level.label + ' ' + add + unit + ' 더 보기' + (rest > add ? ' (남은 ' + count(rest) + unit + ')' : ''),
+      });
       more.addEventListener('click', () => {
-        ui.more[level.id] = true;
+        ui.more[level.id] = limit + CARD_STEP;
         render(ui);
-        const next = ui.listEl.querySelector('#lv-' + level.id + ' .uni-card:nth-child(' + (CARD_LIMIT + 1) + ') > summary');
-        if (next) next.focus();
+        // 새로 나온 첫 카드로 (대학 카드는 펼치기 버튼, 학과 카드는 카드 자체)
+        const card = ui.listEl.querySelectorAll('#lv-' + level.id + ' .cards > *')[limit];
+        const target = card ? card.querySelector('summary') || card : null;
+        if (target) target.focus();
       });
       group.appendChild(more);
     }
@@ -286,7 +386,7 @@
       el('span', { class: 'uc-line' }, [
         el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { class: 'uc-cut', text: fmt2(item.c) })]),
         ' · ',
-        el('b', { class: 'uc-gap nowrap ' + J.gap(item.d).kind, text: gapText(item.d) }),
+        gapEl(item.d),
         ' ',
         el('span', { class: 'uc-basis nowrap', text: '(' + basisText(item) + ')' }),
       ]),
@@ -306,6 +406,23 @@
       }
     });
     return details;
+  }
+
+  /** 학과 카드: 대학, 학과, 전형명, 70%컷, 내 환산값과의 차이, note */
+  function unitCard(item) {
+    return el('article', { class: 'unit-card lv-' + item.level, 'data-id': item.id, tabindex: '-1' }, [
+      el('div', { class: 'uc-top' }, [
+        el('span', { class: 'uc-name' }, [el('span', { class: 'uc-univ', text: item.univName }), ' ', el('span', { class: 'uc-dept', text: item.name })]),
+        chip(item.level),
+      ]),
+      el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · 교과 ' + item.trackName : '') }),
+      el('span', { class: 'uc-line' }, [
+        el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { class: 'uc-cut', text: fmt2(item.c) })]),
+        ' · ',
+        gapEl(item.d),
+      ]),
+      item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
+    ]);
   }
 
   /**
@@ -341,8 +458,18 @@
     ]);
   }
 
+  /** 판정 범위 밖이라 카드에서 뺀 것들: 접어 두고, 열면 목록을 그린다 */
+  function outBox(title, items, line) {
+    const list = el('ul', { class: 'out-list' });
+    const box = el('details', { class: 'out-box small' }, [el('summary', { text: title }), list]);
+    box.addEventListener('toggle', () => {
+      if (box.open && !list.firstChild) setChildren(list, items.map((it) => el('li', {}, line(it))));
+    });
+    return box;
+  }
+
   /** 대표값이 없어 판정하지 않은 대학 (교과전형 없음·등급 미공개) */
-  function undisclosedBox(items) {
+  function undisclosedUnivs(items) {
     return el('details', { class: 'excluded' }, [
       el('summary', { text: '판정하지 않은 대학 ' + items.length + '곳 (교과전형 없음·등급 미공개)' }),
       el('ul', {}, items.map((it) => el('li', {}, [
@@ -350,6 +477,29 @@
         ' ',
         el('span', { class: 'chip lv-out', text: REASON[it.reason] }),
         it.note ? el('span', { class: 'small muted', text: ' ' + it.note }) : null,
+      ]))),
+    ]);
+  }
+
+  /** 컷이 없어 판정하지 않은 학과: 대학별로 모은다 */
+  function undisclosedUnits(items) {
+    const groups = [];
+    const byUniv = {};
+    items.forEach((it) => {
+      if (!byUniv[it.univIndex]) {
+        byUniv[it.univIndex] = { name: it.univName, reason: it.reason, note: it.note, names: [] };
+        groups.push(byUniv[it.univIndex]);
+      }
+      byUniv[it.univIndex].names.push(it.name);
+    });
+    return el('details', { class: 'excluded' }, [
+      el('summary', { text: '판정하지 않은 학과 ' + count(items.length) + '개 (교과전형 없음·등급 미공개)' }),
+      el('ul', {}, groups.map((g) => el('li', {}, [
+        el('b', { text: g.name }),
+        ' ',
+        el('span', { class: 'chip lv-out', text: REASON[g.reason] }),
+        ' ' + g.names.join(', '),
+        g.note ? el('span', { class: 'small muted', text: ' — ' + g.note }) : null,
       ]))),
     ]);
   }
@@ -371,6 +521,7 @@
             '같은 누적 %에 있던 9등급제 선배들의 평균으로 바꿨어요(경기진학지도협의회·부산진로진학지원센터 실측 자료).',
         }),
         el('li', { text: '수록 범위: 대학 ' + count(s.univCount) + '곳 · 모집단위 ' + count(s.unitCount) + '개. 과학기술원·교대와 많은 지방 사립대는 빠져 있어요.' }),
+        el('li', { text: '학과 분류는 학과명에 든 낱말로 정했어요. 대학마다 학과 이름과 모집 단위가 달라 분류가 꼭 맞지 않을 수 있어요.' }),
         el('li', { text: '대학 컷은 대학마다 반영하는 교과 기준이지만, 이 계산기는 넣은 평균을 그대로 비교해요. 4·5학기 보정과 5등급 3.0 초과 구간은 실측이 없는 추정치예요.' }),
         meta.warning ? el('li', { text: meta.warning }) : null,
         el('li', { text: '2028학년도부터 성취도(A~E) 반영, 교과전형의 서류·정성평가 확대 등이 있어 2026학년도 컷이 그대로 반복된다는 보장은 없어요.' }),
