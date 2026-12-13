@@ -1,0 +1,77 @@
+/*
+ * data.js — data/*.json 불러오기
+ *
+ * 세 파일을 fetch로 한꺼번에 읽는다. 숫자는 손대지 않고 그대로 넘긴다.
+ * 브라우저는 파일을 더블클릭해서 연 페이지(file://)의 fetch를 막으므로,
+ * GitHub Pages 주소나 로컬 서버로 열어야 한다. 실패하면 그 안내를 보여 준다.
+ */
+(function (root) {
+  'use strict';
+
+  const FILES = {
+    conversion: 'data/conversion.json',
+    universities: 'data/universities.json',
+    departments: 'data/departments.json',
+  };
+
+  function fetchJson(path) {
+    return fetch(path, { cache: 'no-cache' }).then((res) => {
+      if (!res.ok) throw new Error(path + ' 파일을 읽지 못했습니다 (응답 ' + res.status + ')');
+      return res.json();
+    });
+  }
+
+  /** 필요한 항목이 있는지만 확인한다 (값은 검사·수정하지 않음). */
+  function checkShape(data) {
+    const c = data.conversion;
+    const missing = [];
+    if (!c || !c.fiveToCum || !c.semesterRatio || !c.cumToNine) missing.push('conversion.json');
+    if (!data.universities || !Array.isArray(data.universities.universities)) missing.push('universities.json');
+    if (!data.departments || !Array.isArray(data.departments.categories)) missing.push('departments.json');
+    if (missing.length) throw new Error(missing.join(', ') + ' 형식이 예상과 다릅니다');
+    return data;
+  }
+
+  /** @returns {Promise<{conversion, universities, departments}>} */
+  function loadAll() {
+    const keys = Object.keys(FILES);
+    return Promise.all(keys.map((k) => fetchJson(FILES[k])))
+      .then((list) => {
+        const data = {};
+        keys.forEach((k, i) => {
+          data[k] = list[i];
+        });
+        return checkShape(data);
+      });
+  }
+
+  /** 화면에 보여 줄 실패 안내 */
+  function errorMessage(err) {
+    if (root.location && root.location.protocol === 'file:') {
+      return '파일을 더블클릭해서 열면(file://) 브라우저가 데이터 읽기를 막습니다. ' +
+        'GitHub Pages 주소나 로컬 서버(python3 -m http.server)로 열어 주세요.';
+    }
+    return '데이터를 불러오지 못했습니다: ' + (err && err.message ? err.message : err);
+  }
+
+  /** 개수 요약: 대학 수, 모집단위 수, 학과 분류 수, 학과명 수, 기준 정보 */
+  function summary(data) {
+    const univs = data.universities.universities;
+    const meta = data.universities.meta || {};
+    return {
+      univCount: univs.length,
+      unitCount: univs.reduce((n, u) => n + (u.depts ? u.depts.length : 0), 0),
+      categoryCount: data.departments.categories.length,
+      deptNameCount: (data.departments.departments || []).length,
+      source: meta.source || '',
+      collectedAt: meta.collectedAt || '',
+      warning: meta.warning || '',
+    };
+  }
+
+  const api = { FILES: FILES, loadAll: loadAll, errorMessage: errorMessage, summary: summary };
+
+  const GC = (root.GC = root.GC || {});
+  GC.data = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

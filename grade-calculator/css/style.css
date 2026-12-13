@@ -1,0 +1,318 @@
+/* 내신 등급 계산기 — 기본 스타일 (모바일 먼저, 폭 360px 기준) */
+
+:root {
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --text: #1c2230;
+  --muted: #5b6475;
+  --line: #e2e5ec;
+  --accent: #2f54eb;
+  --pass: #11703a;
+  --pass-bg: #e3f5ea;
+  --fail: #b42318;
+  --fail-bg: #fdeceb;
+  --radius: 12px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10131a;
+    --card: #181c25;
+    --text: #e7eaf1;
+    --muted: #9ba4b6;
+    --line: #2a303d;
+    --accent: #8aa2ff;
+    --pass: #6fd697;
+    --pass-bg: #14301f;
+    --fail: #ff8f85;
+    --fail-bg: #3b1916;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR",
+    "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  word-break: keep-all; /* 한국어는 어절 단위로 줄바꿈 */
+  overflow-wrap: break-word;
+}
+
+.site-header,
+main,
+.site-footer {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.site-header {
+  padding-top: 24px;
+}
+
+.site-footer {
+  padding-bottom: 40px;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--bg);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.lead,
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 16px 0;
+}
+
+.placeholder {
+  border-style: dashed;
+}
+
+.disclaimer {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* 상태·요약 배너 */
+.status-title,
+.banner-title {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.status.ok,
+.banner.pass {
+  border-left: 4px solid var(--pass);
+}
+
+.status.ok .status-title,
+.banner.pass .banner-title {
+  color: var(--pass);
+}
+
+.status.error,
+.banner.fail {
+  border-left: 4px solid var(--fail);
+  background: var(--fail-bg);
+}
+
+.status.error .status-title,
+.banner.fail .banner-title {
+  color: var(--fail);
+}
+
+/* 숫자 묶음 (대학 수 등) */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.stat {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.stat dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.stat dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 560px) {
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 통과·실패 표시: 색과 글자(✓/✕)를 함께 써서 색만으로 구분하지 않는다 */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge.pass {
+  color: var(--pass);
+  background: var(--pass-bg);
+}
+
+.badge.fail {
+  color: var(--fail);
+  background: var(--fail-bg);
+}
+
+/* 검증표 */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 8px;
+}
+
+.test-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.test-table th,
+.test-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.test-table th {
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.test-table .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.test-table tr.row-fail td {
+  background: var(--fail-bg);
+}
+
+/* 좁은 화면: 표의 한 줄을 카드처럼 세로로 쌓는다 */
+@media (max-width: 559px) {
+  .test-table thead {
+    display: none;
+  }
+
+  .test-table,
+  .test-table tbody,
+  .test-table tr,
+  .test-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .test-table tr {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding: 6px 12px;
+  }
+
+  .test-table td {
+    display: grid;
+    grid-template-columns: 3em minmax(0, 1fr);
+    gap: 8px;
+    border: 0;
+    padding: 4px 0;
+  }
+
+  .test-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .test-table td > .badge {
+    justify-self: start; /* 배지가 칸 너비만큼 늘어나지 않게 */
+  }
+
+  .test-table tr.row-fail {
+    background: var(--fail-bg);
+  }
+
+  .test-table tr.row-fail td {
+    background: transparent;
+  }
+}
+
+/* 추가 점검 목록 */
+.check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.check-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.check-list li:first-child {
+  padding-top: 0;
+}
+
+.check-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.check-list .small {
+  margin-top: 2px;
+}

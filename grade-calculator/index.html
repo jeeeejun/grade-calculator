@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>내신 등급 계산기</title>
+  <meta name="description" content="5등급제 내신 평균을 9등급제로 환산하고 갈 수 있는 대학·학과를 찾아보는 계산기">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>내신 등급 계산기</h1>
+    <p class="lead">5등급제 내신 평균을 9등급제로 환산하고, 갈 수 있는 대학·학과를 찾아봐요.</p>
+  </header>
+
+  <main>
+    <section id="status" class="card status" aria-live="polite" data-state="loading">
+      <p class="muted">데이터를 불러오는 중…</p>
+    </section>
+
+    <section class="card placeholder">
+      <h2>준비 중</h2>
+      <p class="muted">학과 선택 → 내신 입력 → 결과 화면이 다음 단계부터 이곳에 차례로 들어갑니다.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="disclaimer">이 계산기의 결과는 예상치이며 실제 합격을 보장하지 않습니다.</p>
+    <p class="small"><a href="test.html">계산 검증 페이지 보기</a></p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/convert.js"></script>
+  <script src="js/scenario.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
