@@ -55,6 +55,12 @@
     return el('span', { class: 'chip lv-' + (level || 'out'), text: level ? J.levelLabel(level) : '범위 밖' });
   }
 
+  /** 판정 배지(+ 올1 표시 배지) */
+  function chips(level, kind) {
+    if (!kind) return chip(level);
+    return el('span', { class: 'uc-chips' }, [chip(level), topChip(kind)]);
+  }
+
   function gapText(d) {
     const g = J.gap(d);
     if (!g) return '';
@@ -140,6 +146,7 @@
     ui.countEl = el('p', { class: 'result-count', 'aria-live': 'polite' });
     ui.listEl = el('div', { class: 'result-list' });
     ui.basisEl = el('p', { class: 'basis-line', id: 'judge-basis' });
+    ui.topNote = el('div', { class: 'top-note', id: 'top-note', hidden: true });
     ui.trackBar = el('div', { class: 'seg track-seg', role: 'group', 'aria-label': '전형' });
     ui.trackBtns = {};
     TRACK_IDS.forEach((id) => {
@@ -155,6 +162,7 @@
       ui.trackNote,
       ui.judgeTitle,
       ui.basisEl,
+      ui.topNote,
       el('p', {
         class: 'small muted',
         text: '2026학년도 수시 최종등록자 70%컷(9등급제)과 내 환산값을 비교해요. 9등급은 숫자가 작을수록 좋아요. ' +
@@ -250,7 +258,7 @@
   // 그리기
   // ---------------------------------------------------------------------------
   // 결과 영역에 붙이는 data-* (검증과 브라우저 점검용). 그릴 때마다 지우고 다시 붙인다
-  const DATA_ATTRS = ['nine', 'x', 'tab', 'scenario', 'final', 'target', 'next'];
+  const DATA_ATTRS = ['nine', 'x', 'tab', 'scenario', 'final', 'target', 'next', 'top'];
 
   function render(ui) {
     const sum = ui.input;
@@ -276,7 +284,7 @@
         return;
       }
       Object.keys(scn.attrs || {}).forEach((k) => ui.section.setAttribute('data-' + k, String(scn.attrs[k])));
-      return showJudge(ui, scn.x, scn.nine, scn.tag, scn.text);
+      return showJudge(ui, scn.x, scn.nine, scn.tag, scn.text, scn.avg5, scn.n);
     }
 
     if (!sum || !sum.completedCount) {
@@ -287,11 +295,15 @@
     const conv = C.toNine(sum.current, sum.completedCount, ui.data.conversion);
     const x = J.judgeX(conv.nine); // 판정은 화면에 보이는 환산값(소수 둘째 자리)으로
     renderHead(ui, sum, conv);
-    showJudge(ui, x, conv.nine, 'A', '지금 내신 · 끝난 ' + sum.completedCount + '학기 누적 9등급');
+    showJudge(ui, x, conv.nine, 'A', '지금 내신 · 끝난 ' + sum.completedCount + '학기 누적 9등급', sum.current, sum.completedCount);
   }
 
   /** 판정 영역을 환산값 x로 그린다. 맨 위 한 줄에 어느 탭의 어떤 값으로 판정했는지 적는다 */
-  function showJudge(ui, x, nine, tag, text) {
+  function showJudge(ui, x, nine, tag, text, avg5, n) {
+    // 올1 표시 기준: 판정값을 만든 5등급 평균이 1.00인지, 5학기 올1의 x는 얼마인지
+    ui.x = x;
+    ui.top = J.topInfo(avg5, n, ui.data.conversion);
+    ui.section.setAttribute('data-top', ui.top.top ? '1' : '0');
     setChildren(ui.basisEl, [
       el('span', { class: 'basis-label', text: '판정에 쓴 값' }),
       el('span', { class: 'basis-text' }, [el('span', { class: 'rtab-key', 'aria-hidden': 'true', text: tag }), ' ' + text + ' ', el('b', { text: fmt2(x) })]),
@@ -345,6 +357,56 @@
     render(ui);
   }
 
+  /** 내 평균이 올1이면: 내신은 최고점이고, 소신·도전은 내신이 모자라서가 아니라는 안내 */
+  function renderTopNote(ui) {
+    const t = ui.top;
+    ui.topNote.hidden = !(t && t.top);
+    if (ui.topNote.hidden) return;
+    const top5 = fmt2(t.top5);
+    setChildren(ui.topNote, [
+      el('p', { class: 'top-title' }, [topChip('top'), ' 평균 1.00 — 내신은 이미 최고점이에요.']),
+      el('p', {
+        text: (t.n < 5 ? '남은 학기도 올1을 지키면 5학기 환산값이 ' + top5 + '까지 좋아져요(카드의 ‘올1 유지’). ' : '') +
+          '컷이 ' + top5 + '보다 좋은 곳(‘올1 영역’)은 올1이어도 내신 평균만으로는 닿지 않아요. 그런 곳의 소신·도전은 ‘내신이 모자라다’는 뜻이 아니라, ' +
+          '합격자 대부분이 올1 수준이라 서류·면접·수능 최저 같은 다른 요소로 갈린다는 뜻이에요.',
+      }),
+    ]);
+  }
+
+  /** 올1 표시 배지: top(내가 올1) · beyond(올1 영역) · keep(올1 유지) */
+  function topChip(kind) {
+    const text = { top: '올1', beyond: '올1 영역', keep: '올1 유지' }[kind];
+    return el('span', { class: 'chip top-chip top-' + kind, text: text });
+  }
+
+  function topKindOf(ui, c) {
+    return J.topKind(c, ui.x, ui.top);
+  }
+
+  /** 카드의 올1 설명 한 줄 */
+  function topLine(ui, kind) {
+    if (!kind) return null;
+    const top5 = fmt2(ui.top.top5);
+    const text = kind === 'beyond'
+      ? '※ 올1 영역: 5학기 올1(9등급 ' + top5 + ')보다 좋은 컷이라 내신 평균만으로는 닿지 않아요. 서류·면접·수능 최저 같은 다른 요소로 갈려요.'
+      : '※ 남은 학기도 올1이면 5학기 환산 ' + top5 + '로 이 컷에 닿아요.';
+    return el('span', { class: 'uc-note top-line', text: text });
+  }
+
+  /** 차이: 내가 올1이고 올1 표시가 붙은 카드는 ‘부족’ 대신 ‘컷과 차이’ (내신으로는 더 줄일 수 없는 차이라서) */
+  function gapFor(ui, d, kind) {
+    if (kind && ui.top && ui.top.top) {
+      const g = J.gap(d);
+      return el('b', { class: 'uc-gap nowrap top-gap', text: '컷과 차이 ' + g.value.toFixed(2) });
+    }
+    return gapEl(d);
+  }
+
+  /** 범위 밖 목록·학과 줄에 붙이는 짧은 표시 */
+  function topSuffix(kind) {
+    return kind === 'beyond' ? ' · 올1 영역' : kind === 'keep' ? ' · 올1 유지' : '';
+  }
+
   /** 전형 탭 표시·판정 기준표·안내 문구 */
   function renderTrack(ui) {
     TRACK_IDS.forEach((id) => ui.trackBtns[id].setAttribute('aria-pressed', id === ui.track ? 'true' : 'false'));
@@ -361,6 +423,7 @@
     const deptMode = ui.items.length > 0;
     ui.section.setAttribute('data-mode', deptMode ? 'dept' : 'univ');
     renderTrack(ui);
+    renderTopNote(ui);
     ui.judgeTitle.textContent = J.TRACKS[ui.track].label + (deptMode ? ' 학과 판정' : ' 대학 판정');
     renderSelLine(ui, deptMode);
     if (deptMode) renderUnits(ui, x);
@@ -415,7 +478,7 @@
     });
     if (res.hidden.length) {
       children.push(outBox('판정 범위 밖(' + J.describeRules(ui.track).hiddenText + ') 대학 ' + res.hidden.length + '곳', res.hidden,
-        (it) => [el('b', { text: it.name }), ' ' + fmt2(it.c) + ' · ' + gapText(it.d)]));
+        (it) => [el('b', { text: it.name }), ' ' + fmt2(it.c) + ' · ' + gapText(it.d) + topSuffix(topKindOf(ui, it.c))]));
     }
     if (res.undisclosed.length) children.push(undisclosedUnivs(ui, res.undisclosed));
     setChildren(ui.listEl, children);
@@ -444,7 +507,7 @@
     });
     if (res.hidden.length) {
       children.push(outBox('판정 범위 밖(' + J.describeRules(ui.track).hiddenText + ') 학과 ' + count(res.hidden.length) + '개', res.hidden,
-        (it) => [el('b', { text: it.univName }), ' ' + it.name + ' ' + fmt2(it.c) + ' · ' + gapText(it.d)]));
+        (it) => [el('b', { text: it.univName }), ' ' + it.name + ' ' + fmt2(it.c) + ' · ' + gapText(it.d) + topSuffix(topKindOf(ui, it.c))]));
     }
     if (res.undisclosed.length) children.push(undisclosedUnits(ui, res.undisclosed));
     setChildren(ui.listEl, children);
@@ -530,17 +593,21 @@
   }
 
   function uniCard(ui, item, x) {
-    const details = el('details', { class: 'uni-card lv-' + item.level, 'data-id': item.id, open: ui.open[item.id] ? true : null });
+    const kind = topKindOf(ui, item.c);
+    const details = el('details', {
+      class: 'uni-card lv-' + item.level, 'data-id': item.id, 'data-topkind': kind || null, open: ui.open[item.id] ? true : null,
+    });
     const summary = el('summary', {}, [
-      el('span', { class: 'uc-top' }, [el('span', { class: 'uc-name', text: item.name }), chip(item.level)]),
+      el('span', { class: 'uc-top' }, [el('span', { class: 'uc-name', text: item.name }), chips(item.level, kind)]),
       el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · ' + item.trackName : '') }),
       el('span', { class: 'uc-line' }, [
         el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { class: 'uc-cut', text: fmt2(item.c) })]),
         ' · ',
-        gapEl(item.d),
+        gapFor(ui, item.d, kind),
         ' ',
         el('span', { class: 'uc-basis nowrap', text: '(' + basisText(item) + ')' }),
       ]),
+      topLine(ui, kind),
       item.substitute ? el('span', { class: 'uc-note uc-sub', text: '※ 교과전형이 없어 지역균형(종합) 컷으로 판정해요' }) : null,
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
       el('span', { class: 'uc-more', text: '학과별 판정 보기' }),
@@ -562,17 +629,19 @@
 
   /** 학과 카드: 대학, 학과, 전형명, 70%컷, 내 환산값과의 차이, note */
   function unitCard(ui, item) {
-    return el('article', { class: 'unit-card lv-' + item.level, 'data-id': item.id, tabindex: '-1' }, [
+    const kind = topKindOf(ui, item.c);
+    return el('article', { class: 'unit-card lv-' + item.level, 'data-id': item.id, 'data-topkind': kind || null, tabindex: '-1' }, [
       el('div', { class: 'uc-top' }, [
         el('span', { class: 'uc-name' }, [el('span', { class: 'uc-univ', text: item.univName }), ' ', el('span', { class: 'uc-dept', text: item.name })]),
-        chip(item.level),
+        chips(item.level, kind),
       ]),
       el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · ' + TRACK_SHORT[ui.track] + ' ' + item.trackName : '') }),
       el('span', { class: 'uc-line' }, [
         el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { class: 'uc-cut', text: fmt2(item.c) })]),
         ' · ',
-        gapEl(item.d),
+        gapFor(ui, item.d, kind),
       ]),
+      topLine(ui, kind),
       item.substitute ? el('span', { class: 'uc-note uc-sub', text: '※ 교과전형이 없어 지역균형(종합) 컷으로 판정해요' }) : null,
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
     ]);
@@ -587,19 +656,22 @@
     const r = J.judgeDepartments(ui.data, item.univ, x, { track: ui.track, field: field });
     const inRange = r.judged.filter((d) => d.level);
     const outRange = r.judged.filter((d) => !d.level);
-    const rows = inRange.map((d) => el('li', { class: 'dept-row', 'data-level': d.level }, [
-      el('span', { class: 'dept-name', text: d.name }),
-      el('span', { class: 'dept-gap', text: gapText(d.d) }),
-      el('span', { class: 'dept-cut', text: fmt2(d.c) }),
-      chip(d.level),
-    ]));
+    const rows = inRange.map((d) => {
+      const kind = topKindOf(ui, d.c);
+      return el('li', { class: 'dept-row', 'data-level': d.level, 'data-topkind': kind || null }, [
+        el('span', { class: 'dept-name' }, kind ? [d.name, ' ', topChip(kind)] : [d.name]),
+        el('span', { class: 'dept-gap', text: gapText(d.d) }),
+        el('span', { class: 'dept-cut', text: fmt2(d.c) }),
+        chip(d.level),
+      ]);
+    });
     setChildren(body, [
       el('p', { class: 'small muted', text: '학과마다 각자의 70%컷으로 다시 판정했어요' + (field ? ' (' + field + ' 계열만)' : '') + '. 숫자는 70%컷이에요.' }),
       rows.length ? el('ul', { class: 'dept-list' }, rows) : el('p', { class: 'small muted', text: '판정 범위(안정~도전)에 드는 학과가 없어요.' }),
       outRange.length
         ? el('details', { class: 'dept-out small' }, [
           el('summary', { text: '판정 범위 밖 학과 ' + outRange.length + '개 (' + J.describeRules(ui.track).hiddenText + ')' }),
-          el('p', { class: 'muted', text: outRange.map((d) => d.name + ' ' + fmt2(d.c)).join(' · ') }),
+          el('p', { class: 'muted', text: outRange.map((d) => d.name + ' ' + fmt2(d.c) + topSuffix(topKindOf(ui, d.c))).join(' · ') }),
         ])
         : null,
       r.undisclosed.length

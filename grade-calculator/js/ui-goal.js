@@ -622,14 +622,19 @@
     const t0 = g.targets[0];
     const t1 = g.targets[1];
     const safeLabel = J.levelLabel(t1.level) + '권까지';
+    // 목표선이 5학기 올1의 환산값보다 좋으면 ‘올1 영역’: 누구도 내신 평균만으로는 닿지 않는다 (CLAUDE.md 3-5 올1 표시)
+    const beyond = (t) => isBeyond(ui, ctx, t);
+    const BEYOND_VALUE = '올1 영역';
+    const BEYOND_SUB = '올1로도 내신 평균만으로는 못 닿아요';
     sec.setAttribute('data-state', b.done.length ? t0.status : 'no-input');
+    sec.setAttribute('data-beyond', beyond(t0) ? '1' : '0');
     const children = [h, targetLine(ctx), el('p', { class: 'small muted', text: '내 5등급 평균을 5학기 기준 9등급으로 바꿔 이 컷과 비교해요.' })];
 
     if (!b.done.length) {
       children.push(
         el('div', { class: 'result-stats need-stats' }, [
-          stat('main', '70%컷까지', t0.final == null ? '닿기 어려워요' : fmtTarget(t0.final), t0.final == null ? '1.00으로도 모자라요' : '5학기 평균 이하', chip(t0.level)),
-          stat('', safeLabel, t1.final == null ? '—' : fmtTarget(t1.final), t1.final == null ? '1.00으로도 모자라요' : '5학기 평균 이하', chip(t1.level)),
+          stat('main', '70%컷까지', t0.final == null ? BEYOND_VALUE : fmtTarget(t0.final), t0.final == null ? BEYOND_SUB : '5학기 평균 이하', chip(t0.level)),
+          stat('', safeLabel, t1.final == null ? BEYOND_VALUE : fmtTarget(t1.final), t1.final == null ? BEYOND_SUB : '5학기 평균 이하', chip(t1.level)),
         ]),
         el('p', { class: 'verdict' }, ['아직 넣은 학기가 없어서 5학기 전체 평균으로 보여 줘요. 2번에서 내신을 넣으면 남은 학기 목표와 상승 곡선이 나와요.'])
       );
@@ -644,11 +649,11 @@
       );
     } else {
       const needValue = (t) => {
-        if (t.status === 'impossible') return '닿기 어려워요';
+        if (t.status === 'impossible') return beyond(t) ? BEYOND_VALUE : '닿기 어려워요';
         return t.need >= 5 ? '5.00' : fmtTarget(t.need);
       };
       const needSub = (t) => {
-        if (t.status === 'impossible') return '남은 학기를 1.00으로 받아도 모자라요';
+        if (t.status === 'impossible') return beyond(t) ? BEYOND_SUB : '남은 학기를 1.00으로 받아도 모자라요';
         if (t.need >= 5) return '남은 학기에 어떤 성적이어도 닿아요';
         return '남은 ' + b.remaining + '학기 평균 이하';
       };
@@ -672,6 +677,11 @@
     setChildren(sec, children);
   }
 
+  /** 목표선(컷 + maxD)이 5학기 올1의 판정값보다 좋은지: ‘올1 영역’ */
+  function isBeyond(ui, ctx, t) {
+    return ctx.cut + t.maxD < J.topX(ui.data.conversion, 5) - J.EPS;
+  }
+
   /** 목표에 닿는 가장 쉬운 계획을 한 문장으로 */
   function verdictEl(ui, ctx) {
     const g = ctx.goal;
@@ -681,7 +691,14 @@
     const share = (id) => P.effortOf(ui.growth, id).share;
     let kind = 'good';
     let text;
-    if (t0.status === 'impossible') {
+    if (t0.status === 'impossible' && isBeyond(ui, ctx, t0)) {
+      // 올1 영역: 내신이 모자라서가 아니라, 5등급제 올1로는 닿지 않는 컷
+      kind = 'top';
+      const top5 = J.topX(ui.data.conversion, 5);
+      text = '이 컷(' + fmt2(ctx.cut) + ')은 5학기 올1의 9등급 환산값(' + fmt2(top5) + ')보다 좋아서, 남은 학기를 모두 1.00으로 받아도 ' +
+        '내신 평균만으로는 닿지 않는 ‘올1 영역’이에요. 합격자 대부분이 올1 수준이라 서류·면접·수능 최저 같은 다른 요소로 갈려요. ' +
+        '내신 목표는 남은 학기 올1이고, 나머지는 다른 준비로 채워야 해요.';
+    } else if (t0.status === 'impossible') {
       const top = g.plans.filter((p) => p.id === 'ceiling')[0];
       kind = 'bad';
       text = '남은 학기를 모두 1.00으로 받아도 5학기 최종 ' + fmt2(top.final) + ' → 9등급 ' + fmt2(top.judge.nine) +

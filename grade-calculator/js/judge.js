@@ -70,6 +70,40 @@
     return convertApi().round(nine, 2);
   }
 
+  // ---------------------------------------------------------------------------
+  // 올1 표시 (판정 묶음은 3-5 그대로, 보여 주는 말만 다르게)
+  // 5등급제에서 가장 좋은 평균은 1.00(올1)이다. 그런데 9등급제 70%컷 중에는 올1을 9등급으로 바꾼 값보다
+  // 좋은 컷(예: 1.00)이 있어서, 올1 학생도 ‘소신·도전’이 된다. 이런 곳은 내신 평균으로는 더 가를 수 없다.
+  // ---------------------------------------------------------------------------
+  /** 5등급 평균 1.00을 n학기 받았을 때의 판정값 x. 5등급제로는 이보다 좋은 x가 나오지 않는다 */
+  function topX(conv, n) {
+    return judgeX(convertApi().toNine(1.0, n, conv).nine);
+  }
+
+  /**
+   * 올1 기준값.
+   * @param avg5 판정값을 만든 5등급 평균(누적·최종), n 그 평균의 학기 수(시나리오 최종은 5)
+   * @returns {{n, top: boolean, topN, top5}}
+   *   top: 내 평균이 1.00(올1), topN: n학기 올1의 x, top5: 5학기 올1의 x(5등급제로 닿을 수 있는 가장 좋은 x)
+   */
+  function topInfo(avg5, n, conv) {
+    return { n: n, top: isNum(avg5) && avg5 <= 1 + EPS, topN: topX(conv, n), top5: topX(conv, 5) };
+  }
+
+  /**
+   * 카드 하나의 올1 표시.
+   * @returns 'beyond' | 'keep' | null
+   *   beyond: 컷이 5학기 올1의 x보다 좋다 → ‘올1 영역’(올1로도 내신 평균만으로는 닿지 않는다)
+   *   keep:   내가 올1이고 아직 못 닿았지만, 남은 학기도 올1이면 닿는 컷 → ‘올1 유지’
+   *   null:   그 밖 (컷이 없음, 이미 닿음, 내신을 올리면 닿는 보통의 경우)
+   */
+  function topKind(c, x, info) {
+    if (!info || !isNum(c) || !isNum(x)) return null;
+    if (c < info.top5 - EPS) return 'beyond';
+    if (info.top && x - c > EPS) return 'keep';
+    return null;
+  }
+
   function getTrack(id) {
     const t = TRACKS[id || 'gyogwa'];
     if (!t) throw new Error('알 수 없는 전형: ' + id);
@@ -413,6 +447,9 @@
     FIELD_ORDER: FIELD_ORDER,
     EPS: EPS,
     judgeX: judgeX,
+    topX: topX,
+    topInfo: topInfo,
+    topKind: topKind,
     getTrack: getTrack,
     trackOf: trackOf,
     rulesFor: rulesFor,

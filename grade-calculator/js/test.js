@@ -600,6 +600,47 @@
         };
       },
     },
+    {
+      name: '올1 판정값: 5등급 1.00을 n학기 받았을 때의 x — 2·3·5학기는 검증표 1.41·1.26·1.19와 같고, 학기가 늘수록 같거나 좋아짐',
+      run: (data) => {
+        const conv = data.conversion;
+        const xs = [1, 2, 3, 4, 5].map((n) => JG().topX(conv, n));
+        const table = { 2: 1.41, 3: 1.26, 5: 1.19 }; // CLAUDE.md 검증표 (1.000의 2·3·5학기)
+        const okTable = Object.keys(table).every((n) => near(xs[n - 1], table[n], 0.02));
+        const mono = xs.every((v, i) => i === 0 || v <= xs[i - 1]);
+        return { pass: okTable && mono, detail: xs.map((v, i) => (i + 1) + '학기 ' + f2(v)).join(' · ') };
+      },
+    },
+    {
+      name: '올1 표시: 컷이 5학기 올1보다 좋으면 ‘올1 영역’, 올1 학생이 남은 학기도 올1이면 닿는 컷은 ‘올1 유지’, 그 밖은 표시 없음 (판정 묶음은 3-5 그대로)',
+      run: (data) => {
+        const conv = data.conversion;
+        const top5 = JG().topX(conv, 5);
+        const t2 = JG().topInfo(1.0, 2, conv); // 2학기 올1
+        const x2 = t2.topN;
+        const n2 = JG().topInfo(1.5, 2, conv); // 올1 아님
+        const x15 = JG().judgeX(C().toNine(1.5, 2, conv).nine);
+        const t5 = JG().topInfo(1.0, 5, conv); // 5학기 올1
+        const cases = [
+          [1.0, x2, t2, 'beyond'], [top5 - 0.01, x2, t2, 'beyond'], [top5, x2, t2, 'keep'], [x2 - 0.01, x2, t2, 'keep'],
+          [x2, x2, t2, null], [x2 + 0.1, x2, t2, null],
+          [1.0, x15, n2, 'beyond'], [top5, x15, n2, null],
+          [top5 - 0.01, top5, t5, 'beyond'], [top5, top5, t5, null], [null, x2, t2, null],
+        ];
+        const bad = cases.filter((c) => JG().topKind(c[0], c[1], c[2]) !== c[3]);
+        const lv = JG().classify(x2, 1.0, 'gyogwa').level; // 올1 영역 컷도 판정은 규칙대로 (2학기 올1 1.41 vs 1.00 → 도전)
+        let nb = 0;
+        data.universities.universities.forEach((u) => u.depts.forEach((d) => {
+          if (JG().topKind(d.g, 9, t5) === 'beyond') nb++;
+        }));
+        return {
+          // 올1은 평균이 정확히 1.00일 때만 (1.01은 올1이 아님)
+          pass: bad.length === 0 && lv === 'challenge' && t2.top && !n2.top && t5.top && !JG().topInfo(1.01, 2, conv).top,
+          detail: bad.length ? '안 맞음: ' + bad.map((c) => '컷 ' + c[0] + ' · x ' + c[1] + ' → ' + JG().topKind(c[0], c[1], c[2])).join(', ')
+            : '5학기 올1 ' + f2(top5) + ' · 2학기 올1 ' + f2(x2) + '에서 컷 1.00 → 올1 영역(판정은 ' + LV_KO(lv) + '), 컷 ' + f2(top5) + ' → 올1 유지 · 교과 컷 중 올1 영역 ' + nb + '개',
+        };
+      },
+    },
   ];
 
   // ---------------------------------------------------------------------------
