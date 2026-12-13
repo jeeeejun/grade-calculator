@@ -76,6 +76,20 @@
     return t;
   }
 
+  /**
+   * 이 대학에서 실제로 읽을 전형.
+   * 교과전형이 없고 두 번째 종합 전형(서울대 지역균형)이 있으면, 교과 탭에서는 그 컷을 교과 대용값으로 쓴다(substitute: true).
+   * 판정 기준은 교과 그대로, 컷·전형 이름·대학 대표값만 두 번째 종합 전형 칸에서 읽는다. 데이터 숫자는 바꾸지 않는다.
+   */
+  function trackOf(univ, id) {
+    const t = getTrack(id);
+    const alt = TRACKS.jonghap2;
+    if (t.id === 'gyogwa' && univ && !univ[t.nameField] && univ[alt.nameField]) {
+      return { id: t.id, label: t.label, cut: alt.cut, summary: alt.summary, nameField: alt.nameField, rules: t.rules, substitute: true };
+    }
+    return t;
+  }
+
   /** 그 전형의 판정 기준 (CLAUDE.md 3-5 표) */
   function rulesFor(trackId) {
     return RULES[getTrack(trackId).rules];
@@ -228,18 +242,19 @@
       if (o.region && u.region !== o.region) return;
       if (o.group && u.group !== o.group) return;
       const depts = u.depts || [];
+      const ut = trackOf(u, t.id);
       let c;
       let n;
       let deptCount;
       if (o.field) {
         const inField = depts.filter((d) => fieldOf(cats, d) === o.field);
         if (!inField.length) return; // 그 계열 학과가 없는 대학은 결과에서 뺀다
-        const cuts = inField.map((d) => d[t.cut]).filter(isNum);
+        const cuts = inField.map((d) => d[ut.cut]).filter(isNum);
         c = median(cuts);
         n = cuts.length;
         deptCount = inField.length;
       } else {
-        const s = u.summary ? u.summary[t.summary] : null;
+        const s = u.summary ? u.summary[ut.summary] : null;
         c = s && isNum(s.median) ? s.median : null;
         n = s ? s.n : 0;
         deptCount = depts.length;
@@ -253,7 +268,8 @@
         name: u.name,
         region: u.region,
         group: u.group,
-        trackName: u[t.nameField] || null,
+        trackName: u[ut.nameField] || null,
+        substitute: !!ut.substitute,
         note: u.note || null,
         c: c,
         n: n,
@@ -264,7 +280,7 @@
         reason: null,
       };
       if (r.undisclosed) {
-        item.reason = u[t.nameField] == null ? 'no-track' : 'undisclosed';
+        item.reason = u[ut.nameField] == null ? 'no-track' : 'undisclosed';
         out.undisclosed.push(item);
       } else if (r.level) {
         out.levels[r.level].push(item);
@@ -289,6 +305,7 @@
   function judgeDepartments(data, univ, x, opts) {
     const o = opts || {};
     const t = getTrack(o.track);
+    const ut = trackOf(univ, t.id);
     const cats = categoryIndex(data);
     const judged = [];
     const undisclosed = [];
@@ -296,7 +313,7 @@
       const cat = cats[dept.cat];
       const field = cat ? cat.field : '';
       if (o.field && field !== o.field) return;
-      const c = isNum(dept[t.cut]) ? dept[t.cut] : null;
+      const c = isNum(dept[ut.cut]) ? dept[ut.cut] : null;
       const r = classify(x, c, t.id);
       const item = { name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: c, d: r.d, level: r.level, index: index };
       (r.undisclosed ? undisclosed : judged).push(item);
@@ -337,6 +354,7 @@
       const u = univs[ref.univIndex];
       const dept = u && u.depts ? u.depts[ref.deptIndex] : null;
       if (!dept) return;
+      const ut = trackOf(u, t.id);
       if (o.region && u.region !== o.region) return;
       if (o.group && u.group !== o.group) return;
       const cat = cats[dept.cat];
@@ -347,7 +365,7 @@
         seenUniv[ref.univIndex] = true;
         out.univCount++;
       }
-      const c = isNum(dept[t.cut]) ? dept[t.cut] : null;
+      const c = isNum(dept[ut.cut]) ? dept[ut.cut] : null;
       const r = classify(x, c, t.id);
       const item = {
         univ: u,
@@ -362,7 +380,8 @@
         field: field,
         region: u.region,
         group: u.group,
-        trackName: u[t.nameField] || null,
+        trackName: u[ut.nameField] || null,
+        substitute: !!ut.substitute,
         note: u.note || null,
         c: c,
         d: r.d,
@@ -370,7 +389,7 @@
         reason: null,
       };
       if (r.undisclosed) {
-        item.reason = u[t.nameField] == null ? 'no-track' : 'undisclosed';
+        item.reason = u[ut.nameField] == null ? 'no-track' : 'undisclosed';
         out.undisclosed.push(item);
       } else if (r.level) {
         out.levels[r.level].push(item);
@@ -395,6 +414,7 @@
     EPS: EPS,
     judgeX: judgeX,
     getTrack: getTrack,
+    trackOf: trackOf,
     rulesFor: rulesFor,
     levelLabel: levelLabel,
     classify: classify,

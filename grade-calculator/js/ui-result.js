@@ -28,7 +28,7 @@
   const TRACK_SHORT = { gyogwa: '교과', jonghap: '종합', jonghap2: '종합 2' };
   const TRACK_TAB = { gyogwa: '학생부교과', jonghap: '학생부종합', jonghap2: '종합 2' };
   const TRACK_NOTE = {
-    gyogwa: '',
+    gyogwa: '서울대는 교과전형이 없어서 지역균형(종합) 컷을 교과 대용으로 써요. 지역균형은 교과만 보는 전형이 아니라 참고로만 보세요.',
     jonghap: '(참고) 서류·면접 비중이 커서 내신만으로 판단할 수 없어요. 특목·자사고 합격자도 포함된 컷이라 참고로만 보세요.',
     jonghap2: '(지역균형) 서울대 지역균형, 고려대 계열적합처럼 두 번째 종합 전형이 있는 대학만 나와요. 판정 기준은 학생부종합과 같고, 내신만으로 판단할 수 없어요. ' +
       '다른 대학의 지역균형·농어촌(기회균형) 전형은 공개된 70%컷 자료를 찾지 못해 아직 넣지 못했어요.',
@@ -541,6 +541,7 @@
         ' ',
         el('span', { class: 'uc-basis nowrap', text: '(' + basisText(item) + ')' }),
       ]),
+      item.substitute ? el('span', { class: 'uc-note uc-sub', text: '※ 교과전형이 없어 지역균형(종합) 컷으로 판정해요' }) : null,
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
       el('span', { class: 'uc-more', text: '학과별 판정 보기' }),
     ]);
@@ -572,6 +573,7 @@
         ' · ',
         gapEl(item.d),
       ]),
+      item.substitute ? el('span', { class: 'uc-note uc-sub', text: '※ 교과전형이 없어 지역균형(종합) 컷으로 판정해요' }) : null,
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
     ]);
   }

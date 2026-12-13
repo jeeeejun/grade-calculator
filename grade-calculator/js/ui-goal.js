@@ -176,9 +176,9 @@
   /** 그 대학에 있는 전형과 목표의 70%컷 (컷이 없으면 cut null) */
   function trackOptions(univ, dept) {
     return TRACK_IDS.map((id) => {
-      const t = J.getTrack(id);
+      const t = J.trackOf(univ, id);
       if (!univ[t.nameField]) return null;
-      return { id: id, label: t.label, name: univ[t.nameField], cut: P.cutOf(univ, dept, id) };
+      return { id: id, label: t.label, name: univ[t.nameField], cut: P.cutOf(univ, dept, id), substitute: !!t.substitute };
     }).filter(Boolean);
   }
 
@@ -369,7 +369,7 @@
     const univ = univList(ui)[univIndex];
     const sm = univ.summary || {};
     const parts = TRACK_IDS.map((id) => {
-      const t = J.getTrack(id);
+      const t = J.trackOf(univ, id);
       const v = sm[t.summary];
       return v && isNum(v.median) ? TRACK_SHORT[id] + ' ' + fmt2(v.median) : null;
     }).filter(Boolean);
@@ -442,7 +442,7 @@
     });
 
     const n = (id) => {
-      const v = univ.summary ? univ.summary[J.getTrack(id).summary] : null;
+      const v = univ.summary ? univ.summary[J.trackOf(univ, id).summary] : null;
       return v ? v.n : 0;
     };
     const meta = dept
@@ -456,12 +456,13 @@
       }, [
         el('span', { class: 'opt-check', 'aria-hidden': 'true', text: on ? '✓' : '' }),
         el('span', { class: 'opt-text' }, [
-          el('span', { class: 'opt-label', text: o.label + ' · ' + o.name }),
+          el('span', { class: 'opt-label', text: o.label + ' · ' + o.name + (o.substitute ? ' (교과 대용)' : '') }),
           el('span', {
             class: 'opt-meta',
             text: o.cut == null
               ? '이 학과는 등급이 공개되지 않아 고를 수 없어요'
-              : '70%컷 ' + fmt2(o.cut) + ' (9등급제)' + (dept ? '' : ' · 학과 ' + n(o.id) + '개 중앙값'),
+              : '70%컷 ' + fmt2(o.cut) + ' (9등급제)' + (dept ? '' : ' · 학과 ' + n(o.id) + '개 중앙값') +
+                (o.substitute ? ' · 교과전형이 없어 지역균형 컷으로 봐요' : ''),
           }),
         ]),
       ]);

@@ -378,6 +378,17 @@
     return m;
   }
 
+  /**
+   * 교과 탭에서 이 대학이 읽는 칸: 교과전형이 없고 두 번째 종합 전형이 있으면(서울대 지역균형) 그 칸을 교과 대용으로 쓴다.
+   * judge.js와 따로, 데이터만 보고 다시 적은 것(서로 맞는지 비교용)
+   */
+  function gyogwaCut(u, d) {
+    return u.gyogwaName == null && u.jonghap2Name ? d.j2 : d.g;
+  }
+  function gyogwaSummary(u) {
+    return u.gyogwaName == null && u.jonghap2Name ? u.summary.jonghap2 : u.summary.gyogwa;
+  }
+
   function sortedByCut(list) {
     return list.every((it, i) => i === 0 || list[i - 1].c <= it.c);
   }
@@ -418,10 +429,10 @@
       },
     },
     {
-      name: '학과를 고르지 않으면 대학 대표값 = summary.gyogwa.median',
+      name: '학과를 고르지 않으면 대학 대표값 = summary.gyogwa.median (교과전형이 없는 서울대는 지역균형 summary.jonghap2.median)',
       run: (data) => {
         const items = allJudged(JG().judgeUniversities(data, 3.0, {}));
-        const bad = items.filter((it) => it.basis !== 'summary' || it.c !== it.univ.summary.gyogwa.median);
+        const bad = items.filter((it) => it.basis !== 'summary' || it.c !== gyogwaSummary(it.univ).median);
         return {
           pass: items.length > 0 && bad.length === 0,
           detail: bad.length ? '다른 대학: ' + bad.map((it) => it.name).join(', ') : '판정한 대학 ' + items.length + '곳 모두 summary 중앙값을 그대로 씀',
@@ -432,12 +443,17 @@
       name: '교과전형이 없거나 교과 등급이 없는 대학은 판정하지 않고 따로 표시',
       run: (data) => {
         const r = JG().judgeUniversities(data, 3.0, {});
-        const expected = data.universities.universities.filter((u) => !u.summary.gyogwa).map((u) => u.name);
+        const expected = data.universities.universities.filter((u) => !gyogwaSummary(u)).map((u) => u.name);
         const got = r.undisclosed.map((it) => it.name);
-        const reasonsOk = r.undisclosed.every((it) => it.reason === (it.univ.gyogwaName == null ? 'no-track' : 'undisclosed'));
+        const reasonsOk = r.undisclosed.every((it) => it.reason === (it.univ.gyogwaName == null && !it.univ.jonghap2Name ? 'no-track' : 'undisclosed'));
+        // 서울대: 교과전형이 없어 지역균형 컷을 교과 대용으로 판정하고, 그렇다고 표시(substitute)
+        const snu = allJudged(r).filter((it) => it.name === '서울대')[0];
+        const snuOk = !!snu && snu.substitute === true && snu.c === snu.univ.summary.jonghap2.median &&
+          allJudged(r).filter((it) => it.name !== '서울대').every((it) => it.substitute === false);
         return {
-          pass: got.join() === expected.join() && reasonsOk,
-          detail: r.undisclosed.map((it) => it.name + '(' + (it.reason === 'no-track' ? '교과전형 없음' : '등급 미공개') + ')').join(', '),
+          pass: got.join() === expected.join() && reasonsOk && snuOk,
+          detail: '판정 안 함: ' + r.undisclosed.map((it) => it.name + '(' + (it.reason === 'no-track' ? '교과전형 없음' : '등급 미공개') + ')').join(', ') +
+            ' · 서울대는 지역균형 컷 ' + (snu ? f2(snu.c) : '없음') + '으로 판정(교과 대용)',
         };
       },
     },
@@ -495,7 +511,7 @@
         const med = items({ field: '의약' });
         const medUnivs = U.filter((u) => u.depts.some((d) => fm[d.cat] === '의약'));
         const medOk = med.list.every((it) => {
-          const cuts = it.univ.depts.filter((d) => fm[d.cat] === '의약').map((d) => d.g);
+          const cuts = it.univ.depts.filter((d) => fm[d.cat] === '의약').map((d) => gyogwaCut(it.univ, d));
           const m = JG().median(cuts);
           return it.basis === 'field' && (m === null ? it.c === null : near(it.c, m, EXACT));
         });
@@ -812,20 +828,20 @@
             const list = r.levels[l.id];
             if (!sortedByCut(list)) problems.push('x ' + x + ' ' + l.label + ': 정렬');
             list.forEach((it) => {
-              if (it.c !== it.dept.g || gyogwaByHand(x - it.c) !== l.id) problems.push('x ' + x + ' ' + it.univName + ' ' + it.name);
+              if (it.c !== gyogwaCut(it.univ, it.dept) || gyogwaByHand(x - it.c) !== l.id) problems.push('x ' + x + ' ' + it.univName + ' ' + it.name);
             });
           });
           r.hidden.forEach((it) => {
             if (gyogwaByHand(x - it.c) !== null) problems.push('x ' + x + ' ' + it.name + ': 숨기면 안 됨');
           });
           r.undisclosed.forEach((it) => {
-            const reason = it.univ.gyogwaName == null ? 'no-track' : 'undisclosed';
-            if (it.dept.g != null || it.reason !== reason) problems.push('x ' + x + ' ' + it.univName + ' ' + it.name + ': 미공개');
+            const reason = it.univ.gyogwaName == null && !it.univ.jonghap2Name ? 'no-track' : 'undisclosed';
+            if (gyogwaCut(it.univ, it.dept) != null || it.reason !== reason) problems.push('x ' + x + ' ' + it.univName + ' ' + it.name + ': 미공개');
           });
         });
         return {
           pass: problems.length === 0,
-          detail: problems.length ? problems.slice(0, 4).join(' / ') : '고른 학과 ' + refs.length + '개 × 환산값 ' + xs.length + '가지 모두 규칙대로 (서울대처럼 교과전형이 없는 대학은 ‘교과전형 없음’)',
+          detail: problems.length ? problems.slice(0, 4).join(' / ') : '고른 학과 ' + refs.length + '개 × 환산값 ' + xs.length + '가지 모두 규칙대로 (서울대는 교과전형이 없어 지역균형 컷을 교과 대용으로 씀)',
         };
       },
     },
