@@ -11,6 +11,11 @@
   --pass-bg: #e3f5ea;
   --fail: #b42318;
   --fail-bg: #fdeceb;
+  --warn: #8a4b00;
+  --warn-bg: #fff3df;
+  --line-strong: #c9ced8;
+  --placeholder: #8c93a1;
+  --accent-bg: #eef1ff;
   --radius: 12px;
   color-scheme: light dark;
 }
@@ -27,6 +32,11 @@
     --pass-bg: #14301f;
     --fail: #ff8f85;
     --fail-bg: #3b1916;
+    --warn: #ffc56b;
+    --warn-bg: #3a2b12;
+    --line-strong: #3b4354;
+    --placeholder: #707a8c;
+    --accent-bg: #1e2547;
   }
 }
 
@@ -315,4 +325,373 @@ code {
 
 .check-list .small {
   margin-top: 2px;
+}
+
+/* ===========================================================================
+   2단계: 데이터 상태 · 폼 · 내신 입력 · 입력 요약
+   =========================================================================== */
+
+/* 데이터 상태 한 줄 (머리말 아래) */
+.data-status {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.data-status[data-state="ready"] {
+  color: var(--pass);
+}
+
+.data-status[data-state="error"] {
+  color: var(--fail);
+  background: var(--fail-bg);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+/* 폼 요소: 글자 16px (아이폰에서 칸을 누를 때 화면이 확대되지 않게), 누르기 쉬운 44px 높이 */
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.input::placeholder {
+  color: var(--placeholder);
+}
+
+.input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--fail);
+  background: var(--fail-bg);
+}
+
+select.input {
+  padding-right: 4px;
+}
+
+.btn {
+  font: inherit;
+  font-size: 0.9375rem;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-text {
+  font: inherit;
+  font-size: 0.875rem;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.icon-btn {
+  font: inherit;
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  color: var(--fail);
+  background: var(--fail-bg);
+}
+
+.tab:focus-visible,
+.btn:focus-visible,
+.btn-text:focus-visible,
+.icon-btn:focus-visible,
+.sem-pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 입력 방식 탭 */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 12px 0 16px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+
+.tab {
+  font: inherit;
+  font-size: 0.9375rem;
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--card);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* 오류·안내 문구 */
+.field-msg {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--fail);
+}
+
+.field-msg.hint {
+  color: var(--muted);
+}
+
+/* 학기 평균 입력 */
+.avg-head,
+.avg-row {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 8px;
+  align-items: center;
+}
+
+.avg-head {
+  padding-bottom: 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.avg-row {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.sem-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.sem-key {
+  font-weight: 700;
+}
+
+.sem-name {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.avg-row.done .sem-key::after {
+  content: " ✓";
+  color: var(--pass);
+}
+
+/* 과목별 입력 */
+.sem-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.sem-pick {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 4px 2px;
+  line-height: 1.2;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sem-pick .k {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.sem-pick .v {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sem-pick.done .v {
+  color: var(--pass);
+  font-weight: 700;
+}
+
+.sem-pick.warn .v {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.sem-pick[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-bg);
+}
+
+.subj-title {
+  margin: 4px 0 8px;
+  font-size: 1rem;
+}
+
+.subj-head,
+.subj-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.6em 5.4em 44px;
+  gap: 4px 6px;
+  align-items: center;
+}
+
+.subj-head {
+  padding-bottom: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.subj-row {
+  padding: 3px 0;
+}
+
+.subj-row .input {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.subj-row select.input {
+  padding-right: 2px;
+}
+
+.add-row {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.sem-avg {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-actions {
+  margin-top: 8px;
+  text-align: right;
+}
+
+/* 입력 요약 */
+.summary-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.big-stat {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.big-stat .label,
+.big-stat .sub {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.big-stat .value {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.sem-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.sem-list li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.notes {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.notes li.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.notes li.info {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+#data-source p {
+  margin: 0 0 4px;
 }
