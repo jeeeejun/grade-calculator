@@ -1,0 +1,9648 @@
+{
+ "categories": [
+  {
+   "id": "med",
+   "name": "의예",
+   "field": "의약",
+   "keywords": [
+    "의예",
+    "의학과",
+    "의학부"
+   ]
+  },
+  {
+   "id": "dent",
+   "name": "치의예",
+   "field": "의약",
+   "keywords": [
+    "치의예",
+    "치의학"
+   ]
+  },
+  {
+   "id": "kmed",
+   "name": "한의예",
+   "field": "의약",
+   "keywords": [
+    "한의예",
+    "한의학"
+   ]
+  },
+  {
+   "id": "vet",
+   "name": "수의예",
+   "field": "의약",
+   "keywords": [
+    "수의예",
+    "수의학"
+   ]
+  },
+  {
+   "id": "pharm",
+   "name": "약학",
+   "field": "의약",
+   "keywords": [
+    "약학"
+   ]
+  },
+  {
+   "id": "nurse",
+   "name": "간호",
+   "field": "의약",
+   "keywords": [
+    "간호"
+   ]
+  },
+  {
+   "id": "edu",
+   "name": "교육·사범",
+   "field": "교육",
+   "keywords": [
+    "교육과",
+    "교육학",
+    "교육공학",
+    "교육전공",
+    "교육학부",
+    "초등교육",
+    "평생교육"
+   ]
+  },
+  {
+   "id": "liberal",
+   "name": "자유전공·계열모집",
+   "field": "자유전공",
+   "keywords": [
+    "자유전공",
+    "자율전공",
+    "계열모집",
+    "광역",
+    "자율학부",
+    "융합전공학부",
+    "열린전공",
+    "인터칼리지",
+    "스크랜튼",
+    "진리자유",
+    "글로벌리더",
+    "창의융합학부",
+    "미래융합전공",
+    "상상력인재",
+    "크리에이티브",
+    "융합인재",
+    "융합자율",
+    "자율미래",
+    "전공자유",
+    "공학융합",
+    "융합공학부",
+    "첨단융합학부",
+    "계열",
+    "인문계열",
+    "인문사회융합",
+    "자연과학융합"
+   ]
+  },
+  {
+   "id": "health",
+   "name": "보건·의료기사",
+   "field": "의약",
+   "keywords": [
+    "물리치료",
+    "방사선",
+    "작업치료",
+    "임상병리",
+    "치위생",
+    "응급구조",
+    "보건",
+    "언어치료",
+    "안경광학",
+    "운동재활",
+    "의료산업"
+   ]
+  },
+  {
+   "id": "data",
+   "name": "통계·데이터",
+   "field": "자연",
+   "keywords": [
+    "통계",
+    "데이터",
+    "보험수리"
+   ]
+  },
+  {
+   "id": "industrial",
+   "name": "산업공학",
+   "field": "공학",
+   "keywords": [
+    "산업공학",
+    "산업경영",
+    "산업시스템",
+    "산업정보",
+    "ITM",
+    "시스템경영",
+    "스마트산업",
+    "스마트팩토리"
+   ]
+  },
+  {
+   "id": "ai",
+   "name": "컴퓨터·소프트웨어·AI",
+   "field": "공학",
+   "keywords": [
+    "컴퓨터",
+    "소프트웨어",
+    "SW",
+    "AI",
+    "인공지능",
+    "정보보호",
+    "보안",
+    "사이버",
+    "클라우드",
+    "정보시스템",
+    "첨단컴퓨팅",
+    "게임",
+    "정보융합",
+    "IT",
+    "ICT",
+    "지능정보",
+    "정보보안",
+    "양자지능",
+    "HCI",
+    "가상현실"
+   ]
+  },
+  {
+   "id": "elec",
+   "name": "전기·전자·반도체",
+   "field": "공학",
+   "keywords": [
+    "전기",
+    "전자",
+    "반도체",
+    "정보통신",
+    "통신",
+    "디스플레이",
+    "임베디드",
+    "모바일시스템",
+    "네트워크"
+   ]
+  },
+  {
+   "id": "mech",
+   "name": "기계·자동차·항공·로봇",
+   "field": "공학",
+   "keywords": [
+    "기계",
+    "자동차",
+    "모빌리티",
+    "항공",
+    "우주",
+    "로봇",
+    "조선",
+    "메카트로닉스",
+    "해양공학",
+    "드론",
+    "자율운항",
+    "원자력",
+    "원자핵",
+    "선박",
+    "해양시스템",
+    "MSDE",
+    "방위산업",
+    "정밀기계"
+   ]
+  },
+  {
+   "id": "chem_eng",
+   "name": "화공·신소재·에너지",
+   "field": "공학",
+   "keywords": [
+    "화공",
+    "화학공학",
+    "신소재",
+    "재료",
+    "고분자",
+    "에너지",
+    "배터리",
+    "이차전지",
+    "나노소재",
+    "소재",
+    "섬유",
+    "유기나노",
+    "공업화학",
+    "정밀화학",
+    "응용화학공학",
+    "화장품",
+    "제지",
+    "목재"
+   ]
+  },
+  {
+   "id": "econ",
+   "name": "경제·무역·통상",
+   "field": "사회",
+   "keywords": [
+    "경제",
+    "무역",
+    "통상",
+    "Trade"
+   ]
+  },
+  {
+   "id": "food",
+   "name": "식품·영양",
+   "field": "자연",
+   "keywords": [
+    "식품",
+    "영양",
+    "조리",
+    "외식",
+    "푸드"
+   ]
+  },
+  {
+   "id": "bio",
+   "name": "생명·바이오·농림",
+   "field": "자연",
+   "keywords": [
+    "생명",
+    "바이오",
+    "생물",
+    "미생물",
+    "유전",
+    "분자",
+    "생화학",
+    "뇌인지",
+    "약과학",
+    "제약",
+    "신약",
+    "수산",
+    "축산",
+    "동물",
+    "원예",
+    "산림",
+    "식물",
+    "농",
+    "식량",
+    "곤충",
+    "임산",
+    "스마트팜",
+    "응용생물",
+    "생태",
+    "의공",
+    "의용",
+    "시스템생물",
+    "생명과학"
+   ]
+  },
+  {
+   "id": "arch_civil",
+   "name": "건축·토목·도시·환경",
+   "field": "공학",
+   "keywords": [
+    "건축",
+    "토목",
+    "건설",
+    "도시",
+    "조경",
+    "인프라",
+    "사회기반",
+    "공간정보",
+    "교통",
+    "환경",
+    "부동산",
+    "스마트시티",
+    "안전공학",
+    "안전",
+    "소방",
+    "방재",
+    "지역건설",
+    "지역시스템",
+    "위치정보",
+    "스마트플랜트"
+   ]
+  },
+  {
+   "id": "math",
+   "name": "수학",
+   "field": "자연",
+   "keywords": [
+    "수학",
+    "수리"
+   ]
+  },
+  {
+   "id": "natsci",
+   "name": "물리·화학·지구과학",
+   "field": "자연",
+   "keywords": [
+    "물리",
+    "화학",
+    "천문",
+    "지구",
+    "대기",
+    "해양학",
+    "해양과학",
+    "지질",
+    "우주과학",
+    "자연과학",
+    "광기술",
+    "과학컴퓨팅",
+    "스마트시스템과학",
+    "프런티어과학",
+    "융합과학",
+    "기후"
+   ]
+  },
+  {
+   "id": "biz",
+   "name": "경영·회계·금융·관광",
+   "field": "사회",
+   "keywords": [
+    "경영",
+    "회계",
+    "세무",
+    "금융",
+    "파이낸스",
+    "Finance",
+    "MICE",
+    "Hospitality",
+    "관광",
+    "호텔",
+    "유통",
+    "물류",
+    "벤처",
+    "앙트러프러너",
+    "기술경영",
+    "Business",
+    "비즈니스",
+    "투어리즘"
+   ]
+  },
+  {
+   "id": "law_pol",
+   "name": "정치·행정·법·경찰",
+   "field": "사회",
+   "keywords": [
+    "정치",
+    "외교",
+    "행정",
+    "정책",
+    "법학",
+    "법무",
+    "법과",
+    "법학부",
+    "경찰",
+    "공공",
+    "국제관계",
+    "국제사무",
+    "북한",
+    "국방",
+    "안보",
+    "밀리터리",
+    "자치",
+    "지적재산"
+   ]
+  },
+  {
+   "id": "media",
+   "name": "미디어·언론·광고",
+   "field": "사회",
+   "keywords": [
+    "미디어",
+    "언론",
+    "신문방송",
+    "광고",
+    "홍보",
+    "커뮤니케이션",
+    "영상",
+    "방송",
+    "콘텐츠"
+   ]
+  },
+  {
+   "id": "psych",
+   "name": "심리",
+   "field": "사회",
+   "keywords": [
+    "심리",
+    "상담",
+    "인지과학"
+   ]
+  },
+  {
+   "id": "social",
+   "name": "사회·복지·아동·지리",
+   "field": "사회",
+   "keywords": [
+    "사회학",
+    "사회복지",
+    "복지",
+    "아동",
+    "가족",
+    "소비자",
+    "문헌정보",
+    "인류",
+    "청소년",
+    "사회과학",
+    "사회",
+    "생활과학",
+    "주거",
+    "국제",
+    "지리",
+    "지역학",
+    "휴먼서비스",
+    "리더십",
+    "창의인재개발"
+   ]
+  },
+  {
+   "id": "lang",
+   "name": "어문(국문·영문·외국어)",
+   "field": "인문",
+   "keywords": [
+    "국어국문",
+    "국문",
+    "한국어",
+    "영어",
+    "영문",
+    "영미",
+    "어문",
+    "언어",
+    "중어",
+    "중국",
+    "일어",
+    "일본",
+    "독어",
+    "독일",
+    "불어",
+    "프랑스",
+    "노어",
+    "러시아",
+    "서어",
+    "스페인",
+    "아랍",
+    "이탈리아",
+    "포르투갈",
+    "네덜란드",
+    "스칸디나비아",
+    "몽골",
+    "베트남",
+    "태국",
+    "말레이",
+    "인도",
+    "튀르키예",
+    "헝가리",
+    "폴란드",
+    "체코",
+    "루마니아",
+    "세르비아",
+    "그리스",
+    "우크라이나",
+    "유럽",
+    "문예창작",
+    "통번역",
+    "ELLT",
+    "TESL",
+    "아프리카",
+    "중남미",
+    "동북아",
+    "한문",
+    "페르시아",
+    "Language",
+    "문학문화",
+    "유러피언",
+    "아시아"
+   ]
+  },
+  {
+   "id": "humanities",
+   "name": "인문(역사·철학·문화)",
+   "field": "인문",
+   "keywords": [
+    "사학",
+    "역사",
+    "철학",
+    "고고",
+    "미학",
+    "종교",
+    "신학",
+    "기독교",
+    "불교",
+    "유학",
+    "동양학",
+    "한국학",
+    "인문",
+    "문화",
+    "미술사",
+    "국사",
+    "한국사",
+    "문화재",
+    "문화유산"
+   ]
+  },
+  {
+   "id": "art_design",
+   "name": "디자인·예술·체육·생활",
+   "field": "예체능",
+   "keywords": [
+    "디자인",
+    "예술",
+    "의류",
+    "의상",
+    "패션",
+    "뷰티",
+    "실내",
+    "애니메이션",
+    "아트",
+    "미술",
+    "체육",
+    "스포츠",
+    "운동",
+    "무용",
+    "음악",
+    "연극",
+    "영화"
+   ]
+  },
+  {
+   "id": "other",
+   "name": "기타",
+   "field": "기타",
+   "keywords": []
+  }
+ ],
+ "synonyms": {
+  "컴공": "컴퓨터",
+  "컴퓨터공학": "컴퓨터",
+  "소프트": "소프트웨어",
+  "에이아이": "인공지능",
+  "AI": "인공지능",
+  "전전": "전기전자",
+  "전자공학": "전자",
+  "반도체": "반도체",
+  "기공": "기계",
+  "화공": "화학공학",
+  "산공": "산업공학",
+  "데사": "데이터사이언스",
+  "데이터과학": "데이터",
+  "빅데이터": "데이터",
+  "통계": "통계",
+  "경영": "경영",
+  "경제": "경제",
+  "회계": "회계",
+  "신방": "미디어",
+  "미컴": "미디어커뮤니케이션",
+  "언홍": "언론홍보",
+  "정외": "정치외교",
+  "행정": "행정",
+  "사복": "사회복지",
+  "심리": "심리",
+  "국문": "국어국문",
+  "영문": "영어영문",
+  "중문": "중어중문",
+  "일문": "일어일문",
+  "의대": "의예",
+  "약대": "약학",
+  "치대": "치의예",
+  "한의대": "한의예",
+  "수의대": "수의예",
+  "간호": "간호",
+  "사범": "교육",
+  "교대": "초등교육",
+  "수교": "수학교육",
+  "영교": "영어교육",
+  "국교": "국어교육",
+  "자전": "자유전공",
+  "무전공": "자유전공",
+  "항공": "항공",
+  "항공우주": "항공우주"
+ },
+ "departments": [
+  {
+   "name": "AI기반자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "AI데이터융합학부",
+   "cat": "data",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "AI로봇전공",
+   "cat": "ai",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "AI로봇학과",
+   "cat": "ai",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "AI빅데이터융합경영학과",
+   "cat": "data",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "AI소프트웨어학부",
+   "cat": "ai",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "AI신약학과",
+   "cat": "ai",
+   "univs": [
+    "duksung"
+   ]
+  },
+  {
+   "name": "AI융합전자공학과",
+   "cat": "ai",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "AI융합학과",
+   "cat": "ai",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "AI융합학부",
+   "cat": "ai",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "AI응용학과",
+   "cat": "ai",
+   "univs": [
+    "hansung"
+   ]
+  },
+  {
+   "name": "AI의공학과",
+   "cat": "ai",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "AI인문대학",
+   "cat": "ai",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "AI정보공학과",
+   "cat": "ai",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "AI컴퓨터공학부",
+   "cat": "ai",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "AI학과",
+   "cat": "ai",
+   "univs": [
+    "cau",
+    "donga"
+   ]
+  },
+  {
+   "name": "ELLT학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "Finance&AI융합학부",
+   "cat": "ai",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "Global Business&Technology학부(글로벌)",
+   "cat": "biz",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "Global Trade&Service학부",
+   "cat": "econ",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "HCI사이언스전공",
+   "cat": "ai",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "Hospitality경영학과",
+   "cat": "biz",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "ICT융합학부",
+   "cat": "ai",
+   "univs": [
+    "ulsan"
+   ]
+  },
+  {
+   "name": "IT공과대학",
+   "cat": "ai",
+   "univs": [
+    "hansung"
+   ]
+  },
+  {
+   "name": "IT대학자율학부",
+   "cat": "liberal",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "IT융합공학전공",
+   "cat": "ai",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "IT융합전공",
+   "cat": "ai",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "IT응용공학과",
+   "cat": "ai",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "IT첨단자율학부",
+   "cat": "liberal",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "KU자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "Language&AI융합학부",
+   "cat": "ai",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "MSDE학과",
+   "cat": "mech",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "SCIENCE기반자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "Social Science&AI융합학부",
+   "cat": "ai",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "가상현실융합학과",
+   "cat": "ai",
+   "univs": [
+    "duksung"
+   ]
+  },
+  {
+   "name": "가정교육과",
+   "cat": "edu",
+   "univs": [
+    "korea",
+    "dongguk",
+    "knu",
+    "jnu",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "가족복지학과",
+   "cat": "social",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "가족자원경영학과",
+   "cat": "biz",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "간호대학",
+   "cat": "nurse",
+   "univs": [
+    "snu",
+    "korea"
+   ]
+  },
+  {
+   "name": "간호학과",
+   "cat": "nurse",
+   "univs": [
+    "yonsei",
+    "hanyang",
+    "cau",
+    "khu",
+    "inha",
+    "ajou",
+    "gachon",
+    "syu",
+    "sungshin",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "gnu",
+    "pknu",
+    "kmu",
+    "donga",
+    "chosun",
+    "ulsan",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "간호학부",
+   "cat": "nurse",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "건설공학교육과",
+   "cat": "edu",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "건설방재공학과(상주)",
+   "cat": "arch_civil",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "건설시스템공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "ajou",
+    "seoultech",
+    "yu",
+    "donga"
+   ]
+  },
+  {
+   "name": "건설시스템공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "건설환경공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "hanyang",
+    "dongguk",
+    "hongik",
+    "sejong",
+    "gachon"
+   ]
+  },
+  {
+   "name": "건설환경공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "건설환경공학전공",
+   "cat": "arch_civil",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "건설환경공학전공(용인)",
+   "cat": "arch_civil",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "건설환경도시공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "건축·도시환경학부",
+   "cat": "arch_civil",
+   "univs": [
+    "ulsan"
+   ]
+  },
+  {
+   "name": "건축공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "yonsei",
+    "khu",
+    "sejong",
+    "kw",
+    "gachon",
+    "pusan",
+    "cbnu",
+    "kangwon",
+    "pknu",
+    "kmu",
+    "donga",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "건축공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "hanyang",
+    "dongguk",
+    "gnu"
+   ]
+  },
+  {
+   "name": "건축공학전공",
+   "cat": "arch_civil",
+   "univs": [
+    "uos",
+    "dankook",
+    "seoultech"
+   ]
+  },
+  {
+   "name": "건축도시시스템공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "건축사회환경공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "건축학과",
+   "cat": "arch_civil",
+   "univs": [
+    "snu",
+    "korea",
+    "skku",
+    "khu",
+    "ewha",
+    "sejong",
+    "kw",
+    "ajou",
+    "kyonggi",
+    "syu",
+    "pusan",
+    "cbnu",
+    "gnu",
+    "kmu",
+    "donga"
+   ]
+  },
+  {
+   "name": "건축학과(5년)",
+   "cat": "arch_civil",
+   "univs": [
+    "cnu",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "건축학과(5년제)",
+   "cat": "arch_civil",
+   "univs": [
+    "chosun"
+   ]
+  },
+  {
+   "name": "건축학부",
+   "cat": "arch_civil",
+   "univs": [
+    "hanyang",
+    "cau",
+    "konkuk",
+    "kookmin",
+    "inha",
+    "gachon",
+    "yu"
+   ]
+  },
+  {
+   "name": "건축학부 건축학전공(용인)",
+   "cat": "arch_civil",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "건축학부 전통건축전공(용인)",
+   "cat": "arch_civil",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "건축학부(건축·도시설계)",
+   "cat": "arch_civil",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "건축학부(건축공학)",
+   "cat": "arch_civil",
+   "univs": [
+    "knu",
+    "jnu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "건축학부(건축학)",
+   "cat": "arch_civil",
+   "univs": [
+    "knu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "건축학부(건축학·건축공학)",
+   "cat": "arch_civil",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "건축학부(실내건축)",
+   "cat": "arch_civil",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "건축학전공",
+   "cat": "arch_civil",
+   "univs": [
+    "uos",
+    "hongik",
+    "dankook",
+    "seoultech"
+   ]
+  },
+  {
+   "name": "건축학전공(5년)",
+   "cat": "arch_civil",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "게임소프트웨어학과",
+   "cat": "ai",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "게임전공",
+   "cat": "ai",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "게페르트국제학부",
+   "cat": "social",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "경상계열",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "경상대학자율학부",
+   "cat": "liberal",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "경영·회계학부",
+   "cat": "biz",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "경영경제대학(계열모집)",
+   "cat": "econ",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "경영경제융합학부",
+   "cat": "econ",
+   "univs": [
+    "ulsan"
+   ]
+  },
+  {
+   "name": "경영대학",
+   "cat": "biz",
+   "univs": [
+    "snu",
+    "korea"
+   ]
+  },
+  {
+   "name": "경영대학(계열모집)",
+   "cat": "biz",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "경영빅데이터학과",
+   "cat": "data",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "경영융합학부",
+   "cat": "biz",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "경영인텔리전스학과",
+   "cat": "biz",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "경영정보학과",
+   "cat": "biz",
+   "univs": [
+    "mju",
+    "cbnu",
+    "gnu",
+    "kmu",
+    "donga",
+    "jeju"
+   ]
+  },
+  {
+   "name": "경영정보학부",
+   "cat": "biz",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "경영학과",
+   "cat": "biz",
+   "univs": [
+    "yonsei",
+    "skku",
+    "konkuk",
+    "cuk",
+    "inha",
+    "ajou",
+    "gachon",
+    "syu",
+    "sungshin",
+    "swu",
+    "pusan",
+    "yu",
+    "kmu",
+    "donga",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "경영학과(경영학)",
+   "cat": "biz",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "경영학과(글로벌테크노경영)",
+   "cat": "biz",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "경영학부",
+   "cat": "biz",
+   "univs": [
+    "sogang",
+    "hanyang",
+    "hufs",
+    "uos",
+    "ewha",
+    "hongik",
+    "sookmyung",
+    "ssu",
+    "sejong",
+    "dankook",
+    "smu",
+    "inu",
+    "kyonggi",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "gnu",
+    "pknu",
+    "chosun"
+   ]
+  },
+  {
+   "name": "경영학부(경영학)",
+   "cat": "biz",
+   "univs": [
+    "cau",
+    "kw"
+   ]
+  },
+  {
+   "name": "경영학부(글로벌금융)",
+   "cat": "biz",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "경영학부(빅데이터경영)",
+   "cat": "data",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "경영학자율전공학부",
+   "cat": "biz",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "경영학전공",
+   "cat": "biz",
+   "univs": [
+    "kookmin",
+    "mju"
+   ]
+  },
+  {
+   "name": "경영회계계열",
+   "cat": "biz",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "경제·정보통계학부",
+   "cat": "data",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "경제금융학과",
+   "cat": "econ",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "경제금융학부",
+   "cat": "econ",
+   "univs": [
+    "hanyang",
+    "smu",
+    "yu"
+   ]
+  },
+  {
+   "name": "경제정치사회융합학부",
+   "cat": "econ",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "경제통상학부",
+   "cat": "econ",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "경제학과",
+   "cat": "econ",
+   "univs": [
+    "korea",
+    "sogang",
+    "khu",
+    "ewha",
+    "konkuk",
+    "dongguk",
+    "kookmin",
+    "ssu",
+    "sejong",
+    "dankook",
+    "cuk",
+    "inha",
+    "inu",
+    "gachon",
+    "sungshin",
+    "swu",
+    "cnu",
+    "cbnu",
+    "pknu",
+    "donga",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "경제학부",
+   "cat": "econ",
+   "univs": [
+    "snu",
+    "yonsei",
+    "cau",
+    "hufs",
+    "uos",
+    "hongik",
+    "sookmyung",
+    "kyonggi",
+    "pusan",
+    "jnu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "경제학전공",
+   "cat": "econ",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "경찰학과",
+   "cat": "law_pol",
+   "univs": [
+    "donga"
+   ]
+  },
+  {
+   "name": "경찰행정학과",
+   "cat": "law_pol",
+   "univs": [
+    "yu",
+    "kmu",
+    "chosun"
+   ]
+  },
+  {
+   "name": "경찰행정학부",
+   "cat": "law_pol",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "고고문화인류학과",
+   "cat": "social",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "고고미술사학과",
+   "cat": "humanities",
+   "univs": [
+    "snu",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "고고인류학과",
+   "cat": "social",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "고고학과",
+   "cat": "humanities",
+   "univs": [
+    "pusan",
+    "cnu"
+   ]
+  },
+  {
+   "name": "고분자·화학소재공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "고분자공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "inha",
+    "pusan",
+    "knu"
+   ]
+  },
+  {
+   "name": "고분자공학전공",
+   "cat": "chem_eng",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "고분자융합소재공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "공간디자인·소비자학과",
+   "cat": "social",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "공간디자인학과(용인)",
+   "cat": "art_design",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "공간정보공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "uos",
+    "inha"
+   ]
+  },
+  {
+   "name": "공간환경학부",
+   "cat": "arch_civil",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "공공안전융합전공",
+   "cat": "law_pol",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "공공안전학부",
+   "cat": "law_pol",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "공공인재학부",
+   "cat": "law_pol",
+   "univs": [
+    "cau",
+    "kyonggi",
+    "ulsan"
+   ]
+  },
+  {
+   "name": "공공정책학부",
+   "cat": "law_pol",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "공과대학(계열모집)",
+   "cat": "liberal",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "공과대학자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "공과대학자율학부",
+   "cat": "liberal",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "공업화학과",
+   "cat": "chem_eng",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "공학계열",
+   "cat": "liberal",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "공학계열1",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "공학계열2",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "공학융합학부",
+   "cat": "liberal",
+   "univs": [
+    "cnu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "공학자율전공학부",
+   "cat": "liberal",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "과학교육과",
+   "cat": "edu",
+   "univs": [
+    "ewha",
+    "dankook"
+   ]
+  },
+  {
+   "name": "과학교육학부",
+   "cat": "edu",
+   "univs": [
+    "jbnu",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "과학기술대학(계열모집)",
+   "cat": "liberal",
+   "univs": [
+    "duksung"
+   ]
+  },
+  {
+   "name": "과학컴퓨팅학과",
+   "cat": "natsci",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "관광·엔터테인먼트학부",
+   "cat": "biz",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "관광개발학과",
+   "cat": "biz",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "관광경영학과",
+   "cat": "biz",
+   "univs": [
+    "gachon",
+    "kangwon",
+    "kmu",
+    "donga",
+    "jeju"
+   ]
+  },
+  {
+   "name": "관광컨벤션학과",
+   "cat": "biz",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "관광학과(상주)",
+   "cat": "biz",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "관광학부",
+   "cat": "biz",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "광고홍보학과",
+   "cat": "media",
+   "univs": [
+    "cau",
+    "dongguk",
+    "kmu"
+   ]
+  },
+  {
+   "name": "광고홍보학전공",
+   "cat": "media",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "교육공학과",
+   "cat": "edu",
+   "univs": [
+    "hanyang",
+    "ewha",
+    "konkuk"
+   ]
+  },
+  {
+   "name": "교육학과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "korea",
+    "skku",
+    "hanyang",
+    "cau",
+    "ewha",
+    "dongguk",
+    "hongik",
+    "kookmin",
+    "sejong",
+    "smu",
+    "inha",
+    "sungshin",
+    "pusan",
+    "knu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "gnu",
+    "yu",
+    "kmu",
+    "donga",
+    "chosun"
+   ]
+  },
+  {
+   "name": "교육학부",
+   "cat": "edu",
+   "univs": [
+    "yonsei",
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "교통공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "uos",
+    "kmu"
+   ]
+  },
+  {
+   "name": "교통시스템공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "국가안보학과",
+   "cat": "law_pol",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "국사학과",
+   "cat": "humanities",
+   "univs": [
+    "uos",
+    "cuk",
+    "cnu"
+   ]
+  },
+  {
+   "name": "국사학전공",
+   "cat": "humanities",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "국어교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "korea",
+    "hanyang",
+    "ewha",
+    "dongguk",
+    "hongik",
+    "smu",
+    "inha",
+    "inu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "kmu",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "국어국문·문예창작학부",
+   "cat": "lang",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "국어국문학과",
+   "cat": "lang",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "sogang",
+    "skku",
+    "hanyang",
+    "cau",
+    "khu",
+    "uos",
+    "ewha",
+    "konkuk",
+    "hongik",
+    "ssu",
+    "sejong",
+    "dankook",
+    "kw",
+    "cuk",
+    "ajou",
+    "inu",
+    "kyonggi",
+    "sungshin",
+    "swu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "gnu",
+    "pknu",
+    "yu",
+    "kmu",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "국어국문학전공",
+   "cat": "lang",
+   "univs": [
+    "kookmin",
+    "mju",
+    "dongduk",
+    "chosun"
+   ]
+  },
+  {
+   "name": "국제경영학과",
+   "cat": "biz",
+   "univs": [
+    "dankook",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "국제관계학과",
+   "cat": "law_pol",
+   "univs": [
+    "uos",
+    "changwon"
+   ]
+  },
+  {
+   "name": "국제금융학과(글로벌)",
+   "cat": "biz",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "국제무역학과",
+   "cat": "econ",
+   "univs": [
+    "konkuk",
+    "kangwon",
+    "donga",
+    "changwon"
+   ]
+  },
+  {
+   "name": "국제물류학과",
+   "cat": "biz",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "국제법무학과",
+   "cat": "law_pol",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "국제사무학과",
+   "cat": "law_pol",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "국제이공학부",
+   "cat": "social",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "국제지역학부",
+   "cat": "chem_eng",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "국제통상학과",
+   "cat": "econ",
+   "univs": [
+    "hufs",
+    "dongguk",
+    "kookmin",
+    "inha",
+    "gnu",
+    "kmu"
+   ]
+  },
+  {
+   "name": "국제통상학부",
+   "cat": "econ",
+   "univs": [
+    "kw",
+    "pknu"
+   ]
+  },
+  {
+   "name": "국제통상학전공",
+   "cat": "econ",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "국제학과",
+   "cat": "social",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "국제학부",
+   "cat": "social",
+   "univs": [
+    "korea",
+    "hanyang",
+    "hufs",
+    "ewha",
+    "sejong",
+    "kw",
+    "cuk",
+    "pusan",
+    "cnu",
+    "jbnu"
+   ]
+  },
+  {
+   "name": "그리스·불가리아학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "글로벌Hospitality·관광학과",
+   "cat": "biz",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "글로벌MICE융합전공",
+   "cat": "biz",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "글로벌경영학과",
+   "cat": "biz",
+   "univs": [
+    "skku",
+    "smu"
+   ]
+  },
+  {
+   "name": "글로벌경제학과",
+   "cat": "econ",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "글로벌리더학부",
+   "cat": "liberal",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "글로벌미디어학부",
+   "cat": "media",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "글로벌바이오메디컬공학과",
+   "cat": "bio",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "글로벌비즈니스학과",
+   "cat": "biz",
+   "univs": [
+    "yu"
+   ]
+  },
+  {
+   "name": "글로벌비즈니스학부",
+   "cat": "biz",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "글로벌스포츠산업학부(글로벌)",
+   "cat": "art_design",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "글로벌어문학부",
+   "cat": "lang",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "글로벌융합대학(계열모집)",
+   "cat": "liberal",
+   "univs": [
+    "duksung"
+   ]
+  },
+  {
+   "name": "글로벌인문학부",
+   "cat": "humanities",
+   "univs": [
+    "ulsan"
+   ]
+  },
+  {
+   "name": "글로벌자율전공학부",
+   "cat": "liberal",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "글로벌커뮤니케이션학부",
+   "cat": "media",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "글로벌통상학과",
+   "cat": "econ",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "글로벌패션산업학부",
+   "cat": "art_design",
+   "univs": [
+    "hansung"
+   ]
+  },
+  {
+   "name": "글로벌한국학과",
+   "cat": "humanities",
+   "univs": [
+    "syu"
+   ]
+  },
+  {
+   "name": "글로벌한국학부",
+   "cat": "humanities",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "금속재료공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "금융·빅데이터학부",
+   "cat": "data",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "금융공학과",
+   "cat": "biz",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "금융학과",
+   "cat": "biz",
+   "univs": [
+    "donga"
+   ]
+  },
+  {
+   "name": "금융학부",
+   "cat": "biz",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "기계·시스템디자인공학과",
+   "cat": "mech",
+   "univs": [
+    "hongik"
+   ]
+  },
+  {
+   "name": "기계공학과",
+   "cat": "mech",
+   "univs": [
+    "sogang",
+    "sejong",
+    "dankook",
+    "inha",
+    "ajou",
+    "seoultech",
+    "inu",
+    "kmu",
+    "donga",
+    "chosun"
+   ]
+  },
+  {
+   "name": "기계공학교육과",
+   "cat": "edu",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "기계공학부",
+   "cat": "mech",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "hanyang",
+    "cau",
+    "khu",
+    "kookmin",
+    "ssu",
+    "gachon",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "gnu",
+    "pknu",
+    "yu"
+   ]
+  },
+  {
+   "name": "기계공학부(스마트제조융합)",
+   "cat": "mech",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "기계로봇에너지공학과",
+   "cat": "mech",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "기계로봇자동차공학부",
+   "cat": "mech",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "기계시스템공학과",
+   "cat": "mech",
+   "univs": [
+    "kyonggi",
+    "jeju"
+   ]
+  },
+  {
+   "name": "기계시스템공학부(미래자동차)",
+   "cat": "mech",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "기계시스템공학부(용인)",
+   "cat": "mech",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "기계시스템공학부(지능형로봇)",
+   "cat": "mech",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "기계시스템학부",
+   "cat": "mech",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "기계융합공학부",
+   "cat": "liberal",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "기계정보공학과",
+   "cat": "mech",
+   "univs": [
+    "uos"
+   ]
+  },
+  {
+   "name": "기독교학과",
+   "cat": "humanities",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "기술경영공학과",
+   "cat": "biz",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "기술경영학과",
+   "cat": "biz",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "기술교육과",
+   "cat": "edu",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "기후변화융합학부(글로벌)",
+   "cat": "natsci",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "기후에너지시스템공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "나노바이오공학전공",
+   "cat": "bio",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "나노소재전공",
+   "cat": "chem_eng",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "나노신소재공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "나노신소재공학과(상주)",
+   "cat": "chem_eng",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "나노융합반도체공학부",
+   "cat": "elec",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "나노전자물리학과",
+   "cat": "elec",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "네덜란드어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "노어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "노어노문학과",
+   "cat": "lang",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "pusan",
+    "knu"
+   ]
+  },
+  {
+   "name": "농경제사회학부",
+   "cat": "econ",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "농생명융합학부",
+   "cat": "bio",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "농생명화학과",
+   "cat": "bio",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "농업경제학과",
+   "cat": "econ",
+   "univs": [
+    "jnu",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "농업생명과학계열",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "농학과",
+   "cat": "bio",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "뇌인지과학부",
+   "cat": "bio",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "대기과학과",
+   "cat": "natsci",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "대기환경과학과",
+   "cat": "arch_civil",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "데이터과학과",
+   "cat": "data",
+   "univs": [
+    "korea",
+    "inu"
+   ]
+  },
+  {
+   "name": "데이터사이언스전공",
+   "cat": "data",
+   "univs": [
+    "sookmyung",
+    "mju",
+    "dongduk"
+   ]
+  },
+  {
+   "name": "데이터사이언스학과",
+   "cat": "data",
+   "univs": [
+    "cuk",
+    "inha",
+    "swu",
+    "duksung",
+    "jeju"
+   ]
+  },
+  {
+   "name": "데이터사이언스학부",
+   "cat": "data",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "데이터정보과학부",
+   "cat": "data",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "데이터클라우드공학과",
+   "cat": "data",
+   "univs": [
+    "syu"
+   ]
+  },
+  {
+   "name": "도시·자치융합학과",
+   "cat": "law_pol",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "도시건축학부",
+   "cat": "arch_civil",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "도시계획·부동산학부",
+   "cat": "arch_civil",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "도시계획·조경학부",
+   "cat": "arch_civil",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "도시계획부동산학과",
+   "cat": "arch_civil",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "도시공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "yonsei",
+    "hanyang",
+    "uos",
+    "hongik",
+    "inu",
+    "pusan",
+    "cbnu",
+    "gnu",
+    "yu",
+    "donga"
+   ]
+  },
+  {
+   "name": "도시사회학과",
+   "cat": "social",
+   "univs": [
+    "uos"
+   ]
+  },
+  {
+   "name": "도시행정학과",
+   "cat": "law_pol",
+   "univs": [
+    "uos",
+    "inu"
+   ]
+  },
+  {
+   "name": "독어교육과",
+   "cat": "edu",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "독어독문학과",
+   "cat": "lang",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "skku",
+    "hanyang",
+    "ewha",
+    "hongik",
+    "ssu",
+    "inu",
+    "pusan",
+    "knu",
+    "cnu",
+    "kangwon",
+    "gnu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "독일문화콘텐츠전공",
+   "cat": "media",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "독일어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "독일어문·문화학과",
+   "cat": "natsci",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "독일어문학전공",
+   "cat": "lang",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "독일언어문학과",
+   "cat": "lang",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "독일언어문화학과",
+   "cat": "natsci",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "독일학과",
+   "cat": "lang",
+   "univs": [
+    "jbnu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "동물산업융합학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "동물응용과학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "동물자원과학과",
+   "cat": "bio",
+   "univs": [
+    "syu",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "동물자원식품과학유통학부",
+   "cat": "food",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "동물자원학부",
+   "cat": "bio",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "동북아국제통상전공",
+   "cat": "econ",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "동북아문화산업학부",
+   "cat": "lang",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "동아시아국제학부",
+   "cat": "social",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "디스플레이융합공학과",
+   "cat": "elec",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "디자인테크놀로지학과",
+   "cat": "art_design",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "디지털금융학과",
+   "cat": "biz",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "디지털미디어학과",
+   "cat": "media",
+   "univs": [
+    "ajou",
+    "swu"
+   ]
+  },
+  {
+   "name": "디지털미디어학부",
+   "cat": "media",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "디지털밀리터리학과",
+   "cat": "law_pol",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "디지털콘텐츠디자인학과",
+   "cat": "media",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "디지털콘텐츠학부(글로벌)",
+   "cat": "media",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "디지펜게임공학과",
+   "cat": "ai",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "러시아·유라시아학과",
+   "cat": "lang",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "러시아어문학과",
+   "cat": "lang",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "러시아어문학전공",
+   "cat": "lang",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "러시아어학과",
+   "cat": "lang",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "러시아언어문화학과",
+   "cat": "natsci",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "러시아학과",
+   "cat": "lang",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "로봇공학과",
+   "cat": "mech",
+   "univs": [
+    "yu",
+    "kmu"
+   ]
+  },
+  {
+   "name": "루마니아학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "르꼬르동블루외식경영전공",
+   "cat": "food",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "리더십과조직과학전공",
+   "cat": "social",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "말레이·인도네시아어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "메카트로닉스공학과",
+   "cat": "mech",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "메카트로닉스공학부",
+   "cat": "mech",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "메타버스융합콘텐츠전공",
+   "cat": "media",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "모바일시스템공학과",
+   "cat": "elec",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "모빌리티소프트웨어학과",
+   "cat": "ai",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "모빌리티시스템전공",
+   "cat": "mech",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "모빌리티전력전자융합전공",
+   "cat": "elec",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "목재·종이과학과",
+   "cat": "chem_eng",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "몽골어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "무역학과",
+   "cat": "econ",
+   "univs": [
+    "khu",
+    "dankook",
+    "kyonggi",
+    "cnu",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "무역학부",
+   "cat": "econ",
+   "univs": [
+    "pusan",
+    "yu"
+   ]
+  },
+  {
+   "name": "문과대학자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "문예창작전공",
+   "cat": "lang",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "문예창작학과",
+   "cat": "lang",
+   "univs": [
+    "seoultech",
+    "kmu"
+   ]
+  },
+  {
+   "name": "문학문화콘텐츠학과",
+   "cat": "media",
+   "univs": [
+    "hansung"
+   ]
+  },
+  {
+   "name": "문헌정보학과",
+   "cat": "social",
+   "univs": [
+    "yonsei",
+    "ewha",
+    "sookmyung",
+    "inu",
+    "kyonggi",
+    "swu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "jbnu",
+    "kmu"
+   ]
+  },
+  {
+   "name": "문헌정보학전공",
+   "cat": "social",
+   "univs": [
+    "mju",
+    "smu",
+    "dongduk"
+   ]
+  },
+  {
+   "name": "문화관광학전공",
+   "cat": "biz",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "문화예술경영전공",
+   "cat": "biz",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "문화예술경영학과",
+   "cat": "biz",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "문화와사회융합전공",
+   "cat": "social",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "문화유산학과",
+   "cat": "humanities",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "문화인류고고학과",
+   "cat": "social",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "문화인류학과",
+   "cat": "social",
+   "univs": [
+    "yonsei",
+    "kangwon",
+    "yu"
+   ]
+  },
+  {
+   "name": "문화콘텐츠문화경영학과",
+   "cat": "biz",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "문화콘텐츠학과",
+   "cat": "media",
+   "univs": [
+    "konkuk",
+    "ajou"
+   ]
+  },
+  {
+   "name": "물리·천문학부(물리학)",
+   "cat": "natsci",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "물리교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "물리교육전공",
+   "cat": "edu",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "물리천문학과",
+   "cat": "natsci",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "물리치료학과",
+   "cat": "health",
+   "univs": [
+    "gachon",
+    "syu"
+   ]
+  },
+  {
+   "name": "물리학과",
+   "cat": "natsci",
+   "univs": [
+    "yonsei",
+    "korea",
+    "sogang",
+    "skku",
+    "hanyang",
+    "cau",
+    "khu",
+    "uos",
+    "ewha",
+    "konkuk",
+    "dongguk",
+    "ssu",
+    "cuk",
+    "inha",
+    "inu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "pknu",
+    "yu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "미디어&엔터테인먼트학과",
+   "cat": "media",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "미디어기술콘텐츠학과",
+   "cat": "media",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "미디어전공",
+   "cat": "media",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "미디어커뮤니케이션학과",
+   "cat": "media",
+   "univs": [
+    "hanyang",
+    "konkuk",
+    "sejong",
+    "inha",
+    "inu",
+    "gachon",
+    "sungshin",
+    "pusan",
+    "knu",
+    "jnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "donga",
+    "chosun",
+    "changwon"
+   ]
+  },
+  {
+   "name": "미디어커뮤니케이션학부",
+   "cat": "media",
+   "univs": [
+    "cau",
+    "hufs",
+    "dankook",
+    "kw",
+    "pknu"
+   ]
+  },
+  {
+   "name": "미디어커뮤니케이션학전공",
+   "cat": "media",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "미디어학과",
+   "cat": "media",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "미디어학부",
+   "cat": "media",
+   "univs": [
+    "korea",
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "미래도시건축환경융합전공",
+   "cat": "arch_civil",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "미래모빌리티공학과",
+   "cat": "mech",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "미래모빌리티공학부",
+   "cat": "mech",
+   "univs": [
+    "ulsan"
+   ]
+  },
+  {
+   "name": "미래모빌리티학과",
+   "cat": "mech",
+   "univs": [
+    "kookmin",
+    "hansung",
+    "jnu"
+   ]
+  },
+  {
+   "name": "미래에너지융합학과",
+   "cat": "chem_eng",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "미래융합전공(A)",
+   "cat": "liberal",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "미래융합전공(B)",
+   "cat": "liberal",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "미래자동차공학과",
+   "cat": "mech",
+   "univs": [
+    "hanyang",
+    "gnu",
+    "yu"
+   ]
+  },
+  {
+   "name": "미래정보디스플레이학부",
+   "cat": "elec",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "미생물·분자생명과학과",
+   "cat": "bio",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "미생물학과",
+   "cat": "bio",
+   "univs": [
+    "pusan",
+    "cbnu",
+    "pknu"
+   ]
+  },
+  {
+   "name": "미술사·역사학전공",
+   "cat": "humanities",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "미학과",
+   "cat": "humanities",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "바이오-로봇시스템공학과",
+   "cat": "mech",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "바이오나노학과",
+   "cat": "bio",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "바이오로직스공학부",
+   "cat": "bio",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "바이오로직스학과",
+   "cat": "bio",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "바이오메디컬공학부(글로벌)",
+   "cat": "bio",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "바이오메디컬공학전공",
+   "cat": "bio",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "바이오메디컬소프트웨어학과",
+   "cat": "ai",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "바이오메디컬정보학과",
+   "cat": "bio",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "바이오메디컬학과",
+   "cat": "bio",
+   "univs": [
+    "seoultech",
+    "donga"
+   ]
+  },
+  {
+   "name": "바이오메디컬헬스학부",
+   "cat": "bio",
+   "univs": [
+    "ulsan"
+   ]
+  },
+  {
+   "name": "바이오메디컬화학공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "바이오산업기계공학과",
+   "cat": "mech",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "바이오소재과학과",
+   "cat": "chem_eng",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "바이오시스템·소재학부",
+   "cat": "chem_eng",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "바이오시스템공학과",
+   "cat": "bio",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "바이오시스템대학(계열모집)",
+   "cat": "liberal",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "바이오시스템의과학부",
+   "cat": "bio",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "바이오식품공학과",
+   "cat": "food",
+   "univs": [
+    "inha",
+    "sungshin"
+   ]
+  },
+  {
+   "name": "바이오신약·규제과학과",
+   "cat": "bio",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "바이오신약의과학부",
+   "cat": "bio",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "바이오에너지공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "바이오융합공학과",
+   "cat": "bio",
+   "univs": [
+    "syu"
+   ]
+  },
+  {
+   "name": "바이오융합학부",
+   "cat": "bio",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "바이오의공학부",
+   "cat": "bio",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "바이오의약전공",
+   "cat": "bio",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "바이오헬스융합학과",
+   "cat": "bio",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "바이오헬스융합학부",
+   "cat": "bio",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "바이오헬스학부",
+   "cat": "bio",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "바이오환경에너지학과",
+   "cat": "chem_eng",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "반도체공학과",
+   "cat": "elec",
+   "univs": [
+    "sogang",
+    "hanyang",
+    "khu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "반도체공학과(계약)",
+   "cat": "elec",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "반도체공학부",
+   "cat": "elec",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "반도체공학부(용인)",
+   "cat": "elec",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "반도체공학전공",
+   "cat": "elec",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "반도체공학전공(글로벌)",
+   "cat": "elec",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "반도체대학",
+   "cat": "elec",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "반도체물리학과",
+   "cat": "elec",
+   "univs": [
+    "gachon",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "반도체시스템공학과",
+   "cat": "elec",
+   "univs": [
+    "sejong",
+    "inha"
+   ]
+  },
+  {
+   "name": "반도체시스템공학부",
+   "cat": "elec",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "반도체융합공학과",
+   "cat": "elec",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "반도체융합학과",
+   "cat": "elec",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "반도체학과",
+   "cat": "elec",
+   "univs": [
+    "donga"
+   ]
+  },
+  {
+   "name": "방사선학과",
+   "cat": "health",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "배터리융합공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "배터리학과",
+   "cat": "chem_eng",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "법과대학",
+   "cat": "law_pol",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "법학과",
+   "cat": "law_pol",
+   "univs": [
+    "dongguk",
+    "ssu",
+    "sejong",
+    "dankook",
+    "mju",
+    "cuk",
+    "kyonggi",
+    "pknu",
+    "kmu",
+    "chosun",
+    "changwon"
+   ]
+  },
+  {
+   "name": "법학부",
+   "cat": "law_pol",
+   "univs": [
+    "hongik",
+    "sookmyung",
+    "kookmin",
+    "kw",
+    "inu",
+    "sungshin",
+    "gnu"
+   ]
+  },
+  {
+   "name": "베트남어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "벤처중소기업학과",
+   "cat": "biz",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "보건관리학과",
+   "cat": "health",
+   "univs": [
+    "syu"
+   ]
+  },
+  {
+   "name": "보건관리학전공",
+   "cat": "health",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "보건정책관리학부",
+   "cat": "health",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "보건환경융합과학부",
+   "cat": "health",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "부동산학과",
+   "cat": "arch_civil",
+   "univs": [
+    "konkuk",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "북한학전공",
+   "cat": "law_pol",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "분자생명공학과",
+   "cat": "bio",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "분자생명과학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "분자생물학과",
+   "cat": "bio",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "분자의생명전공",
+   "cat": "bio",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "불교학부",
+   "cat": "humanities",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "불어교육과",
+   "cat": "edu",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "불어불문학과",
+   "cat": "lang",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "ewha",
+    "hongik",
+    "ssu",
+    "ajou",
+    "inu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "kangwon",
+    "gnu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "뷰티산업학과",
+   "cat": "art_design",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "빅데이터융합학과",
+   "cat": "data",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "빅데이터응용학과",
+   "cat": "data",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "사이버보안학과",
+   "cat": "ai",
+   "univs": [
+    "ewha",
+    "dankook",
+    "ajou"
+   ]
+  },
+  {
+   "name": "사학과",
+   "cat": "humanities",
+   "univs": [
+    "yonsei",
+    "korea",
+    "sogang",
+    "skku",
+    "hanyang",
+    "khu",
+    "ewha",
+    "konkuk",
+    "dongguk",
+    "ssu",
+    "dankook",
+    "inha",
+    "ajou",
+    "kyonggi",
+    "sungshin",
+    "swu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "gnu",
+    "pknu",
+    "kmu",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "사학과(글로벌)",
+   "cat": "humanities",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "사회계열광역",
+   "cat": "liberal",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "사회과교육학부",
+   "cat": "edu",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "사회과학계열",
+   "cat": "liberal",
+   "univs": [
+    "skku",
+    "jbnu"
+   ]
+  },
+  {
+   "name": "사회과학대학(계열모집)",
+   "cat": "liberal",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "사회과학대학융합전공학부",
+   "cat": "liberal",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "사회과학대학자율학부",
+   "cat": "liberal",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "사회과학부",
+   "cat": "social",
+   "univs": [
+    "sogang",
+    "kyonggi",
+    "hansung"
+   ]
+  },
+  {
+   "name": "사회교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "inha",
+    "sungshin",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "사회교육전공",
+   "cat": "edu",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "사회기반시스템공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "khu",
+    "pusan"
+   ]
+  },
+  {
+   "name": "사회복지학과",
+   "cat": "social",
+   "univs": [
+    "snu",
+    "yonsei",
+    "skku",
+    "uos",
+    "ewha",
+    "dongguk",
+    "cuk",
+    "inha",
+    "inu",
+    "gachon",
+    "syu",
+    "sungshin",
+    "swu",
+    "pusan",
+    "cnu",
+    "kmu",
+    "donga",
+    "changwon"
+   ]
+  },
+  {
+   "name": "사회복지학부",
+   "cat": "social",
+   "univs": [
+    "cau",
+    "ssu",
+    "knu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "사회복지학전공",
+   "cat": "social",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "사회심리학과",
+   "cat": "psych",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "사회에너지시스템공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "사회인프라공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "사회학과",
+   "cat": "social",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "sogang",
+    "skku",
+    "hanyang",
+    "khu",
+    "ewha",
+    "kookmin",
+    "cuk",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "kmu",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "사회학전공",
+   "cat": "social",
+   "univs": [
+    "dongguk",
+    "donga"
+   ]
+  },
+  {
+   "name": "사회환경공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "사회환경시스템공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "산림경영학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "산림과학·조경학부",
+   "cat": "bio",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "산림과학부",
+   "cat": "bio",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "산림바이오소재공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "산림자원학과",
+   "cat": "bio",
+   "univs": [
+    "jnu",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "산림학과",
+   "cat": "bio",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "산림환경보호학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "산림환경시스템학과",
+   "cat": "bio",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "산업·데이터공학과",
+   "cat": "data",
+   "univs": [
+    "hongik"
+   ]
+  },
+  {
+   "name": "산업경영공학과",
+   "cat": "industrial",
+   "univs": [
+    "khu",
+    "inha",
+    "inu",
+    "kyonggi",
+    "donga"
+   ]
+  },
+  {
+   "name": "산업경영공학과(글로벌)",
+   "cat": "industrial",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "산업경영공학과(용인)",
+   "cat": "industrial",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "산업경영공학부",
+   "cat": "industrial",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "산업공학과",
+   "cat": "industrial",
+   "univs": [
+    "snu",
+    "yonsei",
+    "hanyang",
+    "konkuk",
+    "ajou",
+    "pusan",
+    "jnu",
+    "kmu",
+    "chosun"
+   ]
+  },
+  {
+   "name": "산업공학과(ITM)",
+   "cat": "industrial",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "산업공학과(산업정보시스템)",
+   "cat": "industrial",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "산업시스템공학과",
+   "cat": "industrial",
+   "univs": [
+    "dongguk",
+    "changwon"
+   ]
+  },
+  {
+   "name": "산업시스템공학부",
+   "cat": "industrial",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "산업심리학과",
+   "cat": "psych",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "산업응용경제학과",
+   "cat": "econ",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "산업정보시스템공학과",
+   "cat": "industrial",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "상담심리학과",
+   "cat": "psych",
+   "univs": [
+    "syu",
+    "chosun"
+   ]
+  },
+  {
+   "name": "상담학과",
+   "cat": "psych",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "상상력인재학부",
+   "cat": "liberal",
+   "univs": [
+    "hansung"
+   ]
+  },
+  {
+   "name": "생명·환경융합학부",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "생명건강공학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "생명공학과",
+   "cat": "bio",
+   "univs": [
+    "yonsei",
+    "hanyang",
+    "cuk",
+    "inha",
+    "yu"
+   ]
+  },
+  {
+   "name": "생명공학과(글로벌)",
+   "cat": "bio",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "생명공학부",
+   "cat": "bio",
+   "univs": [
+    "korea",
+    "knu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "생명공학전공",
+   "cat": "bio",
+   "univs": [
+    "smu",
+    "inu"
+   ]
+  },
+  {
+   "name": "생명과학과",
+   "cat": "bio",
+   "univs": [
+    "sogang",
+    "skku",
+    "hanyang",
+    "cau",
+    "uos",
+    "ewha",
+    "dongguk",
+    "inha",
+    "gachon",
+    "pusan",
+    "kangwon",
+    "yu",
+    "kmu",
+    "chosun"
+   ]
+  },
+  {
+   "name": "생명과학기술학부",
+   "cat": "bio",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "생명과학대학자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "생명과학부",
+   "cat": "bio",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "gnu"
+   ]
+  },
+  {
+   "name": "생명과학전공",
+   "cat": "bio",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "생명과학특성학과",
+   "cat": "bio",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "생명시스템학부",
+   "cat": "bio",
+   "univs": [
+    "sookmyung",
+    "sejong"
+   ]
+  },
+  {
+   "name": "생명정보융합학과",
+   "cat": "ai",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "생명화학공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "chosun"
+   ]
+  },
+  {
+   "name": "생명환경공학과",
+   "cat": "bio",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "생명환경화학과",
+   "cat": "bio",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "생물공학과",
+   "cat": "bio",
+   "univs": [
+    "konkuk",
+    "jnu",
+    "pknu"
+   ]
+  },
+  {
+   "name": "생물과학과",
+   "cat": "bio",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "생물교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cbnu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "생물의소재공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "생물자원과학부",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "생물학과",
+   "cat": "bio",
+   "univs": [
+    "khu",
+    "knu",
+    "jnu",
+    "cbnu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "생태조경디자인학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "생화학과",
+   "cat": "bio",
+   "univs": [
+    "yonsei",
+    "cnu",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "생활과학계열",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "생활복지학과",
+   "cat": "social",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "생활환경복지학과",
+   "cat": "arch_civil",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "서비스디자인공학과",
+   "cat": "art_design",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "서어서문학과",
+   "cat": "lang",
+   "univs": [
+    "snu",
+    "korea"
+   ]
+  },
+  {
+   "name": "섬유시스템공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "세르비아·크로아티아학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "세무학과",
+   "cat": "biz",
+   "univs": [
+    "uos",
+    "changwon"
+   ]
+  },
+  {
+   "name": "세무회계학과",
+   "cat": "biz",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "소방공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "소방재난관리학과",
+   "cat": "arch_civil",
+   "univs": [
+    "chosun"
+   ]
+  },
+  {
+   "name": "소비자경제학과",
+   "cat": "econ",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "소비자산업학과",
+   "cat": "social",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "소비자학과",
+   "cat": "social",
+   "univs": [
+    "ewha",
+    "inha",
+    "inu",
+    "cnu",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "소비자학전공",
+   "cat": "social",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "소프트웨어경영학부",
+   "cat": "ai",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "소프트웨어공학과",
+   "cat": "ai",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "소프트웨어융합전공",
+   "cat": "ai",
+   "univs": [
+    "yu"
+   ]
+  },
+  {
+   "name": "소프트웨어융합학과",
+   "cat": "ai",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "소프트웨어학과",
+   "cat": "ai",
+   "univs": [
+    "skku",
+    "dankook",
+    "ajou",
+    "swu"
+   ]
+  },
+  {
+   "name": "소프트웨어학과(상주)",
+   "cat": "ai",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "소프트웨어학부",
+   "cat": "ai",
+   "univs": [
+    "cau",
+    "kookmin",
+    "kw",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "수리과학부",
+   "cat": "math",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "수리통계데이터사이언스학부(수학·핀테크)",
+   "cat": "data",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "수리통계데이터사이언스학부(통계·빅데이터)",
+   "cat": "data",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "수산생명과학부",
+   "cat": "bio",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "수산생명의학과",
+   "cat": "med",
+   "univs": [
+    "pknu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "수의예과",
+   "cat": "vet",
+   "univs": [
+    "snu",
+    "konkuk",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "gnu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "수의학과",
+   "cat": "vet",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "수학과",
+   "cat": "math",
+   "univs": [
+    "yonsei",
+    "korea",
+    "sogang",
+    "skku",
+    "hanyang",
+    "cau",
+    "khu",
+    "uos",
+    "ewha",
+    "konkuk",
+    "dongguk",
+    "sookmyung",
+    "ssu",
+    "kw",
+    "cuk",
+    "inha",
+    "ajou",
+    "inu",
+    "kyonggi",
+    "swu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "kangwon",
+    "yu",
+    "kmu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "수학과(글로벌)",
+   "cat": "math",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "수학교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "korea",
+    "skku",
+    "hanyang",
+    "ewha",
+    "konkuk",
+    "dongguk",
+    "hongik",
+    "dankook",
+    "smu",
+    "inha",
+    "inu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "수학물리학부",
+   "cat": "math",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "수학통계학과",
+   "cat": "data",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "스마트ICT융합공학과",
+   "cat": "ai",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "스마트그린공학부(건설시스템공학)",
+   "cat": "arch_civil",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "스마트그린공학부(환경에너지공학)",
+   "cat": "chem_eng",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "스마트모빌리티공학과",
+   "cat": "mech",
+   "univs": [
+    "inha",
+    "pknu"
+   ]
+  },
+  {
+   "name": "스마트모빌리티공학전공(용인)",
+   "cat": "mech",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "스마트모빌리티학부(계약)",
+   "cat": "mech",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "스마트물류공학전공",
+   "cat": "biz",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "스마트보안학과",
+   "cat": "ai",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "스마트보안학부",
+   "cat": "ai",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "스마트산업공학과",
+   "cat": "industrial",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "스마트생명산업융합학과",
+   "cat": "bio",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "스마트시스템과학과",
+   "cat": "natsci",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "스마트시티건축공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "스마트시티공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "스마트시티학과",
+   "cat": "arch_civil",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "스마트오션모빌리티공학과",
+   "cat": "mech",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "스마트팜과학과",
+   "cat": "bio",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "스마트팜융합바이오시스템공학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "스마트팜학과",
+   "cat": "bio",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "스마트팩토리학과",
+   "cat": "industrial",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "스칸디나비아어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "스크랜튼학부",
+   "cat": "liberal",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "스페인·중남미학과",
+   "cat": "lang",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "스페인어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "스페인어학과",
+   "cat": "lang",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "시스템경영·안전공학부",
+   "cat": "industrial",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "시스템반도체공학과",
+   "cat": "elec",
+   "univs": [
+    "yonsei",
+    "sogang"
+   ]
+  },
+  {
+   "name": "시스템반도체학과",
+   "cat": "elec",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "시스템반도체학부",
+   "cat": "elec",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "시스템생명공학과",
+   "cat": "bio",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "시스템생명과학전공(용인)",
+   "cat": "bio",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "시스템생물학과",
+   "cat": "bio",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "식량자원과학과",
+   "cat": "bio",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "식물생산과학부",
+   "cat": "bio",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "식물의학과",
+   "cat": "med",
+   "univs": [
+    "knu",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "식물자원학과",
+   "cat": "bio",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "식물자원환경전공",
+   "cat": "bio",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "식품·동물생명공학부",
+   "cat": "food",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "식품공학과",
+   "cat": "food",
+   "univs": [
+    "korea",
+    "pusan",
+    "jnu",
+    "yu"
+   ]
+  },
+  {
+   "name": "식품공학부",
+   "cat": "food",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "식품과학부",
+   "cat": "food",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "식품바이오융합공학과",
+   "cat": "food",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "식품산업관리학과",
+   "cat": "food",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "식품생명공학과",
+   "cat": "food",
+   "univs": [
+    "khu",
+    "ewha",
+    "seoultech",
+    "gachon",
+    "swu",
+    "cbnu",
+    "kangwon",
+    "donga",
+    "jeju"
+   ]
+  },
+  {
+   "name": "식품영양과학부",
+   "cat": "food",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "식품영양학과",
+   "cat": "food",
+   "univs": [
+    "snu",
+    "yonsei",
+    "hanyang",
+    "khu",
+    "ewha",
+    "sookmyung",
+    "kookmin",
+    "cuk",
+    "inha",
+    "gachon",
+    "syu",
+    "swu",
+    "pusan",
+    "knu",
+    "cnu",
+    "cbnu",
+    "gnu",
+    "yu",
+    "kmu",
+    "donga",
+    "chosun",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "식품영양학전공",
+   "cat": "food",
+   "univs": [
+    "smu",
+    "dongduk"
+   ]
+  },
+  {
+   "name": "식품영양학전공(용인)",
+   "cat": "food",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "식품자원경제학과",
+   "cat": "econ",
+   "univs": [
+    "korea",
+    "pusan",
+    "knu",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "신문방송학과",
+   "cat": "media",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "신소재·반도체융합학부(신소재공학)",
+   "cat": "elec",
+   "univs": [
+    "ulsan"
+   ]
+  },
+  {
+   "name": "신소재·화공시스템공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "hongik"
+   ]
+  },
+  {
+   "name": "신소재공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "khu",
+    "uos",
+    "ssu",
+    "inha",
+    "seoultech",
+    "inu",
+    "gachon",
+    "knu",
+    "cnu",
+    "cbnu",
+    "kmu",
+    "donga",
+    "chosun"
+   ]
+  },
+  {
+   "name": "신소재공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "yonsei",
+    "korea",
+    "hanyang",
+    "jnu",
+    "yu"
+   ]
+  },
+  {
+   "name": "신소재공학부(고분자공학)",
+   "cat": "chem_eng",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "신소재공학부(금속재료공학)",
+   "cat": "chem_eng",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "신소재공학부(세라믹공학)",
+   "cat": "chem_eng",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "신소재공학전공(용인)",
+   "cat": "chem_eng",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "신소재물리학부",
+   "cat": "chem_eng",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "신소재화학공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "신학과",
+   "cat": "humanities",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "실내건축디자인학과",
+   "cat": "arch_civil",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "실내건축학과",
+   "cat": "arch_civil",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "실내건축학전공",
+   "cat": "arch_civil",
+   "univs": [
+    "hongik"
+   ]
+  },
+  {
+   "name": "심리·인지과학학부",
+   "cat": "psych",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "심리학과",
+   "cat": "psych",
+   "univs": [
+    "snu",
+    "yonsei",
+    "sogang",
+    "skku",
+    "cau",
+    "ewha",
+    "cuk",
+    "ajou",
+    "gachon",
+    "sungshin",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "kmu"
+   ]
+  },
+  {
+   "name": "심리학부",
+   "cat": "psych",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "아동·가족학과",
+   "cat": "social",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "아동·청소년학과",
+   "cat": "social",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "아동가족학과",
+   "cat": "social",
+   "univs": [
+    "khu",
+    "pusan"
+   ]
+  },
+  {
+   "name": "아동가족학전공",
+   "cat": "social",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "아동복지학과",
+   "cat": "social",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "아동복지학부",
+   "cat": "social",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "아동심리학과",
+   "cat": "psych",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "아동학과",
+   "cat": "social",
+   "univs": [
+    "cuk",
+    "swu"
+   ]
+  },
+  {
+   "name": "아동학부",
+   "cat": "social",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "아동학전공",
+   "cat": "social",
+   "univs": [
+    "mju",
+    "dongduk"
+   ]
+  },
+  {
+   "name": "아랍어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "아랍지역학전공",
+   "cat": "social",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "아시아언어문명학부",
+   "cat": "lang",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "아태물류학부",
+   "cat": "biz",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "아트&테크놀로지학과",
+   "cat": "art_design",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "아프리카학부",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "안경광학과",
+   "cat": "health",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "안전공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "seoultech",
+    "inu",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "약과학과",
+   "cat": "bio",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "약학계열",
+   "cat": "pharm",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "약학과",
+   "cat": "pharm",
+   "univs": [
+    "yonsei",
+    "skku",
+    "khu",
+    "dongguk",
+    "cuk",
+    "ajou",
+    "gachon",
+    "syu",
+    "duksung",
+    "dongduk",
+    "knu",
+    "cnu",
+    "jbnu",
+    "kangwon",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "약학과(6년제)",
+   "cat": "pharm",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "약학부",
+   "cat": "pharm",
+   "univs": [
+    "cau",
+    "sookmyung",
+    "jnu",
+    "yu",
+    "kmu"
+   ]
+  },
+  {
+   "name": "약학전공",
+   "cat": "pharm",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "양자원자력공학과",
+   "cat": "mech",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "양자지능정보학과",
+   "cat": "ai",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "언론영상학과",
+   "cat": "media",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "언론영상학부",
+   "cat": "media",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "언론정보학과",
+   "cat": "media",
+   "univs": [
+    "snu",
+    "cnu"
+   ]
+  },
+  {
+   "name": "언론홍보영상학부",
+   "cat": "media",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "언론홍보학과",
+   "cat": "media",
+   "univs": [
+    "ssu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "언어인지과학과(글로벌)",
+   "cat": "psych",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "언어정보학과",
+   "cat": "lang",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "언어치료학과",
+   "cat": "health",
+   "univs": [
+    "chosun"
+   ]
+  },
+  {
+   "name": "언어학과",
+   "cat": "lang",
+   "univs": [
+    "snu",
+    "korea",
+    "cnu"
+   ]
+  },
+  {
+   "name": "에너지·모빌리티재료전공",
+   "cat": "mech",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "에너지공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "hanyang",
+    "cnu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "에너지공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "에너지수송시스템공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "에너지시스템공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "에너지신소재공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "에너지자원공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "snu",
+    "sejong",
+    "inha",
+    "jnu",
+    "kangwon",
+    "pknu"
+   ]
+  },
+  {
+   "name": "에너지학과",
+   "cat": "chem_eng",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "에너지화학공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "에너지화학공학과(상주)",
+   "cat": "chem_eng",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "에너지화학공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "ulsan"
+   ]
+  },
+  {
+   "name": "에너지환경공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "역사교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "korea",
+    "dongguk",
+    "hongik",
+    "inu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cbnu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "역사교육전공",
+   "cat": "edu",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "역사문화학과",
+   "cat": "natsci",
+   "univs": [
+    "sookmyung",
+    "chosun"
+   ]
+  },
+  {
+   "name": "역사콘텐츠전공",
+   "cat": "media",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "역사학과",
+   "cat": "humanities",
+   "univs": [
+    "sejong",
+    "yu"
+   ]
+  },
+  {
+   "name": "역사학부",
+   "cat": "humanities",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "열린전공학부(인문)",
+   "cat": "liberal",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "열린전공학부(자연)",
+   "cat": "liberal",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "영문학부",
+   "cat": "lang",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "영미문학·문화학과(글로벌)",
+   "cat": "natsci",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "영미유럽인문융합학부",
+   "cat": "lang",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "영미인문학과",
+   "cat": "lang",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "영미학과",
+   "cat": "lang",
+   "univs": [
+    "donga"
+   ]
+  },
+  {
+   "name": "영상문화학과",
+   "cat": "natsci",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "영상학과",
+   "cat": "media",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "영어교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "korea",
+    "hanyang",
+    "cau",
+    "hufs",
+    "ewha",
+    "konkuk",
+    "hongik",
+    "smu",
+    "inha",
+    "inu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "kmu",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "영어문화·산업전공",
+   "cat": "lang",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "영어산업학과",
+   "cat": "lang",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "영어영문학과",
+   "cat": "lang",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "hanyang",
+    "cau",
+    "khu",
+    "uos",
+    "konkuk",
+    "hongik",
+    "ssu",
+    "ajou",
+    "seoultech",
+    "inu",
+    "kyonggi",
+    "syu",
+    "sungshin",
+    "swu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "yu",
+    "kmu",
+    "chosun",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "영어영문학부",
+   "cat": "lang",
+   "univs": [
+    "ewha",
+    "dongguk",
+    "kookmin",
+    "cuk"
+   ]
+  },
+  {
+   "name": "영어영문학부(영어영문학)",
+   "cat": "lang",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "영어영문학전공",
+   "cat": "lang",
+   "univs": [
+    "sookmyung",
+    "mju"
+   ]
+  },
+  {
+   "name": "영어전공",
+   "cat": "lang",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "영어통번역학과(글로벌)",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "예술문화영상학과",
+   "cat": "media",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "예술학과",
+   "cat": "art_design",
+   "univs": [
+    "hongik"
+   ]
+  },
+  {
+   "name": "우주과학과",
+   "cat": "natsci",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "우주항공공학부",
+   "cat": "mech",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "우주항공공학전공",
+   "cat": "mech",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "운동재활학과",
+   "cat": "health",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "원예과학과",
+   "cat": "bio",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "원예과학부",
+   "cat": "bio",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "원예과학전공",
+   "cat": "bio",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "원예생명과학과",
+   "cat": "bio",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "원예생명조경학과",
+   "cat": "bio",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "원예학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "원자력공학과",
+   "cat": "mech",
+   "univs": [
+    "hanyang",
+    "khu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "원자핵공학과",
+   "cat": "mech",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "위성정보융합공학전공",
+   "cat": "ai",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "유기나노공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "유기소재시스템공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "유기재료공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "유러피언스터디즈전공",
+   "cat": "lang",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "유럽문화학과",
+   "cat": "natsci",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "유아교육과",
+   "cat": "edu",
+   "univs": [
+    "cau",
+    "ewha",
+    "inu",
+    "kyonggi",
+    "syu",
+    "sungshin",
+    "duksung",
+    "pusan",
+    "gnu",
+    "pknu",
+    "yu",
+    "kmu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "유아교육학과",
+   "cat": "edu",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "유전생명공학과",
+   "cat": "bio",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "유학·동양학과",
+   "cat": "humanities",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "윤리교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "inu",
+    "sungshin",
+    "pusan",
+    "knu",
+    "jnu",
+    "cbnu",
+    "kangwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "융합공학부",
+   "cat": "liberal",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "융합과학공학부",
+   "cat": "natsci",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "융합과학기술원자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "융합과학부",
+   "cat": "natsci",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "융합바이오·신소재공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "융합바이오공학과",
+   "cat": "bio",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "융합반도체공학과",
+   "cat": "elec",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "융합보건학과",
+   "cat": "health",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "융합보안공학과",
+   "cat": "ai",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "융합보안학과",
+   "cat": "ai",
+   "univs": [
+    "hansung"
+   ]
+  },
+  {
+   "name": "융합생명공학과",
+   "cat": "bio",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "융합소재공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "융합소재공학전공",
+   "cat": "chem_eng",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "융합에너지공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "융합에너지학전공(용인)",
+   "cat": "chem_eng",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "융합응용화학과",
+   "cat": "natsci",
+   "univs": [
+    "uos"
+   ]
+  },
+  {
+   "name": "융합인문사회과학부",
+   "cat": "social",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "융합인재학부(글로벌)",
+   "cat": "liberal",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "융합일본지역학부(글로벌)",
+   "cat": "social",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "융합자율전공학부1",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "융합자율전공학부2",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "융합전자공학부",
+   "cat": "elec",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "융합콘텐츠학과",
+   "cat": "media",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "융합환경과학과",
+   "cat": "arch_civil",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "응급구조학과",
+   "cat": "health",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "응용물리학과",
+   "cat": "natsci",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "응용생명과학부",
+   "cat": "bio",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "응용생명융합학부",
+   "cat": "bio",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "응용생물학과",
+   "cat": "bio",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "응용생물화학부",
+   "cat": "bio",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "응용소프트웨어전공",
+   "cat": "ai",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "응용수학과",
+   "cat": "math",
+   "univs": [
+    "khu",
+    "pknu"
+   ]
+  },
+  {
+   "name": "응용식물학과",
+   "cat": "bio",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "응용영어통번역학과",
+   "cat": "lang",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "응용통계학과",
+   "cat": "data",
+   "univs": [
+    "konkuk",
+    "gachon"
+   ]
+  },
+  {
+   "name": "응용통계학전공",
+   "cat": "data",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "응용화학공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "응용화학공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "응용화학과",
+   "cat": "natsci",
+   "univs": [
+    "khu",
+    "ajou"
+   ]
+  },
+  {
+   "name": "응용화학전공",
+   "cat": "natsci",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "의공학과",
+   "cat": "bio",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "의공학전공",
+   "cat": "bio",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "의료산업경영학과",
+   "cat": "health",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "의료인공지능공학과",
+   "cat": "ai",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "의류디자인학과",
+   "cat": "art_design",
+   "univs": [
+    "khu",
+    "inha"
+   ]
+  },
+  {
+   "name": "의류산업학과",
+   "cat": "art_design",
+   "univs": [
+    "ewha",
+    "sungshin"
+   ]
+  },
+  {
+   "name": "의류패션학과",
+   "cat": "art_design",
+   "univs": [
+    "yu"
+   ]
+  },
+  {
+   "name": "의류학과",
+   "cat": "art_design",
+   "univs": [
+    "snu",
+    "hanyang",
+    "sookmyung",
+    "smu",
+    "cuk",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "gnu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "의류환경학과",
+   "cat": "arch_civil",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "의상학과",
+   "cat": "art_design",
+   "univs": [
+    "skku",
+    "khu"
+   ]
+  },
+  {
+   "name": "의생명공학과",
+   "cat": "bio",
+   "univs": [
+    "dongguk",
+    "kangwon",
+    "yu"
+   ]
+  },
+  {
+   "name": "의생명과학과",
+   "cat": "bio",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "의생명과학부",
+   "cat": "bio",
+   "univs": [
+    "chosun"
+   ]
+  },
+  {
+   "name": "의생명시스템과학과",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "의생명시스템학부",
+   "cat": "bio",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "의생명융합공학부",
+   "cat": "liberal",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "의약생명공학과",
+   "cat": "bio",
+   "univs": [
+    "donga"
+   ]
+  },
+  {
+   "name": "의예과",
+   "cat": "med",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "hanyang",
+    "khu",
+    "ewha",
+    "inha",
+    "gachon",
+    "knu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "kmu",
+    "chosun",
+    "ulsan",
+    "jeju"
+   ]
+  },
+  {
+   "name": "의용공학과",
+   "cat": "bio",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "의학과",
+   "cat": "med",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "의학과(예과)",
+   "cat": "med",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "의학부",
+   "cat": "med",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "이과대학자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "이차전지공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "이차전지융합학과",
+   "cat": "chem_eng",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "이탈리아어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "인공지능공학과",
+   "cat": "ai",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "인공지능공학부",
+   "cat": "ai",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "인공지능공학전공",
+   "cat": "ai",
+   "univs": [
+    "chosun"
+   ]
+  },
+  {
+   "name": "인공지능데이터사이언스학과",
+   "cat": "data",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "인공지능데이터사이언스학부",
+   "cat": "data",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "인공지능융합학부",
+   "cat": "ai",
+   "univs": [
+    "syu"
+   ]
+  },
+  {
+   "name": "인공지능응용학과",
+   "cat": "ai",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "인공지능전공",
+   "cat": "ai",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "인공지능학과",
+   "cat": "ai",
+   "univs": [
+    "korea",
+    "sogang",
+    "khu",
+    "uos",
+    "dankook",
+    "cuk",
+    "gachon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "인공지능학부",
+   "cat": "ai",
+   "univs": [
+    "kookmin",
+    "jnu"
+   ]
+  },
+  {
+   "name": "인도어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "인류학과",
+   "cat": "social",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "인문계열",
+   "cat": "liberal",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "인문계열광역",
+   "cat": "liberal",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "인문과학계열",
+   "cat": "liberal",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "인문대학(계열모집)",
+   "cat": "liberal",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "인문사회계열",
+   "cat": "liberal",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "인문사회융합학부",
+   "cat": "liberal",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "인문학기반자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "인문학부",
+   "cat": "humanities",
+   "univs": [
+    "sogang",
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "인문학자율전공학부",
+   "cat": "liberal",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "인프라건설공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "일반사회교육과",
+   "cat": "edu",
+   "univs": [
+    "pusan",
+    "knu",
+    "kangwon",
+    "gnu"
+   ]
+  },
+  {
+   "name": "일본어과",
+   "cat": "lang",
+   "univs": [
+    "chosun"
+   ]
+  },
+  {
+   "name": "일본어문·문화학과",
+   "cat": "natsci",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "일본어문학전공",
+   "cat": "lang",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "일본어학과",
+   "cat": "lang",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "일본언어문화학과",
+   "cat": "natsci",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "일본언어문화학부",
+   "cat": "natsci",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "일본지역문화학과",
+   "cat": "natsci",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "일본학과",
+   "cat": "lang",
+   "univs": [
+    "dongguk",
+    "sookmyung",
+    "jbnu",
+    "kangwon",
+    "donga"
+   ]
+  },
+  {
+   "name": "일어교육과",
+   "cat": "edu",
+   "univs": [
+    "konkuk",
+    "inu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "일어일문학과",
+   "cat": "lang",
+   "univs": [
+    "korea",
+    "ssu",
+    "swu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "yu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "일어일문학부",
+   "cat": "lang",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "일어일문학전공",
+   "cat": "lang",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "일어일본문화학과",
+   "cat": "natsci",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "일어일본학전공",
+   "cat": "lang",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "임베디드시스템공학과",
+   "cat": "elec",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "임산공학과",
+   "cat": "bio",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "임산생명공학과",
+   "cat": "bio",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "자동차공학과",
+   "cat": "mech",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "자동차공학과(상주)",
+   "cat": "mech",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "자동차모빌리티대학",
+   "cat": "mech",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "자연공학계열",
+   "cat": "liberal",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "자연과학계열",
+   "cat": "liberal",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "자연과학계열1",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "자연과학계열2",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "자연과학대학(계열모집)",
+   "cat": "liberal",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "자연과학대학자율학부",
+   "cat": "liberal",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "자연과학융합학부",
+   "cat": "liberal",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "자연과학자율전공학부",
+   "cat": "liberal",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "자원환경공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "자유전공",
+   "cat": "liberal",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "자유전공(A)",
+   "cat": "liberal",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "자유전공(B)",
+   "cat": "liberal",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "자유전공(이공계열)",
+   "cat": "liberal",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "자유전공(인문계열)",
+   "cat": "liberal",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "자유전공계열",
+   "cat": "liberal",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "자유전공융합학부(인문)",
+   "cat": "liberal",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "자유전공학부",
+   "cat": "liberal",
+   "univs": [
+    "snu",
+    "korea",
+    "khu",
+    "sejong",
+    "cuk",
+    "duksung",
+    "pusan",
+    "donga",
+    "chosun"
+   ]
+  },
+  {
+   "name": "자유전공학부(글로벌)",
+   "cat": "liberal",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "자유전공학부(서울)",
+   "cat": "liberal",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "자유전공학부(인문)",
+   "cat": "liberal",
+   "univs": [
+    "uos",
+    "ssu",
+    "ajou",
+    "inu",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "자유전공학부(자연)",
+   "cat": "liberal",
+   "univs": [
+    "uos",
+    "ssu",
+    "ajou",
+    "inu",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "자유전공학부(창의융합)",
+   "cat": "liberal",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "자율운항시스템공학과",
+   "cat": "mech",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "자율전공융합학부",
+   "cat": "liberal",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "자율전공학부",
+   "cat": "liberal",
+   "univs": [
+    "khu",
+    "knu",
+    "gnu",
+    "ulsan"
+   ]
+  },
+  {
+   "name": "자율전공학부(1년)",
+   "cat": "liberal",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "자율전공학부(4년)",
+   "cat": "liberal",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "자율전공학부(인문)",
+   "cat": "liberal",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "자율전공학부(인문사회)",
+   "cat": "liberal",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "자율전공학부(자연,용인)",
+   "cat": "liberal",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "자율전공학부(자연과학)",
+   "cat": "liberal",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "작업치료학과",
+   "cat": "health",
+   "univs": [
+    "donga",
+    "chosun"
+   ]
+  },
+  {
+   "name": "재료공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "재료공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "snu",
+    "pusan"
+   ]
+  },
+  {
+   "name": "재료금속공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "전공자유선택학부(인문)",
+   "cat": "liberal",
+   "univs": [
+    "yu"
+   ]
+  },
+  {
+   "name": "전공자유선택학부(자연)",
+   "cat": "liberal",
+   "univs": [
+    "yu"
+   ]
+  },
+  {
+   "name": "전기·전자·통신공학교육과",
+   "cat": "edu",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "전기·정보공학부",
+   "cat": "elec",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "전기공학과",
+   "cat": "elec",
+   "univs": [
+    "kw",
+    "inu",
+    "gachon",
+    "knu",
+    "jnu",
+    "cnu",
+    "gnu",
+    "yu",
+    "kmu",
+    "donga",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "전기공학부",
+   "cat": "elec",
+   "univs": [
+    "ssu",
+    "cbnu",
+    "pknu"
+   ]
+  },
+  {
+   "name": "전기공학전공",
+   "cat": "elec",
+   "univs": [
+    "hanyang",
+    "smu",
+    "pusan"
+   ]
+  },
+  {
+   "name": "전기전자공학과",
+   "cat": "elec",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "전기전자공학부",
+   "cat": "elec",
+   "univs": [
+    "yonsei",
+    "korea",
+    "konkuk",
+    "inha"
+   ]
+  },
+  {
+   "name": "전기전자공학부(용인)",
+   "cat": "elec",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "전기전자융합학부",
+   "cat": "elec",
+   "univs": [
+    "ulsan"
+   ]
+  },
+  {
+   "name": "전기정보공학과",
+   "cat": "elec",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "전자·전기공학부",
+   "cat": "elec",
+   "univs": [
+    "hongik"
+   ]
+  },
+  {
+   "name": "전자공학과",
+   "cat": "elec",
+   "univs": [
+    "sogang",
+    "khu",
+    "kw",
+    "ajou",
+    "seoultech",
+    "cnu",
+    "cbnu",
+    "kangwon",
+    "yu",
+    "kmu",
+    "donga",
+    "chosun",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "전자공학부",
+   "cat": "elec",
+   "univs": [
+    "inu",
+    "kyonggi",
+    "knu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "전자공학부(인공지능)",
+   "cat": "ai",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "전자공학전공",
+   "cat": "elec",
+   "univs": [
+    "ssu",
+    "pusan"
+   ]
+  },
+  {
+   "name": "전자공학전공(글로벌)",
+   "cat": "elec",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "전자물리학과(글로벌)",
+   "cat": "elec",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "전자바이오물리학과",
+   "cat": "elec",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "전자융합공학과",
+   "cat": "elec",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "전자재료공학과",
+   "cat": "elec",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "전자전기공학과",
+   "cat": "elec",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "전자전기공학부",
+   "cat": "elec",
+   "univs": [
+    "skku",
+    "cau",
+    "dongguk"
+   ]
+  },
+  {
+   "name": "전자전기공학전공",
+   "cat": "elec",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "전자전기컴퓨터공학부",
+   "cat": "ai",
+   "univs": [
+    "uos"
+   ]
+  },
+  {
+   "name": "전자정보자율전공학부",
+   "cat": "liberal",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "전자정보통신공학부",
+   "cat": "elec",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "전자컴퓨터공학부",
+   "cat": "ai",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "전자통신공학과",
+   "cat": "elec",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "전자화학재료전공",
+   "cat": "elec",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "정밀기계공학과(상주)",
+   "cat": "mech",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "정밀화학과",
+   "cat": "chem_eng",
+   "univs": [
+    "seoultech"
+   ]
+  },
+  {
+   "name": "정보·컴퓨터교육과",
+   "cat": "edu",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "정보보안암호수학과",
+   "cat": "ai",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "정보보안전공",
+   "cat": "ai",
+   "univs": [
+    "chosun"
+   ]
+  },
+  {
+   "name": "정보보호학과",
+   "cat": "ai",
+   "univs": [
+    "ssu",
+    "sejong"
+   ]
+  },
+  {
+   "name": "정보사회학과",
+   "cat": "social",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "정보수학과",
+   "cat": "math",
+   "univs": [
+    "donga"
+   ]
+  },
+  {
+   "name": "정보시스템학과",
+   "cat": "ai",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "정보융합학부",
+   "cat": "ai",
+   "univs": [
+    "kw"
+   ]
+  },
+  {
+   "name": "정보컴퓨터공학부(디자인테크놀로지)",
+   "cat": "ai",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "정보컴퓨터공학부(인공지능)",
+   "cat": "ai",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "정보컴퓨터공학부(컴퓨터공학)",
+   "cat": "ai",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "정보통계·보험수리학과",
+   "cat": "data",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "정보통계학과",
+   "cat": "data",
+   "univs": [
+    "cnu",
+    "cbnu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "정보통계학전공",
+   "cat": "data",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "정보통신공학과",
+   "cat": "elec",
+   "univs": [
+    "dongguk",
+    "inu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "정보통신공학부",
+   "cat": "elec",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "정보통신공학전공",
+   "cat": "elec",
+   "univs": [
+    "yu"
+   ]
+  },
+  {
+   "name": "정보통신공학전공(용인)",
+   "cat": "elec",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "정보통신융합학부",
+   "cat": "elec",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "정보통신전자공학부",
+   "cat": "elec",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "정책학과",
+   "cat": "law_pol",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "정치국제학과",
+   "cat": "law_pol",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "정치외교학과",
+   "cat": "law_pol",
+   "univs": [
+    "yonsei",
+    "korea",
+    "sogang",
+    "hanyang",
+    "khu",
+    "hufs",
+    "ewha",
+    "konkuk",
+    "sookmyung",
+    "kookmin",
+    "ssu",
+    "dankook",
+    "inha",
+    "inu",
+    "sungshin",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "kmu",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "정치외교학부",
+   "cat": "law_pol",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "정치외교학전공",
+   "cat": "law_pol",
+   "univs": [
+    "dongguk",
+    "mju",
+    "donga"
+   ]
+  },
+  {
+   "name": "제약공학과",
+   "cat": "bio",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "제어로봇공학과",
+   "cat": "mech",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "조경·지역시스템공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "조경학과",
+   "cat": "arch_civil",
+   "univs": [
+    "uos",
+    "pusan",
+    "jnu"
+   ]
+  },
+  {
+   "name": "조리&푸드디자인학과",
+   "cat": "food",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "조선·해양공학과",
+   "cat": "mech",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "조선해양공학과",
+   "cat": "mech",
+   "univs": [
+    "snu",
+    "inha",
+    "gnu",
+    "donga"
+   ]
+  },
+  {
+   "name": "종교학과",
+   "cat": "humanities",
+   "univs": [
+    "snu",
+    "sogang"
+   ]
+  },
+  {
+   "name": "주거환경학과",
+   "cat": "arch_civil",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "중국문화학과",
+   "cat": "natsci",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "중국어문·문화학과",
+   "cat": "natsci",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "중국어문학전공",
+   "cat": "lang",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "중국어문화학과",
+   "cat": "natsci",
+   "univs": [
+    "uos"
+   ]
+  },
+  {
+   "name": "중국어중국학과",
+   "cat": "lang",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "중국어학과",
+   "cat": "lang",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "중국언어문화학과",
+   "cat": "natsci",
+   "univs": [
+    "cuk",
+    "yu"
+   ]
+  },
+  {
+   "name": "중국언어문화학부",
+   "cat": "natsci",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "중국외교통상학부",
+   "cat": "econ",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "중국학과",
+   "cat": "lang",
+   "univs": [
+    "inha",
+    "pknu",
+    "donga",
+    "changwon"
+   ]
+  },
+  {
+   "name": "중앙아시아학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "중어중국학과",
+   "cat": "lang",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "중어중국학전공",
+   "cat": "lang",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "중어중문학과",
+   "cat": "lang",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "hanyang",
+    "ewha",
+    "konkuk",
+    "dongguk",
+    "kookmin",
+    "ssu",
+    "swu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "gnu",
+    "jeju"
+   ]
+  },
+  {
+   "name": "중어중문학부",
+   "cat": "lang",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "중어중문학전공",
+   "cat": "lang",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "지구과학교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "지구시스템과학과",
+   "cat": "natsci",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "지구시스템과학부",
+   "cat": "natsci",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "지구해양과학과",
+   "cat": "natsci",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "지구환경과학과",
+   "cat": "arch_civil",
+   "univs": [
+    "korea",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "지구환경과학부",
+   "cat": "arch_civil",
+   "univs": [
+    "snu",
+    "jnu"
+   ]
+  },
+  {
+   "name": "지능·데이터융합학부",
+   "cat": "data",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "지능로봇공학과",
+   "cat": "mech",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "지능로봇융합공학과",
+   "cat": "mech",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "지능정보보호학부",
+   "cat": "ai",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "지능정보융합학과",
+   "cat": "ai",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "지능형ICT융합전공",
+   "cat": "ai",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "지능형네트워크융합학과",
+   "cat": "elec",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "지능형드론융합전공",
+   "cat": "mech",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "지능형반도체공학과",
+   "cat": "elec",
+   "univs": [
+    "cau",
+    "ajou",
+    "seoultech"
+   ]
+  },
+  {
+   "name": "지능형반도체공학전공",
+   "cat": "elec",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "지능형반도체융합전자전공",
+   "cat": "elec",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "지능형반도체전공",
+   "cat": "elec",
+   "univs": [
+    "yonsei",
+    "uos"
+   ]
+  },
+  {
+   "name": "지능형전자시스템학부",
+   "cat": "elec",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "지리교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "korea",
+    "dongguk",
+    "pusan",
+    "knu",
+    "jnu",
+    "cbnu",
+    "kangwon",
+    "gnu"
+   ]
+  },
+  {
+   "name": "지리교육전공",
+   "cat": "edu",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "지리학과",
+   "cat": "social",
+   "univs": [
+    "snu",
+    "konkuk",
+    "sungshin",
+    "knu",
+    "jnu"
+   ]
+  },
+  {
+   "name": "지리학과(인문)",
+   "cat": "social",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "지식융합미디어학부",
+   "cat": "media",
+   "univs": [
+    "sogang"
+   ]
+  },
+  {
+   "name": "지역건설공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "cbnu",
+    "kangwon"
+   ]
+  },
+  {
+   "name": "지적재산권전공",
+   "cat": "law_pol",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "지질·지구물리학부",
+   "cat": "natsci",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "지질과학과",
+   "cat": "natsci",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "지질환경과학과",
+   "cat": "arch_civil",
+   "univs": [
+    "pusan",
+    "cnu"
+   ]
+  },
+  {
+   "name": "진리자유학부(자연)",
+   "cat": "liberal",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "차세대반도체학과",
+   "cat": "elec",
+   "univs": [
+    "yu"
+   ]
+  },
+  {
+   "name": "차세대통신학과(계약)",
+   "cat": "elec",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "창의공학부",
+   "cat": "bio",
+   "univs": [
+    "kyonggi"
+   ]
+  },
+  {
+   "name": "창의융합학부(자유전공)",
+   "cat": "liberal",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "창의융합학부(첨단분야)",
+   "cat": "liberal",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "창의인재개발학과",
+   "cat": "social",
+   "univs": [
+    "inu"
+   ]
+  },
+  {
+   "name": "천문우주과학과",
+   "cat": "natsci",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "천문우주학과",
+   "cat": "natsci",
+   "univs": [
+    "yonsei",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "철학과",
+   "cat": "humanities",
+   "univs": [
+    "snu",
+    "yonsei",
+    "korea",
+    "sogang",
+    "skku",
+    "hanyang",
+    "khu",
+    "uos",
+    "ewha",
+    "konkuk",
+    "dongguk",
+    "ssu",
+    "cuk",
+    "inha",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "jbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "kmu",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "철학과(글로벌)",
+   "cat": "humanities",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "첨단IT자율전공",
+   "cat": "liberal",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "첨단모빌리티자율전공",
+   "cat": "liberal",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "첨단미디어디자인전공",
+   "cat": "media",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "첨단바이오공학부",
+   "cat": "bio",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "첨단바이오융합대학",
+   "cat": "bio",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "첨단방위산업학과",
+   "cat": "mech",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "첨단소재융합공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "changwon"
+   ]
+  },
+  {
+   "name": "첨단소재자율전공",
+   "cat": "liberal",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "첨단신소재공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "첨단융합학부",
+   "cat": "liberal",
+   "univs": [
+    "snu",
+    "pusan"
+   ]
+  },
+  {
+   "name": "첨단융합학부(스마트시티)",
+   "cat": "liberal",
+   "univs": [
+    "pusan"
+   ]
+  },
+  {
+   "name": "첨단컴퓨팅학부",
+   "cat": "ai",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "청소년지도학전공",
+   "cat": "social",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "청정신소재공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "체코·슬로바키아학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "초등교육과",
+   "cat": "edu",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "초등교육학부",
+   "cat": "edu",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "축산과학부",
+   "cat": "bio",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "축산학과",
+   "cat": "bio",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "축산학과(상주)",
+   "cat": "bio",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "치위생학과",
+   "cat": "health",
+   "univs": [
+    "gachon",
+    "knu"
+   ]
+  },
+  {
+   "name": "치의예과",
+   "cat": "dent",
+   "univs": [
+    "yonsei",
+    "khu",
+    "knu",
+    "chosun"
+   ]
+  },
+  {
+   "name": "치의학과",
+   "cat": "dent",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "치의학대학원 치의학과",
+   "cat": "dent",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "캠퍼스자율전공(인문)",
+   "cat": "liberal",
+   "univs": [
+    "hongik"
+   ]
+  },
+  {
+   "name": "캠퍼스자율전공(자연)",
+   "cat": "liberal",
+   "univs": [
+    "hongik"
+   ]
+  },
+  {
+   "name": "커뮤니케이션·미디어학부",
+   "cat": "media",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "커뮤니케이션콘텐츠전공",
+   "cat": "media",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "컴퓨터·AI학부",
+   "cat": "ai",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "컴퓨터공학과",
+   "cat": "ai",
+   "univs": [
+    "sogang",
+    "khu",
+    "ewha",
+    "hongik",
+    "sejong",
+    "dankook",
+    "inha",
+    "seoultech",
+    "gachon",
+    "sungshin",
+    "cbnu",
+    "kangwon",
+    "kmu",
+    "donga",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "컴퓨터공학부",
+   "cat": "ai",
+   "univs": [
+    "snu",
+    "konkuk",
+    "inu",
+    "syu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "컴퓨터공학부(글로벌)",
+   "cat": "ai",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "컴퓨터공학전공",
+   "cat": "ai",
+   "univs": [
+    "pknu",
+    "yu",
+    "chosun"
+   ]
+  },
+  {
+   "name": "컴퓨터공학전공(용인)",
+   "cat": "ai",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "컴퓨터과학부",
+   "cat": "ai",
+   "univs": [
+    "uos"
+   ]
+  },
+  {
+   "name": "컴퓨터과학전공",
+   "cat": "ai",
+   "univs": [
+    "sookmyung",
+    "smu"
+   ]
+  },
+  {
+   "name": "컴퓨터교육과",
+   "cat": "edu",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "컴퓨터소프트웨어학부",
+   "cat": "ai",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "컴퓨터인공지능학부",
+   "cat": "ai",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "컴퓨터정보공학부",
+   "cat": "ai",
+   "univs": [
+    "kw",
+    "cuk"
+   ]
+  },
+  {
+   "name": "컴퓨터통계학과",
+   "cat": "data",
+   "univs": [
+    "chosun"
+   ]
+  },
+  {
+   "name": "컴퓨터학과",
+   "cat": "ai",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "컴퓨터학부",
+   "cat": "ai",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "컴퓨터학부(심화컴퓨팅)",
+   "cat": "ai",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "컴퓨터학부(인공지능컴퓨팅)",
+   "cat": "ai",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "컴퓨터학부(첨단컴퓨팅연구)",
+   "cat": "ai",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "컴퓨터학전공",
+   "cat": "ai",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "콘텐츠소프트웨어학과",
+   "cat": "ai",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "크리에이티브인문학부",
+   "cat": "liberal",
+   "univs": [
+    "hansung"
+   ]
+  },
+  {
+   "name": "클라우드공학과",
+   "cat": "ai",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "태국학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "토목공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "uos",
+    "knu",
+    "jnu",
+    "cnu",
+    "kangwon",
+    "gnu",
+    "kmu",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "토목공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "토목공학전공",
+   "cat": "arch_civil",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "통계데이터사이언스학과",
+   "cat": "data",
+   "univs": [
+    "dankook"
+   ]
+  },
+  {
+   "name": "통계학과",
+   "cat": "data",
+   "univs": [
+    "snu",
+    "korea",
+    "skku",
+    "uos",
+    "ewha",
+    "dongguk",
+    "sookmyung",
+    "inha",
+    "pusan",
+    "knu",
+    "jnu",
+    "yu",
+    "kmu",
+    "changwon"
+   ]
+  },
+  {
+   "name": "통계학과(글로벌)",
+   "cat": "data",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "통신공학과",
+   "cat": "elec",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "통합디자인학과",
+   "cat": "art_design",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
+   "name": "투어리즘&웰니스학부(글로벌)",
+   "cat": "biz",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "튀르키예·아제르바이잔학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "특수교육과",
+   "cat": "edu",
+   "univs": [
+    "ewha",
+    "dankook",
+    "cuk",
+    "pusan",
+    "chosun",
+    "changwon"
+   ]
+  },
+  {
+   "name": "특수교육학부",
+   "cat": "edu",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "특용식물학과",
+   "cat": "bio",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "파이낸스경영학과",
+   "cat": "biz",
+   "univs": [
+    "hanyang",
+    "inha"
+   ]
+  },
+  {
+   "name": "패션마케팅학과",
+   "cat": "art_design",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "패션산업학과",
+   "cat": "art_design",
+   "univs": [
+    "inu",
+    "gachon",
+    "swu"
+   ]
+  },
+  {
+   "name": "패션의류학과",
+   "cat": "art_design",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "펄프제지공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "페르시아어·이란학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "평생교육학과",
+   "cat": "edu",
+   "univs": [
+    "ssu"
+   ]
+  },
+  {
+   "name": "포르투갈어과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "폴란드학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "프랑스·아프리카학과",
+   "cat": "lang",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "프랑스문화콘텐츠전공",
+   "cat": "media",
+   "univs": [
+    "swu"
+   ]
+  },
+  {
+   "name": "프랑스어문·문화학과",
+   "cat": "natsci",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "프랑스어문학과",
+   "cat": "lang",
+   "univs": [
+    "skku"
+   ]
+  },
+  {
+   "name": "프랑스어문학전공",
+   "cat": "lang",
+   "univs": [
+    "cau"
+   ]
+  },
+  {
+   "name": "프랑스어문화학과",
+   "cat": "natsci",
+   "univs": [
+    "cuk"
+   ]
+  },
+  {
+   "name": "프랑스어학과",
+   "cat": "lang",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "프랑스어학부",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "프랑스언어문화학과",
+   "cat": "natsci",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "프런티어과학학부",
+   "cat": "natsci",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "한국사학과",
+   "cat": "humanities",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "한국어문학과",
+   "cat": "lang",
+   "univs": [
+    "inha",
+    "donga"
+   ]
+  },
+  {
+   "name": "한국어문학부",
+   "cat": "lang",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "한국어학과",
+   "cat": "lang",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "한국역사학과",
+   "cat": "humanities",
+   "univs": [
+    "kookmin"
+   ]
+  },
+  {
+   "name": "한국학과(글로벌)",
+   "cat": "humanities",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "한문교육과",
+   "cat": "edu",
+   "univs": [
+    "skku",
+    "dankook",
+    "sungshin"
+   ]
+  },
+  {
+   "name": "한문학과",
+   "cat": "lang",
+   "univs": [
+    "korea",
+    "skku",
+    "pusan",
+    "knu",
+    "cnu",
+    "gnu"
+   ]
+  },
+  {
+   "name": "한약학과",
+   "cat": "pharm",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "한양인터칼리지학부",
+   "cat": "liberal",
+   "univs": [
+    "hanyang"
+   ]
+  },
+  {
+   "name": "한의예과(인문)",
+   "cat": "kmed",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "한의예과(자연)",
+   "cat": "kmed",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "한일문화콘텐츠전공",
+   "cat": "media",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "항공관광외국어학부",
+   "cat": "biz",
+   "univs": [
+    "syu"
+   ]
+  },
+  {
+   "name": "항공우주·모빌리티공학과",
+   "cat": "mech",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "항공우주공학과",
+   "cat": "mech",
+   "univs": [
+    "snu",
+    "inha",
+    "pusan",
+    "cnu",
+    "chosun"
+   ]
+  },
+  {
+   "name": "항공우주공학부",
+   "cat": "mech",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "해양공학과",
+   "cat": "mech",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "해양과학과",
+   "cat": "natsci",
+   "univs": [
+    "inha"
+   ]
+  },
+  {
+   "name": "해양산업경찰학과",
+   "cat": "law_pol",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "해양생명과학과",
+   "cat": "bio",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "해양수산경영경제학부",
+   "cat": "econ",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "해양수산경영학과",
+   "cat": "bio",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "해양시스템공학과",
+   "cat": "mech",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "해양식품생명의학부",
+   "cat": "med",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "해양토목공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "해양학과",
+   "cat": "natsci",
+   "univs": [
+    "inu",
+    "pusan"
+   ]
+  },
+  {
+   "name": "해양학전공",
+   "cat": "natsci",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "해양환경공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "해양환경과학과",
+   "cat": "arch_civil",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "행정복지학부",
+   "cat": "law_pol",
+   "univs": [
+    "pknu",
+    "chosun"
+   ]
+  },
+  {
+   "name": "행정학과",
+   "cat": "law_pol",
+   "univs": [
+    "yonsei",
+    "korea",
+    "hanyang",
+    "khu",
+    "hufs",
+    "uos",
+    "ewha",
+    "konkuk",
+    "sookmyung",
+    "kookmin",
+    "sejong",
+    "dankook",
+    "kw",
+    "cuk",
+    "inha",
+    "ajou",
+    "seoultech",
+    "inu",
+    "swu",
+    "pusan",
+    "jnu",
+    "cbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "kmu",
+    "donga",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "행정학부",
+   "cat": "law_pol",
+   "univs": [
+    "ssu",
+    "smu",
+    "knu",
+    "cnu"
+   ]
+  },
+  {
+   "name": "행정학전공",
+   "cat": "law_pol",
+   "univs": [
+    "dongguk",
+    "mju"
+   ]
+  },
+  {
+   "name": "헝가리학과",
+   "cat": "lang",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "혁신신약학과",
+   "cat": "bio",
+   "univs": [
+    "kmu"
+   ]
+  },
+  {
+   "name": "호텔관광외식경영학부",
+   "cat": "food",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "홍보광고학과",
+   "cat": "media",
+   "univs": [
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "화공·생물공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "화공그린에너지학과",
+   "cat": "chem_eng",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "화공생명공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "korea",
+    "sogang",
+    "seoultech",
+    "pusan"
+   ]
+  },
+  {
+   "name": "화공생명공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "yonsei",
+    "sookmyung"
+   ]
+  },
+  {
+   "name": "화공생명배터리공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "gachon"
+   ]
+  },
+  {
+   "name": "화공생명에너지공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "화공생물공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "dongguk"
+   ]
+  },
+  {
+   "name": "화공신소재공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "화공신소재전공",
+   "cat": "chem_eng",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "화장품학전공",
+   "cat": "chem_eng",
+   "univs": [
+    "dongduk"
+   ]
+  },
+  {
+   "name": "화학·나노과학과",
+   "cat": "natsci",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "화학·생화학부",
+   "cat": "bio",
+   "univs": [
+    "kangwon"
+   ]
+  },
+  {
+   "name": "화학·에너지융합학부",
+   "cat": "chem_eng",
+   "univs": [
+    "sungshin"
+   ]
+  },
+  {
+   "name": "화학·코스메틱스학과",
+   "cat": "natsci",
+   "univs": [
+    "jeju"
+   ]
+  },
+  {
+   "name": "화학공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "hanyang",
+    "cau",
+    "khu",
+    "uos",
+    "ssu",
+    "dankook",
+    "kw",
+    "inha",
+    "ajou",
+    "cbnu",
+    "gnu",
+    "pknu",
+    "kmu",
+    "donga"
+   ]
+  },
+  {
+   "name": "화학공학교육과",
+   "cat": "edu",
+   "univs": [
+    "cnu"
+   ]
+  },
+  {
+   "name": "화학공학부",
+   "cat": "chem_eng",
+   "univs": [
+    "jnu",
+    "yu"
+   ]
+  },
+  {
+   "name": "화학공학전공(용인)",
+   "cat": "chem_eng",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "화학과",
+   "cat": "natsci",
+   "univs": [
+    "yonsei",
+    "korea",
+    "sogang",
+    "skku",
+    "hanyang",
+    "cau",
+    "khu",
+    "konkuk",
+    "dongguk",
+    "sookmyung",
+    "ssu",
+    "sejong",
+    "kw",
+    "cuk",
+    "inha",
+    "inu",
+    "gachon",
+    "kyonggi",
+    "swu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cnu",
+    "cbnu",
+    "gnu",
+    "pknu",
+    "yu",
+    "kmu",
+    "donga"
+   ]
+  },
+  {
+   "name": "화학과(글로벌)",
+   "cat": "natsci",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "화학교육과",
+   "cat": "edu",
+   "univs": [
+    "snu",
+    "pusan",
+    "knu",
+    "jnu",
+    "cbnu"
+   ]
+  },
+  {
+   "name": "화학나노학전공(용인)",
+   "cat": "natsci",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "화학부",
+   "cat": "natsci",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "화학생명과학과",
+   "cat": "bio",
+   "univs": [
+    "syu"
+   ]
+  },
+  {
+   "name": "화학생물공학부",
+   "cat": "bio",
+   "univs": [
+    "snu"
+   ]
+  },
+  {
+   "name": "화학에너지공학전공",
+   "cat": "chem_eng",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "환경공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "ewha",
+    "kw",
+    "inha",
+    "seoultech",
+    "pusan",
+    "knu",
+    "cnu",
+    "cbnu",
+    "kangwon",
+    "gnu",
+    "yu",
+    "kmu",
+    "chosun",
+    "jeju"
+   ]
+  },
+  {
+   "name": "환경공학부",
+   "cat": "arch_civil",
+   "univs": [
+    "uos"
+   ]
+  },
+  {
+   "name": "환경공학전공",
+   "cat": "arch_civil",
+   "univs": [
+    "inu",
+    "pknu"
+   ]
+  },
+  {
+   "name": "환경대기과학전공",
+   "cat": "arch_civil",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "환경디자인원예학과",
+   "cat": "bio",
+   "univs": [
+    "syu"
+   ]
+  },
+  {
+   "name": "환경보건·산림조경학부",
+   "cat": "health",
+   "univs": [
+    "konkuk"
+   ]
+  },
+  {
+   "name": "환경산림과학부",
+   "cat": "bio",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "환경생명자원계열",
+   "cat": "liberal",
+   "univs": [
+    "jbnu"
+   ]
+  },
+  {
+   "name": "환경생명화학과",
+   "cat": "bio",
+   "univs": [
+    "cbnu"
+   ]
+  },
+  {
+   "name": "환경생태공학부",
+   "cat": "bio",
+   "univs": [
+    "korea"
+   ]
+  },
+  {
+   "name": "환경시스템공학전공(용인)",
+   "cat": "arch_civil",
+   "univs": [
+    "mju"
+   ]
+  },
+  {
+   "name": "환경안전공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "ajou"
+   ]
+  },
+  {
+   "name": "환경안전공학과(상주)",
+   "cat": "arch_civil",
+   "univs": [
+    "knu"
+   ]
+  },
+  {
+   "name": "환경에너지공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "jnu"
+   ]
+  },
+  {
+   "name": "환경원예학과",
+   "cat": "bio",
+   "univs": [
+    "uos"
+   ]
+  },
+  {
+   "name": "환경융합공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "sejong"
+   ]
+  },
+  {
+   "name": "환경조경디자인학과",
+   "cat": "arch_civil",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "환경지질과학전공",
+   "cat": "arch_civil",
+   "univs": [
+    "pknu"
+   ]
+  },
+  {
+   "name": "환경학과(글로벌)",
+   "cat": "arch_civil",
+   "univs": [
+    "hufs"
+   ]
+  },
+  {
+   "name": "환경학및환경공학과",
+   "cat": "arch_civil",
+   "univs": [
+    "khu"
+   ]
+  },
+  {
+   "name": "회계세무학과",
+   "cat": "biz",
+   "univs": [
+    "gachon",
+    "yu",
+    "kmu"
+   ]
+  },
+  {
+   "name": "회계세무학부",
+   "cat": "biz",
+   "univs": [
+    "gnu"
+   ]
+  },
+  {
+   "name": "회계학과",
+   "cat": "biz",
+   "univs": [
+    "ssu",
+    "cuk",
+    "changwon",
+    "jeju"
+   ]
+  },
+  {
+   "name": "휴먼AI공학전공",
+   "cat": "ai",
+   "univs": [
+    "smu"
+   ]
+  },
+  {
+   "name": "휴먼기계바이오공학과",
+   "cat": "mech",
+   "univs": [
+    "ewha"
+   ]
+  },
+  {
+   "name": "휴먼서비스학부",
+   "cat": "social",
+   "univs": [
+    "kyonggi"
+   ]
+  }
+ ]
+}
