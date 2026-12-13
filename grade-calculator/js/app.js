@@ -16,6 +16,7 @@
   const FILTER_KEY = GC.storage.KEYS.filters;
   const DEPT_KEY = GC.storage.KEYS.depts;
   const SCENARIO_KEY = GC.storage.KEYS.scenario;
+  const TRACK_KEY = GC.storage.KEYS.track;
 
   function count(x) {
     return x.toLocaleString('ko-KR') + '개';
@@ -68,6 +69,10 @@
       },
       onEditSelection: () => {
         if (dept) dept.openSearch();
+      },
+      track: GC.storage.load(TRACK_KEY, null),
+      onTrackChange: (track) => {
+        if (storageOk) GC.storage.save(TRACK_KEY, track);
       },
       scenario: GC.storage.load(SCENARIO_KEY, null),
       onScenarioChange: (state) => {

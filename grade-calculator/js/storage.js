@@ -122,6 +122,7 @@
     depts: 'grade-calculator:v1:depts',
     goal: 'grade-calculator:v1:goal',
     scenario: 'grade-calculator:v1:scenario', // 계산기 결과의 계산 방식 탭(A·B·C)과 B·C 값
+    track: 'grade-calculator:v1:track', // 계산기 결과의 전형 탭(교과·종합·종합 2)
   };
 
   const GC = (root.GC = root.GC || {});
