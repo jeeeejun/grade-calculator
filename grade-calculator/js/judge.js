@@ -104,6 +104,36 @@
     return null;
   }
 
+  // ---------------------------------------------------------------------------
+  // 사관학교 참고 판정 (data/academies.json)
+  // 사관학교는 학생부 70%컷을 공개하지 않아 안정~도전 판정을 하지 않는다. 비공식 추정 범위 [low, high](9등급)와
+  // 내 판정값 x를 비교해 범위보다 좋은지·안인지·낮은지만 ‘참고’로 알려 준다.
+  // ---------------------------------------------------------------------------
+  /** @returns 'better' | 'within' | 'worse' | null */
+  function estimateLevel(x, est) {
+    if (!est || !isNum(x) || !isNum(est.low) || !isNum(est.high)) return null;
+    if (x < est.low - EPS) return 'better';
+    if (x <= est.high + EPS) return 'within';
+    return 'worse';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 학생부종합 ‘후한 컷’ 경고 (판정은 3-5 그대로, 경고만 붙인다)
+  // 서류 위주 종합 전형은 내신이 낮은 특목·자사고 합격생 때문에 내신 70%컷이 높게(후하게) 잡힌다.
+  // 같은 학과(대학 카드는 같은 범위의 대표값)의 교과 컷보다 LENIENT_GAP 이상 나쁘면 경고한다.
+  // ---------------------------------------------------------------------------
+  const LENIENT_GAP = 1.0;
+
+  /**
+   * @param c 종합 전형 컷, g 같은 학과·대학의 교과 컷, trackId 전형
+   * @returns {gap, g}|null — 종합 계열 전형이고 c − g ≥ LENIENT_GAP이면 경고
+   */
+  function lenientCut(c, g, trackId) {
+    if (getTrack(trackId).rules !== 'jonghap' || !isNum(c) || !isNum(g)) return null;
+    const gap = c - g;
+    return gap >= LENIENT_GAP - EPS ? { gap: gap, g: g } : null;
+  }
+
   function getTrack(id) {
     const t = TRACKS[id || 'gyogwa'];
     if (!t) throw new Error('알 수 없는 전형: ' + id);
@@ -280,6 +310,7 @@
       let c;
       let n;
       let deptCount;
+      let gRef; // 같은 범위의 교과 대표값 (종합 ‘후한 컷’ 경고용)
       if (o.field) {
         const inField = depts.filter((d) => fieldOf(cats, d) === o.field);
         if (!inField.length) return; // 그 계열 학과가 없는 대학은 결과에서 뺀다
@@ -287,11 +318,14 @@
         c = median(cuts);
         n = cuts.length;
         deptCount = inField.length;
+        gRef = median(inField.map((d) => d.g).filter(isNum));
       } else {
         const s = u.summary ? u.summary[ut.summary] : null;
         c = s && isNum(s.median) ? s.median : null;
         n = s ? s.n : 0;
         deptCount = depts.length;
+        const sg = u.summary ? u.summary.gyogwa : null;
+        gRef = sg && isNum(sg.median) ? sg.median : null;
       }
       out.total++;
       const r = classify(x, c, t.id);
@@ -306,6 +340,7 @@
         substitute: !!ut.substitute,
         note: u.note || null,
         c: c,
+        gRef: gRef,
         n: n,
         deptCount: deptCount,
         basis: o.field ? 'field' : 'summary',
@@ -349,7 +384,7 @@
       if (o.field && field !== o.field) return;
       const c = isNum(dept[ut.cut]) ? dept[ut.cut] : null;
       const r = classify(x, c, t.id);
-      const item = { name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: c, d: r.d, level: r.level, index: index };
+      const item = { name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: c, gRef: isNum(dept.g) ? dept.g : null, d: r.d, level: r.level, index: index };
       (r.undisclosed ? undisclosed : judged).push(item);
     });
     judged.sort((a, b) => a.c - b.c || a.index - b.index);
@@ -418,6 +453,7 @@
         substitute: !!ut.substitute,
         note: u.note || null,
         c: c,
+        gRef: isNum(dept.g) ? dept.g : null, // 같은 학과의 교과 컷 (종합 ‘후한 컷’ 경고용)
         d: r.d,
         level: r.level,
         reason: null,
@@ -450,6 +486,9 @@
     topX: topX,
     topInfo: topInfo,
     topKind: topKind,
+    LENIENT_GAP: LENIENT_GAP,
+    estimateLevel: estimateLevel,
+    lenientCut: lenientCut,
     getTrack: getTrack,
     trackOf: trackOf,
     rulesFor: rulesFor,

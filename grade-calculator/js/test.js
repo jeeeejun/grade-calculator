@@ -641,6 +641,71 @@
         };
       },
     },
+    {
+      name: '학생부종합 ‘후한 컷 주의’: 종합 컷이 같은 학과(대학 카드는 같은 범위 대표값) 교과 컷보다 1.0등급 이상 후하면 경고, 판정은 그대로, 교과 탭에는 없음',
+      run: (data) => {
+        const L = (c, g, t) => JG().lenientCut(c, g, t);
+        const unitOk = !!L(3.09, 1.53, 'jonghap') && near(L(3.09, 1.53, 'jonghap').gap, 1.56, EXACT) && !!L(2.53, 1.53, 'jonghap') &&
+          L(2.52, 1.53, 'jonghap') === null && L(3.09, 1.53, 'gyogwa') === null && L(3.09, null, 'jonghap') === null && !!L(2.06, 1.0, 'jonghap2');
+        const U = data.universities.universities;
+        const r = JG().judgeUniversities(data, 2.93, { track: 'jonghap' });
+        const items = allJudged(r);
+        const refOk = items.every((it) => it.gRef === (it.univ.summary.gyogwa ? it.univ.summary.gyogwa.median : null));
+        const flagged = items.filter((it) => L(it.c, it.gRef, 'jonghap')).map((it) => it.name);
+        const levelsOk = items.every((it) => JG().classify(2.93, it.c, 'jonghap').level === it.level);
+        const units = JG().judgeUnits(data, U.map((u, ui) => u.depts.map((d, di) => ({ univIndex: ui, deptIndex: di }))).reduce((a, b) => a.concat(b), []), 2.93, { track: 'jonghap' });
+        const unitItems = allJudged(units);
+        const unitRefOk = unitItems.every((it) => it.gRef === (typeof it.dept.g === 'number' ? it.dept.g : null));
+        const nUnits = unitItems.filter((it) => L(it.c, it.gRef, 'jonghap')).length;
+        const pass = unitOk && refOk && levelsOk && unitRefOk && flagged.indexOf('서강대') >= 0 && flagged.indexOf('경희대') < 0;
+        return {
+          pass: pass,
+          detail: '대학 카드 경고 ' + flagged.length + '곳(' + flagged.join(', ') + ') · 판정 범위 안팎 학과 카드 경고 ' + nUnits + '개 · 서강대 종합 3.09 ← 교과 1.53 (1.56 후함), 경희대 2.04 ← 1.75는 경고 없음',
+        };
+      },
+    },
+    {
+      name: '사관학교 참고 데이터(data/academies.json): 육사·공사, 내신 추정 범위는 1~9 사이 숫자, 쓰인 출처가 모두 있고 ‘비공식·추정’ 안내, 대학 판정(universities.json)에는 섞지 않음',
+      run: (data) => {
+        const a = data.academies;
+        if (!a) return { pass: false, detail: 'academies.json을 읽지 못했어요' };
+        const list = a.academies || [];
+        const ids = (a.sources || []).map((s) => s.id);
+        const problems = [];
+        if (JSON.stringify(list.map((x) => x.short)) !== '["육사","공사"]') problems.push('육사·공사가 아님');
+        list.forEach((x) => {
+          const e = x.estimate;
+          if (!e || !(e.low >= 1 && e.high <= 9 && e.low <= e.high)) problems.push(x.short + ': 추정 범위');
+          if (!e || !e.caution || !e.text) problems.push(x.short + ': 안내 문구');
+          [x.quotaSources, x.competitionSources, x.selectionSources, e && e.sources].forEach((l) => {
+            if (!Array.isArray(l) || !l.length || l.some((id) => ids.indexOf(id) < 0)) problems.push(x.short + ': 출처');
+          });
+        });
+        if (!/공식으로 공개하지 않아요/.test(a.meta.notice || '') || !/비공식/.test(a.meta.notice || '')) problems.push('비공식 안내');
+        if (data.universities.universities.some((u) => /사관/.test(u.name))) problems.push('대학 판정 데이터에 사관학교가 섞임');
+        return {
+          pass: problems.length === 0,
+          detail: problems.length ? problems.join(' / ') : list.map((x) => x.short + ' ' + x.estimate.text).join(' · '),
+        };
+      },
+    },
+    {
+      name: '사관학교 참고 판정: 내 환산값이 추정 범위보다 좋음 · 범위 안 · 범위보다 낮음 (공사 2.1~2.6: 2.09 좋음, 2.10·2.60 안, 2.61 낮음)',
+      run: (data) => {
+        const est = { low: 2.1, high: 2.6 };
+        const xs = [2.09, 2.1, 2.6, 2.61];
+        const expect = ['better', 'within', 'within', 'worse'];
+        const got = xs.map((x) => JG().estimateLevel(x, est));
+        const kma = data.academies ? data.academies.academies.filter((x) => x.id === 'kma')[0] : null;
+        const nullOk = JG().estimateLevel(2.0, null) === null && JG().estimateLevel(null, est) === null;
+        const kmaOk = !!kma && JG().estimateLevel(2.93, kma.estimate) === 'better' && JG().estimateLevel(3.5, kma.estimate) === 'within';
+        const ko = { better: '좋음', within: '안', worse: '낮음' };
+        return {
+          pass: got.every((g, i) => g === expect[i]) && nullOk && kmaOk,
+          detail: xs.map((x, i) => f2(x) + ' ' + ko[got[i]]).join(' · ') + ' · 육사(합격선 3~4등급대)에 2.93이면 좋음, 3.50이면 안',
+        };
+      },
+    },
   ];
 
   // ---------------------------------------------------------------------------
@@ -1721,9 +1786,10 @@
   }
 
   function start() {
-    Promise.all([root.GC.data.loadAll(), root.GC.data.loadGrowth()]).then(
+    Promise.all([root.GC.data.loadAll(), root.GC.data.loadGrowth(), root.GC.data.loadAcademies()]).then(
       (list) => {
         const data = list[0];
+        data.academies = list[2]; // 사관학교 참고 정보 (3단계 점검에서 확인)
         try {
           render(run(data, list[1]), data);
         } catch (e) {

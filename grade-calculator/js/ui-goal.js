@@ -279,6 +279,16 @@
     renderResults(ui);
   }
 
+  /** 사관학교를 찾으면: 70%컷이 공개되지 않아 목표 계획을 만들 수 없다 → 계산기의 참고 카드로 안내 */
+  function academyHint(ui) {
+    if (!/사관|육사|공사/.test(ui.query)) return null;
+    return el('p', { class: 'result-msg academy-hint' }, [
+      '사관학교(육사·공사)는 학생부 70%컷을 공개하지 않아 목표 계획을 만들 수 없어요. ',
+      el('a', { href: 'index.html#academy-section', text: '계산기 결과 맨 아래 ‘사관학교 (참고)’ 카드' }),
+      '에서 선발 방식과 비공식 내신 추정을 볼 수 있어요.',
+    ]);
+  }
+
   function renderResults(ui) {
     const univs = univList(ui);
     let only = ui.univFilter >= 0 ? ui.univFilter : null;
@@ -294,6 +304,8 @@
       if (r.synonym && units.length) {
         children.push(el('p', { class: 'small muted', text: '‘' + r.synonym.from + '’를 ‘' + r.synonym.to + '’로도 찾았어요.' }));
       }
+      const hint = academyHint(ui);
+      if (hint) children.push(hint);
     } else if (only != null) {
       units = univs[only].depts
         .map((d, i) => ({ univIndex: only, deptIndex: i, name: d.name }))
@@ -320,6 +332,8 @@
 
     if (!units.length) {
       renderNotFound(ui, q, only);
+      const hint = academyHint(ui);
+      if (hint) ui.resultsEl.insertBefore(hint, ui.resultsEl.firstChild);
       return;
     }
 

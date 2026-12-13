@@ -105,6 +105,15 @@
     GC.app.input = input.getSummary();
     result.setInput(GC.app.input);
 
+    // 사관학교 참고 카드: 따로 읽고, 못 읽어도 계산기는 그대로 쓴다
+    GC.data.loadAcademies().then(
+      (info) => {
+        GC.app.academies = info;
+        result.setAcademies(info);
+      },
+      () => {}
+    );
+
     GC.data.loadAll().then(
       (data) => {
         GC.app.data = data;

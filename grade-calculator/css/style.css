@@ -2701,3 +2701,95 @@ h2[tabindex="-1"]:focus {
 .uc-note.top-line {
   color: var(--top);
 }
+
+/* 학생부종합 ‘후한 컷 주의’: 판정은 그대로, 교과 컷보다 크게 후한 종합 컷을 주황으로 알린다 */
+.chip.warn-chip {
+  border: 1px solid var(--warn);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.uc-note.warn-line {
+  color: var(--warn);
+}
+
+/* 사관학교 참고 카드: 안정~도전 판정과 따로, 회색 점선 테두리로 ‘참고 추정’임을 드러낸다 */
+.academy-area {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.academy-area[hidden] {
+  display: none;
+}
+
+.academy-area h3 {
+  margin: 0 0 6px;
+}
+
+.academy-notice {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  line-height: 1.5;
+}
+
+.academy-card {
+  display: block;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.academy-card .uc-meta {
+  display: block;
+}
+
+.academy-est,
+.academy-verdict {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+}
+
+.academy-verdict {
+  font-weight: 700;
+}
+
+.academy-verdict.est-better {
+  color: var(--pass);
+}
+
+.academy-verdict.est-worse {
+  color: var(--fail);
+}
+
+.chip.est-chip {
+  border: 1px dashed var(--muted);
+  background: transparent;
+  color: var(--muted);
+}
+
+.chip.est-level {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.academy-more {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
+
+.academy-more ul {
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+}
+
+.academy-src,
+.academy-card p.small {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
