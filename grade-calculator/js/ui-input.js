@@ -418,7 +418,7 @@
         el('p', { class: 'small muted', text: weightNote(sum) }),
         el('p', {
           class: 'small muted',
-          text: '9등급 환산은 끝난 학기 수(' + sum.completedCount + '학기)를 기준으로 해요. 환산값과 갈 수 있는 대학은 다음 단계에서 이 아래에 나와요.',
+          text: '9등급 환산은 끝난 학기 수(' + sum.completedCount + '학기)를 기준으로 해요. 환산값과 갈 수 있는 대학은 아래 ‘결과’에 나와요.',
         })
       );
     }

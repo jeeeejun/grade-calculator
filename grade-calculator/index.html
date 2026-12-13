@@ -6,7 +6,7 @@
   <title>내신 등급 계산기</title>
   <meta name="description" content="5등급제 내신 평균을 9등급제로 환산하고 갈 수 있는 대학·학과를 찾아보는 계산기">
   <!-- ?v=숫자: 단계마다 올려서 브라우저가 예전 CSS·JS를 쓰지 않게 한다 -->
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <header class="site-header">
@@ -24,25 +24,26 @@
 
     <section id="input-summary" class="card summary" data-completed="0"></section>
 
-    <section class="card placeholder">
-      <h2>결과</h2>
-      <p class="muted">9등급 환산값과 갈 수 있는 대학은 다음 단계에서 이곳에 나옵니다.</p>
+    <section id="result-section" class="card result" aria-labelledby="result-title" data-state="loading">
+      <h2 id="result-title">결과</h2>
+      <p class="muted">결과 화면을 준비하는 중…</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <p class="disclaimer">이 계산기의 결과는 예상치이며 실제 합격을 보장하지 않습니다.</p>
-    <div id="data-source" class="small muted"></div>
     <p class="small"><a href="test.html">계산 검증 페이지 보기</a></p>
   </footer>
 
-  <script src="js/dom.js?v=2"></script>
-  <script src="js/data.js?v=2"></script>
-  <script src="js/convert.js?v=2"></script>
-  <script src="js/scenario.js?v=2"></script>
-  <script src="js/grades.js?v=2"></script>
-  <script src="js/storage.js?v=2"></script>
-  <script src="js/ui-input.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/dom.js?v=3"></script>
+  <script src="js/data.js?v=3"></script>
+  <script src="js/convert.js?v=3"></script>
+  <script src="js/scenario.js?v=3"></script>
+  <script src="js/grades.js?v=3"></script>
+  <script src="js/storage.js?v=3"></script>
+  <script src="js/judge.js?v=3"></script>
+  <script src="js/ui-input.js?v=3"></script>
+  <script src="js/ui-result.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

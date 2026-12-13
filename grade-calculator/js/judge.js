@@ -1,0 +1,321 @@
+/*
+ * judge.js — 대학 판정 (화면 코드와 분리)
+ *
+ * 규칙: CLAUDE.md "계산 규칙 3-5", "화면 구성 4. 결과"
+ *   x = 내 9등급 환산값, c = 70%컷, d = x − c (9등급은 숫자가 작을수록 좋다)
+ *   학생부교과: d ≤ −0.20 안정 · −0.20 < d ≤ 0 적정 · 0 < d ≤ 0.25 소신 · 0.25 < d ≤ 0.50 도전 · 그 밖은 숨김
+ *   학생부종합(참고): d ≤ −0.40 적정 · −0.40 < d ≤ 0 소신 · 0 < d ≤ 0.30 도전 · 그 밖은 숨김
+ *   c가 null이면 그 전형 판정에서 빼고 '등급 미공개'로 알린다.
+ *   x는 화면에 보이는 환산값(소수 둘째 자리)을 쓴다 → judgeX (기준 구현 scripts/check_model.py와 같음)
+ * 학과를 고르지 않았으면 대학별 대표값(교과 summary.gyogwa.median)으로 대학 단위 판정을 한다.
+ * 계열 필터를 고르면 그 계열 학과들의 70%컷 중앙값을 대표값으로 쓴다(summary의 중앙값과 같은 방법).
+ * 컷 숫자는 data/universities.json 값을 그대로 쓰고, 이 파일에는 판정 경계(3-5)만 둔다.
+ */
+(function (root) {
+  'use strict';
+
+  const LEVELS = [
+    { id: 'safe', label: '안정' },
+    { id: 'fit', label: '적정' },
+    { id: 'reach', label: '소신' },
+    { id: 'challenge', label: '도전' },
+  ];
+
+  /** CLAUDE.md 3-5: d가 max 이하인 첫 줄의 판정. 마지막 줄보다 크면 숨김. */
+  const RULES = {
+    gyogwa: [
+      { level: 'safe', max: -0.2 },
+      { level: 'fit', max: 0 },
+      { level: 'reach', max: 0.25 },
+      { level: 'challenge', max: 0.5 },
+    ],
+    jonghap: [
+      { level: 'fit', max: -0.4 },
+      { level: 'reach', max: 0 },
+      { level: 'challenge', max: 0.3 },
+    ],
+  };
+
+  /** 전형마다 universities.json에서 읽을 칸 */
+  const TRACKS = {
+    gyogwa: { id: 'gyogwa', label: '학생부교과', cut: 'g', summary: 'gyogwa', nameField: 'gyogwaName' },
+    jonghap: { id: 'jonghap', label: '학생부종합', cut: 'j', summary: 'jonghap', nameField: 'jonghapName' },
+  };
+
+  /** 계열 필터를 보여 줄 순서(이름만). 목록에 없는 계열이 데이터에 생기면 뒤에 붙인다. */
+  const FIELD_ORDER = ['인문', '사회', '교육', '자연', '공학', '의약', '예체능', '자유전공', '기타'];
+
+  // 1.80 − 2.00 = −0.19999999999999996 같은 소수 계산 오차만 흡수한다 (경계값은 규칙대로 판정)
+  const EPS = 1e-9;
+
+  function isNum(x) {
+    return typeof x === 'number' && isFinite(x);
+  }
+
+  function convertApi() {
+    if (root.GC && root.GC.convert) return root.GC.convert;
+    throw new Error('js/convert.js를 judge.js보다 먼저 불러와야 합니다.');
+  }
+
+  /**
+   * 판정에 쓰는 x = 화면에 보이는 9등급 환산값(소수 둘째 자리, 3-1 표시 규칙).
+   * 기준 구현 scripts/check_model.py의 judge도 반올림한 환산값(to_nine의 nine)으로 판정한다.
+   * 그래서 '내 환산값 3.41, 컷 3.41'이 보이면 판정도 차이 0(적정)이 된다.
+   */
+  function judgeX(nine) {
+    if (!isNum(nine)) throw new TypeError('9등급 환산값이 숫자가 아닙니다: ' + nine);
+    return convertApi().round(nine, 2);
+  }
+
+  function getTrack(id) {
+    const t = TRACKS[id || 'gyogwa'];
+    if (!t) throw new Error('알 수 없는 전형: ' + id);
+    return t;
+  }
+
+  function levelLabel(id) {
+    const l = LEVELS.filter((x) => x.id === id)[0];
+    return l ? l.label : '';
+  }
+
+  /**
+   * 판정 하나. x = 내 9등급 환산값, c = 70%컷.
+   * @returns {{d: number|null, level: string|null, undisclosed: boolean}}
+   *   undisclosed: 컷이 없음(등급 미공개) / level이 null이고 undisclosed가 false면 숨김(판정 범위 밖)
+   */
+  function classify(x, c, trackId) {
+    if (!isNum(x)) throw new TypeError('내 환산값이 숫자가 아닙니다: ' + x);
+    const rules = RULES[getTrack(trackId).id];
+    if (!isNum(c)) return { d: null, level: null, undisclosed: true };
+    const d = x - c;
+    for (let i = 0; i < rules.length; i++) {
+      if (d <= rules[i].max + EPS) return { d: d, level: rules[i].level, undisclosed: false };
+    }
+    return { d: d, level: null, undisclosed: false };
+  }
+
+  /**
+   * 화면에 보일 차이: 여유(컷보다 좋음) 또는 부족(컷보다 나쁨), 소수 둘째 자리.
+   * 판정 경계를 넘지 않는 쪽으로 자른다 — 여유는 내림, 부족은 올림.
+   * (여유 0.1996은 '적정'이므로 0.20이 아니라 0.19로, 부족 0.2501은 '도전'이므로 0.26으로 보인다)
+   * @returns {{kind: 'margin'|'short', value: number}}
+   */
+  function gap(d) {
+    if (!isNum(d)) return null;
+    if (d <= EPS) return { kind: 'margin', value: Math.floor(Math.max(0, -d) * 100 + EPS * 100) / 100 };
+    return { kind: 'short', value: Math.ceil(d * 100 - EPS * 100) / 100 };
+  }
+
+  /** 판정 기준 설명: [{level, label, text}] + 숨김 기준. 숫자는 RULES에서 만든다. */
+  function describeRules(trackId) {
+    const rules = RULES[getTrack(trackId).id];
+    const f = (v) => Math.abs(v).toFixed(2);
+    const list = rules.map((r, i) => {
+      const prev = i ? rules[i - 1].max : null;
+      let text;
+      if (r.max < 0) text = prev == null ? '여유 ' + f(r.max) + ' 이상' : '여유 ' + f(r.max) + ' 이상 ' + f(prev) + ' 미만';
+      else if (r.max === 0) text = prev == null ? '컷과 같거나 더 좋음' : '여유 ' + f(prev) + ' 미만';
+      else text = prev == null || prev <= 0 ? '부족 ' + f(r.max) + ' 이하' : '부족 ' + f(prev) + ' 초과 ' + f(r.max) + ' 이하';
+      return { level: r.level, label: levelLabel(r.level), text: text };
+    });
+    return { levels: list, hiddenText: '부족 ' + f(rules[rules.length - 1].max) + ' 초과' };
+  }
+
+  /** 중앙값 (개수가 짝수면 가운데 두 값의 평균). 반올림하지 않는다. 값이 없으면 null. */
+  function median(values) {
+    const v = (values || []).filter(isNum).slice().sort((a, b) => a - b);
+    if (!v.length) return null;
+    const m = Math.floor(v.length / 2);
+    return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 데이터 도우미
+  // ---------------------------------------------------------------------------
+  const catCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+  /** 학과 분류 id → {id, name, field, ...} */
+  function categoryIndex(data) {
+    const key = data.departments;
+    if (catCache && catCache.has(key)) return catCache.get(key);
+    const map = {};
+    (data.departments.categories || []).forEach((c) => {
+      map[c.id] = c;
+    });
+    if (catCache) catCache.set(key, map);
+    return map;
+  }
+
+  function fieldOf(cats, dept) {
+    const c = cats[dept.cat];
+    return c ? c.field : '';
+  }
+
+  /**
+   * 필터에 쓸 목록 (데이터에서 만든다)
+   * regions: 지역 (데이터에 나오는 순서), groups: [{id, regions[]}], fields: 계열
+   */
+  function filterOptions(data) {
+    const univs = data.universities.universities;
+    const cats = categoryIndex(data);
+    const regions = [];
+    const groups = [];
+    const byGroup = {};
+    const present = {};
+    univs.forEach((u) => {
+      if (regions.indexOf(u.region) < 0) regions.push(u.region);
+      if (!byGroup[u.group]) {
+        byGroup[u.group] = { id: u.group, regions: [] };
+        groups.push(byGroup[u.group]);
+      }
+      if (byGroup[u.group].regions.indexOf(u.region) < 0) byGroup[u.group].regions.push(u.region);
+      (u.depts || []).forEach((d) => {
+        const f = fieldOf(cats, d);
+        if (f) present[f] = true;
+      });
+    });
+    const fields = FIELD_ORDER.filter((f) => present[f])
+      .concat(Object.keys(present).filter((f) => FIELD_ORDER.indexOf(f) < 0));
+    return { regions: regions, groups: groups, fields: fields };
+  }
+
+  /** 필터 값을 목록에 있는 값으로 맞춘다. 없는 값·지역에 없는 그룹은 ''(전체)로. */
+  function normalizeFilters(raw, options) {
+    const f = raw && typeof raw === 'object' ? raw : {};
+    const out = { region: '', group: '', field: '' };
+    if (options.regions.indexOf(f.region) >= 0) out.region = f.region;
+    const g = options.groups.filter((x) => x.id === f.group)[0];
+    if (g && (!out.region || g.regions.indexOf(out.region) >= 0)) out.group = g.id;
+    if (options.fields.indexOf(f.field) >= 0) out.field = f.field;
+    return out;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 대학 단위 판정
+  // ---------------------------------------------------------------------------
+  /**
+   * @param data  {conversion, universities, departments}
+   * @param x     판정에 쓰는 내 9등급 환산값 (judgeX로 만든 값)
+   * @param opts  {track: 'gyogwa'|'jonghap', region, group, field} — 빈 값이면 전체
+   * @returns {{
+   *   track, x, total,                 // total: 필터에 맞는 대학 수
+   *   levels: {safe: [], fit: [], reach: [], challenge: []},   // 각각 컷 오름차순
+   *   hidden: [],                      // 판정 범위 밖(숨김)
+   *   undisclosed: [],                 // 대표값 없음: reason 'no-track'(전형 없음) | 'undisclosed'(등급 미공개)
+   *   shown                            // 안정~도전 대학 수
+   * }}
+   * 항목: {univ, index, id, name, region, group, trackName, note, c, n, deptCount, basis, d, level, reason}
+   *   basis 'summary' = summary 중앙값, 'field' = 고른 계열 학과들의 중앙값, n = 중앙값에 쓴 학과 수
+   */
+  function judgeUniversities(data, x, opts) {
+    const o = opts || {};
+    const t = getTrack(o.track);
+    const cats = categoryIndex(data);
+    const out = { track: t.id, x: x, total: 0, levels: {}, hidden: [], undisclosed: [], shown: 0 };
+    LEVELS.forEach((l) => {
+      out.levels[l.id] = [];
+    });
+
+    data.universities.universities.forEach((u, index) => {
+      if (o.region && u.region !== o.region) return;
+      if (o.group && u.group !== o.group) return;
+      const depts = u.depts || [];
+      let c;
+      let n;
+      let deptCount;
+      if (o.field) {
+        const inField = depts.filter((d) => fieldOf(cats, d) === o.field);
+        if (!inField.length) return; // 그 계열 학과가 없는 대학은 결과에서 뺀다
+        const cuts = inField.map((d) => d[t.cut]).filter(isNum);
+        c = median(cuts);
+        n = cuts.length;
+        deptCount = inField.length;
+      } else {
+        const s = u.summary ? u.summary[t.summary] : null;
+        c = s && isNum(s.median) ? s.median : null;
+        n = s ? s.n : 0;
+        deptCount = depts.length;
+      }
+      out.total++;
+      const r = classify(x, c, t.id);
+      const item = {
+        univ: u,
+        index: index,
+        id: u.id,
+        name: u.name,
+        region: u.region,
+        group: u.group,
+        trackName: u[t.nameField] || null,
+        note: u.note || null,
+        c: c,
+        n: n,
+        deptCount: deptCount,
+        basis: o.field ? 'field' : 'summary',
+        d: r.d,
+        level: r.level,
+        reason: null,
+      };
+      if (r.undisclosed) {
+        item.reason = u[t.nameField] == null ? 'no-track' : 'undisclosed';
+        out.undisclosed.push(item);
+      } else if (r.level) {
+        out.levels[r.level].push(item);
+      } else {
+        out.hidden.push(item);
+      }
+    });
+
+    const byCut = (a, b) => a.c - b.c || a.index - b.index;
+    LEVELS.forEach((l) => out.levels[l.id].sort(byCut));
+    out.hidden.sort(byCut);
+    out.shown = LEVELS.reduce((s, l) => s + out.levels[l.id].length, 0);
+    return out;
+  }
+
+  /**
+   * 한 대학의 학과별 판정 (대학 카드를 펼쳤을 때)
+   * @param opts {track, field} — field가 있으면 그 계열 학과만
+   * @returns {{judged: [], undisclosed: []}} judged는 컷 오름차순, level null = 판정 범위 밖
+   *   항목: {name, cat, catName, field, c, d, level, index}
+   */
+  function judgeDepartments(data, univ, x, opts) {
+    const o = opts || {};
+    const t = getTrack(o.track);
+    const cats = categoryIndex(data);
+    const judged = [];
+    const undisclosed = [];
+    (univ.depts || []).forEach((dept, index) => {
+      const cat = cats[dept.cat];
+      const field = cat ? cat.field : '';
+      if (o.field && field !== o.field) return;
+      const c = isNum(dept[t.cut]) ? dept[t.cut] : null;
+      const r = classify(x, c, t.id);
+      const item = { name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: c, d: r.d, level: r.level, index: index };
+      (r.undisclosed ? undisclosed : judged).push(item);
+    });
+    judged.sort((a, b) => a.c - b.c || a.index - b.index);
+    return { judged: judged, undisclosed: undisclosed };
+  }
+
+  const api = {
+    LEVELS: LEVELS,
+    RULES: RULES,
+    TRACKS: TRACKS,
+    FIELD_ORDER: FIELD_ORDER,
+    EPS: EPS,
+    judgeX: judgeX,
+    levelLabel: levelLabel,
+    classify: classify,
+    gap: gap,
+    describeRules: describeRules,
+    median: median,
+    filterOptions: filterOptions,
+    normalizeFilters: normalizeFilters,
+    judgeUniversities: judgeUniversities,
+    judgeDepartments: judgeDepartments,
+  };
+
+  const GC = (root.GC = root.GC || {});
+  GC.judge = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
