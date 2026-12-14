@@ -694,8 +694,7 @@
       },
     },
     {
-      name: '이례적 입결 칸에는 ‘후한 컷 주의’를 따로 달지 않는다: 서울시립대 교통공학과·부산대 정보컴퓨터공학부(인공지능) 종합은 ' +
-        '교과보다 1.0등급 넘게 후하지만 이례적 입결 경고만 붙고, 표시 없는 학과의 후한 컷 경고는 그대로',
+      name: '이례적 입결 종합 칸도 일반고 기준으로 판정: 서울시립대 교통공학과·부산대 정보컴퓨터공학부(인공지능) 종합은 같은 학과 교과 컷으로 판정하고, 이례적 입결 경고와 원래 컷은 그대로 남김',
       run: (data) => {
         const U = data.universities.universities;
         const refOf = (id, name) => {
@@ -706,15 +705,10 @@
         const refs = [refOf('uos', '교통공학과'), refOf('pusan', '정보컴퓨터공학부(인공지능)')];
         if (refs.some((r) => !r)) return { pass: false, detail: '학과가 데이터에 없음' };
         const odd = allUnitItems(JG().judgeUnits(data, refs, 2.93, { track: 'jonghap' }));
-        const oddOk = odd.length === 2 && odd.every((it) => it.odd && !!JG().lenientCut(it.c, it.gRef, 'jonghap') && JG().lenientUnit(it, 'jonghap') === null);
-        const allRefs = U.map((u, ui) => u.depts.map((d, di) => ({ univIndex: ui, deptIndex: di }))).reduce((a, b) => a.concat(b), []);
-        const all = allUnitItems(JG().judgeUnits(data, allRefs, 2.93, { track: 'jonghap' }));
-        const differ = all.filter((it) => !!JG().lenientUnit(it, 'jonghap') !== !!JG().lenientCut(it.c, it.gRef, 'jonghap'));
-        const kept = all.filter((it) => JG().lenientUnit(it, 'jonghap')).length;
+        const pass = odd.length === 2 && odd.every((it) => it.odd && !!it.deptNote && it.capped && it.c === it.dept.g && it.cRaw === it.dept.j && it.cRaw > 6);
         return {
-          pass: oddOk && differ.every((it) => it.odd) && kept > 0,
-          detail: odd.map((it) => it.univName + ' ' + it.name + ' 종합 ' + f2(it.c) + ' ← 교과 ' + f2(it.gRef) + ': 이례적 입결만').join(' · ') +
-            ' · 경고가 빠진 칸 ' + differ.length + '개(모두 이례적 입결) · 후한 컷 경고가 남은 학과 칸 ' + kept + '개',
+          pass: pass,
+          detail: odd.map((it) => it.univName + ' ' + it.name + ' 종합 ' + f2(it.cRaw) + ' → 판정 컷 ' + f2(it.c) + (it.odd ? ' (이례적 입결 경고 유지)' : '')).join(' · '),
         };
       },
     },
@@ -760,25 +754,50 @@
       },
     },
     {
-      name: '학생부종합 ‘후한 컷 주의’: 종합 컷이 같은 학과(대학 카드는 같은 범위 대표값) 교과 컷보다 1.0등급 이상 후하면 경고, 판정은 그대로, 교과 탭에는 없음',
+      name: '학생부종합 ‘일반고 기준’: 판정 컷 = min(종합 컷, 같은 학과 교과 컷)(대학 카드는 같은 범위 대표값, 서울대는 지역균형), 원래 컷은 cRaw, 종합 컷이 없으면 채우지 않음, 교과 탭은 그대로',
       run: (data) => {
-        const L = (c, g, t) => JG().lenientCut(c, g, t);
-        const unitOk = !!L(3.09, 1.53, 'jonghap') && near(L(3.09, 1.53, 'jonghap').gap, 1.56, EXACT) && !!L(2.53, 1.53, 'jonghap') &&
-          L(2.52, 1.53, 'jonghap') === null && L(3.09, 1.53, 'gyogwa') === null && L(3.09, null, 'jonghap') === null && !!L(2.06, 1.0, 'jonghap2');
+        const S = (c, g, t) => JG().strictCut(c, g, t);
+        const fnOk = S(3.09, 1.53, 'jonghap').c === 1.53 && S(3.09, 1.53, 'jonghap').capped && S(3.09, 1.53, 'jonghap').raw === 3.09 &&
+          S(1.4, 1.53, 'jonghap').c === 1.4 && !S(1.4, 1.53, 'jonghap').capped && !S(1.53, 1.53, 'jonghap').capped &&
+          S(3.09, 1.53, 'gyogwa').c === 3.09 && S(null, 1.53, 'jonghap').c === null && S(3.09, null, 'jonghap').c === 3.09 &&
+          S(2.58, 1.42, 'jonghap2').c === 1.42 && JG().strictCut(3.09, 1.53, 'jonghap', false).c === 3.09;
         const U = data.universities.universities;
+        const minOr = (a, b) => (typeof b === 'number' && b < a ? b : a);
+        // 대학 카드: 대표값과 같은 범위의 교과(대용) 대표값 중 좋은 쪽
         const r = JG().judgeUniversities(data, 2.93, { track: 'jonghap' });
         const items = allJudged(r);
-        const refOk = items.every((it) => it.gRef === (it.univ.summary.gyogwa ? it.univ.summary.gyogwa.median : null));
-        const flagged = items.filter((it) => L(it.c, it.gRef, 'jonghap')).map((it) => it.name);
-        const levelsOk = items.every((it) => JG().classify(2.93, it.c, 'jonghap').level === it.level);
-        const units = JG().judgeUnits(data, U.map((u, ui) => u.depts.map((d, di) => ({ univIndex: ui, deptIndex: di }))).reduce((a, b) => a.concat(b), []), 2.93, { track: 'jonghap' });
+        const univOk = items.every((it) => {
+          const gt = JG().trackOf(it.univ, 'gyogwa');
+          const g = it.univ.summary[gt.summary] ? it.univ.summary[gt.summary].median : null;
+          const raw = it.univ.summary.jonghap.median;
+          return it.cRaw === raw && it.c === minOr(raw, g) && it.capped === (it.c !== raw) && JG().classify(2.93, it.c, 'jonghap').level === it.level;
+        });
+        // 학과 카드
+        const all = U.map((u, ui) => u.depts.map((d, di) => ({ univIndex: ui, deptIndex: di }))).reduce((a, b) => a.concat(b), []);
+        const units = JG().judgeUnits(data, all, 2.93, { track: 'jonghap' });
         const unitItems = allJudged(units);
-        const unitRefOk = unitItems.every((it) => it.gRef === (typeof it.dept.g === 'number' ? it.dept.g : null));
-        const nUnits = unitItems.filter((it) => L(it.c, it.gRef, 'jonghap')).length;
-        const pass = unitOk && refOk && levelsOk && unitRefOk && flagged.indexOf('서강대') >= 0 && flagged.indexOf('경희대') < 0;
+        const unitOk = unitItems.every((it) => {
+          const ref = it.dept[JG().trackOf(it.univ, 'gyogwa').cut];
+          return it.cRaw === it.dept.j && it.c === minOr(it.dept.j, typeof ref === 'number' ? ref : null);
+        });
+        const capped = unitItems.filter((it) => it.capped).length;
+        const noFill = units.undisclosed.every((it) => it.c === null);
+        // 서울대 일반전형 종합은 지역균형 컷 기준, 서강대는 교과 컷 기준
+        const snu = items.filter((it) => it.id === 'snu')[0];
+        const sg = items.filter((it) => it.name === '서강대')[0];
+        const snuOk = !snu || (snu.capped && snu.c === U.filter((u) => u.id === 'snu')[0].summary.jonghap2.median);
+        const sgOk = !!sg && sg.capped && sg.c === sg.univ.summary.gyogwa.median;
+        // 교과 탭은 그대로, strict false면 원래 컷
+        const g = allJudged(JG().judgeUnits(data, all, 2.93, {}));
+        const gOk = g.every((it) => !it.capped && it.c === it.cRaw);
+        const raw = allJudged(JG().judgeUnits(data, all, 2.93, { track: 'jonghap', strict: false }));
+        const rawOk = raw.every((it) => !it.capped && it.c === it.dept.j);
+        const pass = fnOk && univOk && unitOk && capped > 0 && noFill && snuOk && sgOk && gOk && rawOk;
         return {
           pass: pass,
-          detail: '대학 카드 경고 ' + flagged.length + '곳(' + flagged.join(', ') + ') · 판정 범위 안팎 학과 카드 경고 ' + nUnits + '개 · 서강대 종합 3.09 ← 교과 1.53 (1.56 후함), 경희대 2.04 ← 1.75는 경고 없음',
+          detail: '대학 카드 ' + items.length + '곳 중 일반고 기준 ' + items.filter((it) => it.capped).length + '곳 · 학과 칸 ' + unitItems.length + '개 중 ' + capped + '개' +
+            (sg ? ' · 서강대 ' + f2(sg.cRaw) + ' → ' + f2(sg.c) : '') + (snu ? ' · 서울대 ' + f2(snu.cRaw) + ' → ' + f2(snu.c) + '(지역균형)' : '') +
+            (fnOk ? '' : ' · strictCut 계산 틀림') + (univOk ? '' : ' · 대학 카드 틀림') + (unitOk ? '' : ' · 학과 칸 틀림') + (gOk && rawOk ? '' : ' · 교과/원래 컷 틀림'),
         };
       },
     },

@@ -34,7 +34,8 @@
   /** 노력 수준이 아닌 계획 이름 (노력 수준 이름·설명은 growth.json의 label·share) */
   const PLAN_LABEL = { ceiling: '이론상 최대', target: '목표 경로', custom: '직접 정한 값' };
   const PLAN_NOTE = { keep: '지금 누적 평균 그대로', ceiling: '남은 학기 전부 1.00', target: '목표에 딱 닿는 길', custom: '내가 넣은 값' };
-  const JONGHAP_NOTICE = '학생부종합은 서류·면접 비중이 커서 내신만으로 판단할 수 없어요. 특목·자사고 합격자도 들어 있는 값이라 참고로만 보세요.';
+  const JONGHAP_NOTICE = '학생부종합은 서류·면접 비중이 커서 내신만으로 판단할 수 없어요. 어디가 컷에는 자사고·특목고 합격자가 섞여 있어서, ' +
+    '종합 컷이 같은 학과 교과 컷보다 나쁘면 교과 컷을 목표로 잡아요(일반고 기준). 그래도 참고로만 보세요.';
   const EMPTY_INPUT = { done: [], doneCredits: null, completedKeys: [], completedCount: 0, current: null, gaps: [], weighting: null };
 
   function isNum(x) {
@@ -185,7 +186,8 @@
     return TRACK_IDS.map((id) => {
       const t = J.trackOf(univ, id);
       if (!univ[t.nameField]) return null;
-      return { id: id, label: t.label, name: univ[t.nameField], cut: P.cutOf(univ, dept, id), substitute: !!t.substitute, odd: dept ? J.isOdd(dept, id, univ) : false };
+      const ci = P.cutInfo(univ, dept, id); // 학생부종합 계열은 일반고 기준(교과 컷 상한)
+      return { id: id, label: t.label, name: univ[t.nameField], cut: ci.c, raw: ci.raw, capped: ci.capped, substitute: !!t.substitute, odd: dept ? J.isOdd(dept, id, univ) : false };
     }).filter(Boolean);
   }
 
@@ -370,7 +372,7 @@
   function unitOption(ui, ref, withinUniv) {
     const univ = univList(ui)[ref.univIndex];
     const dept = univ.depts[ref.deptIndex];
-    const cuts = trackOptions(univ, dept).map((o) => TRACK_SHORT[o.id] + ' ' + (o.cut == null ? '미공개' : fmt2(o.cut) + (o.odd ? '(이례적 입결)' : '')));
+    const cuts = trackOptions(univ, dept).map((o) => TRACK_SHORT[o.id] + ' ' + (o.cut == null ? '미공개' : fmt2(o.cut) + (o.capped ? '(일반고 기준)' : '') + (o.odd ? '(이례적 입결)' : '')));
     const btn = el('button', { type: 'button', class: 'opt', 'data-u': String(ref.univIndex), 'data-d': String(ref.deptIndex) }, [
       el('span', { class: 'opt-check', 'aria-hidden': 'true', text: '+' }),
       el('span', { class: 'opt-text' }, [
@@ -388,11 +390,9 @@
   /** 학과 대신 대학 대표값(그 대학 학과 70%컷 중앙값)으로 목표 잡기 */
   function univMedianLine(ui, univIndex) {
     const univ = univList(ui)[univIndex];
-    const sm = univ.summary || {};
     const parts = TRACK_IDS.map((id) => {
-      const t = J.trackOf(univ, id);
-      const v = sm[t.summary];
-      return v && isNum(v.median) ? TRACK_SHORT[id] + ' ' + fmt2(v.median) : null;
+      const ci = P.cutInfo(univ, null, id);
+      return ci.c != null && univ[J.trackOf(univ, id).nameField] ? TRACK_SHORT[id] + ' ' + fmt2(ci.c) + (ci.capped ? '(일반고 기준)' : '') : null;
     }).filter(Boolean);
     if (!parts.length) return null;
     const btn = el('button', { type: 'button', class: 'btn-text', id: 'goal-univ-median', text: '학과 대신 ' + univ.name + ' 대표값으로 보기' });
@@ -483,6 +483,7 @@
             text: o.cut == null
               ? '이 학과는 등급이 공개되지 않아 고를 수 없어요'
               : '70%컷 ' + fmt2(o.cut) + ' (9등급제)' + (dept ? '' : ' · 학과 ' + n(o.id) + '개 중앙값') +
+                (o.capped ? ' · 일반고 기준(원래 ' + fmt2(o.raw) + ')' : '') +
                 (o.substitute ? ' · 교과전형이 없어 지역균형 컷으로 봐요' : '') + (o.odd ? ' · 이례적 입결' : ''),
           }),
         ]),
@@ -532,12 +533,13 @@
     const univ = univList(ui)[ui.target.univIndex];
     const dept = ui.target.deptIndex == null ? null : univ.depts[ui.target.deptIndex];
     const track = J.getTrack(ui.state.track);
-    const cut = P.cutOf(univ, dept, track.id);
+    const cutInfo = P.cutInfo(univ, dept, track.id);
+    const cut = cutInfo.c;
     const sum = ui.input || EMPTY_INPUT;
     const b = P.basis(sum.done, sum.doneCredits);
     const futureKeys = G.KEYS.filter((k) => sum.completedKeys.indexOf(k) < 0);
     const ctx = {
-      kind: 'ok', univ: univ, dept: dept, track: track, cut: cut, b: b, sum: sum, odd: dept ? J.isOdd(dept, track.id, univ) : false,
+      kind: 'ok', univ: univ, dept: dept, track: track, cut: cut, cutInfo: cutInfo, b: b, sum: sum, odd: dept ? J.isOdd(dept, track.id, univ) : false,
       futureKeys: futureKeys, labels: sum.completedKeys.concat(futureKeys),
     };
     if (cut == null) {
@@ -620,6 +622,14 @@
       el('b', { class: 'nowrap', text: fmt2(ctx.cut) }),
       el('span', { class: 'muted', text: ' (9등급제)' }),
       ctx.odd ? el('span', { class: 'tag-odd', text: '이례적 입결' }) : null,
+      ctx.cutInfo && ctx.cutInfo.capped
+        ? el('span', { class: 'small muted target-strict' }, [
+          el('br'),
+          '일반고 기준: 어디가 컷(' + fmt2(ctx.cutInfo.raw) + ')은 자사고·특목고 합격자가 섞여 후하게 잡혀서, ' +
+            (ctx.dept ? '같은 학과' : '이 대학') + ' 교과' + (J.trackOf(ctx.univ, 'gyogwa').substitute ? ' 대용(지역균형)' : '') +
+            (ctx.dept ? ' 컷(' : ' 대표값(') + fmt2(ctx.cut) + ')을 목표로 잡았어요.',
+        ])
+        : null,
     ]);
   }
 
@@ -1208,7 +1218,8 @@
         chip(item.level),
       ]),
       el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · ' + item.trackName : '') }),
-      el('span', { class: 'uc-line' }, [el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { text: fmt2(item.c) })]), ' · ', gapEl(item.d)]),
+      el('span', { class: 'uc-line' }, [el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { text: fmt2(item.c) }),
+        item.capped ? el('span', { class: 'muted', text: ' (일반고 기준 · 원래 ' + fmt2(item.cRaw) + ')' }) : null]), ' · ', gapEl(item.d)]),
       deptNoteEl(item),
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
       pick,

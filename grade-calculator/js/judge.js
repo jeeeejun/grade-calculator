@@ -11,6 +11,8 @@
  * 계열 필터를 고르면 그 계열 학과들의 70%컷 중앙값을 대표값으로 쓴다(summary의 중앙값과 같은 방법).
  * 학과를 골랐으면(4단계) 고른 학과마다 자기 70%컷으로 판정한다 → judgeUnits.
  * 컷 숫자는 data/universities.json 값을 그대로 쓰고, 이 파일에는 판정 경계(3-5)만 둔다.
+ * 학생부종합 계열은 ‘일반고 기준’으로 판정한다(3-5): 종합 컷이 같은 학과(대학 카드는 같은 범위 대표값)의
+ * 교과 컷보다 나쁘면 교과 컷을 판정 컷으로 쓴다 → strictCut. 원래 컷은 항목의 cRaw로 함께 넘긴다.
  */
 (function (root) {
   'use strict';
@@ -118,28 +120,57 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 학생부종합 ‘후한 컷’ 경고 (판정은 3-5 그대로, 경고만 붙인다)
-  // 서류 위주 종합 전형은 내신이 낮은 특목·자사고 합격생 때문에 내신 70%컷이 높게(후하게) 잡힌다.
-  // 같은 학과(대학 카드는 같은 범위의 대표값)의 교과 컷보다 LENIENT_GAP 이상 나쁘면 경고한다.
+  // 학생부종합 ‘일반고 기준’ 컷 (CLAUDE.md 3-5, 사용자 요청: 자사고 합격 사례를 빼고 더 엄격하게)
+  // 어디가 70%컷은 고교 유형을 나누지 않아, 서류 위주 종합 전형은 내신이 낮은 특목·자사고 합격생 때문에 컷이 후하게 잡힌다.
+  // 학과별 일반고만의 컷은 공개된 자료가 없으므로 지어내지 않고, 일반고 합격생이 대부분인 같은 학과의 교과 컷
+  // (서울대는 교과 대용인 지역균형 컷)을 종합 컷의 상한으로 쓴다. 판정 컷 = min(종합 컷, 교과 컷).
+  // 종합 컷이 없으면 교과 컷으로 채우지 않는다(그 전형은 등급 미공개 그대로).
   // ---------------------------------------------------------------------------
-  const LENIENT_GAP = 1.0;
 
   /**
-   * @param c 종합 전형 컷, g 같은 학과·대학의 교과 컷, trackId 전형
-   * @returns {gap, g}|null — 종합 계열 전형이고 c − g ≥ LENIENT_GAP이면 경고
+   * @param c 그 전형의 원래 70%컷, ref 같은 학과(대학 카드는 같은 범위)의 교과 컷, trackId 전형, strict false면 원래 컷 그대로
+   * @returns {{c, raw, ref, capped}} c = 판정에 쓰는 컷, raw = 원래 컷, capped = 교과 컷으로 낮췄는지
    */
-  function lenientCut(c, g, trackId) {
-    if (getTrack(trackId).rules !== 'jonghap' || !isNum(c) || !isNum(g)) return null;
-    const gap = c - g;
-    return gap >= LENIENT_GAP - EPS ? { gap: gap, g: g } : null;
+  function strictCut(c, ref, trackId, strict) {
+    const jong = getTrack(trackId).rules === 'jonghap';
+    const r = jong && isNum(ref) ? ref : null;
+    if (strict === false || !jong || !isNum(c) || r == null || r >= c - EPS) return { c: isNum(c) ? c : null, raw: isNum(c) ? c : null, ref: r, capped: false };
+    return { c: r, raw: c, ref: r, capped: true };
+  }
+
+  /** 같은 학과의 교과 컷 (서울대처럼 교과전형이 없으면 교과 대용 칸). 일반고 기준 상한용 */
+  function refCutOf(univ, dept) {
+    if (!dept) return null;
+    const k = trackOf(univ, 'gyogwa').cut;
+    return isNum(dept[k]) ? dept[k] : null;
+  }
+
+  /** 대학 대표값의 교과 기준 (같은 범위: field가 있으면 그 계열 학과 교과 컷 중앙값, 없으면 summary) */
+  function refUnivOf(univ, depts) {
+    const gt = trackOf(univ, 'gyogwa');
+    if (depts) return median(depts.map((d) => d[gt.cut]).filter(isNum));
+    const s = univ && univ.summary ? univ.summary[gt.summary] : null;
+    return s && isNum(s.median) ? s.median : null;
   }
 
   /**
-   * 학과 칸(judgeUnits·judgeDepartments 항목)의 ‘후한 컷 주의’.
-   * 출처로 확인한 이례적 입결 칸은 그 설명에 같은 학과 교과 컷과의 비교가 들어 있어 따로 달지 않는다.
+   * 학과 하나(dept) 또는 대학 대표값(dept 없음)의 판정 컷 — 목표 계획(plan.js)과 결과 화면이 같이 쓴다.
+   * @returns {{c, raw, ref, capped}}
    */
-  function lenientUnit(item, trackId) {
-    return item && !item.odd ? lenientCut(item.c, item.gRef, trackId) : null;
+  function cutFor(univ, dept, trackId, strict) {
+    if (!univ) return { c: null, raw: null, ref: null, capped: false };
+    const t = trackOf(univ, trackId);
+    let c;
+    let ref;
+    if (dept) {
+      c = isNum(dept[t.cut]) ? dept[t.cut] : null;
+      ref = refCutOf(univ, dept);
+    } else {
+      const s = univ.summary ? univ.summary[t.summary] : null;
+      c = s && isNum(s.median) ? s.median : null;
+      ref = refUnivOf(univ, null);
+    }
+    return strictCut(c, ref, trackId, strict);
   }
 
   function getTrack(id) {
@@ -302,7 +333,7 @@
   /**
    * @param data  {conversion, universities, departments}
    * @param x     판정에 쓰는 내 9등급 환산값 (judgeX로 만든 값)
-   * @param opts  {track: 'gyogwa'|'jonghap', region, group, field} — 빈 값이면 전체
+   * @param opts  {track: 'gyogwa'|'jonghap'|'jonghap2', region, group, field, strict} — 빈 값이면 전체 (strict false면 종합도 원래 컷)
    * @returns {{
    *   track, x, total,                 // total: 필터에 맞는 대학 수
    *   levels: {safe: [], fit: [], reach: [], challenge: []},   // 각각 컷 오름차순
@@ -330,7 +361,7 @@
       let c;
       let n;
       let deptCount;
-      let gRef; // 같은 범위의 교과 대표값 (종합 ‘후한 컷’ 경고용)
+      let gRef; // 같은 범위의 교과 대표값 (종합 ‘일반고 기준’ 상한)
       if (o.field) {
         const inField = depts.filter((d) => fieldOf(cats, d) === o.field);
         if (!inField.length) return; // 그 계열 학과가 없는 대학은 결과에서 뺀다
@@ -338,17 +369,17 @@
         c = median(cuts);
         n = cuts.length;
         deptCount = inField.length;
-        gRef = median(inField.map((d) => d.g).filter(isNum));
+        gRef = refUnivOf(u, inField);
       } else {
         const s = u.summary ? u.summary[ut.summary] : null;
         c = s && isNum(s.median) ? s.median : null;
         n = s ? s.n : 0;
         deptCount = depts.length;
-        const sg = u.summary ? u.summary.gyogwa : null;
-        gRef = sg && isNum(sg.median) ? sg.median : null;
+        gRef = refUnivOf(u, null);
       }
+      const sc = strictCut(c, gRef, t.id, o.strict);
       out.total++;
-      const r = classify(x, c, t.id);
+      const r = classify(x, sc.c, t.id);
       const item = {
         univ: u,
         index: index,
@@ -359,8 +390,10 @@
         trackName: u[ut.nameField] || null,
         substitute: !!ut.substitute,
         note: u.note || null,
-        c: c,
-        gRef: gRef,
+        c: sc.c,
+        cRaw: sc.raw,
+        capped: sc.capped,
+        gRef: sc.ref,
         n: n,
         deptCount: deptCount,
         basis: o.field ? 'field' : 'summary',
@@ -387,9 +420,9 @@
 
   /**
    * 한 대학의 학과별 판정 (대학 카드를 펼쳤을 때)
-   * @param opts {track, field} — field가 있으면 그 계열 학과만
+   * @param opts {track, field, strict} — field가 있으면 그 계열 학과만, strict false면 종합도 원래 컷
    * @returns {{judged: [], undisclosed: []}} judged는 컷 오름차순, level null = 판정 범위 밖
-   *   항목: {name, cat, catName, field, c, gRef, d, level, index, deptNote, odd}
+   *   항목: {name, cat, catName, field, c, cRaw, capped, gRef, d, level, index, deptNote, odd} (c = 판정 컷, cRaw = 원래 컷)
    */
   function judgeDepartments(data, univ, x, opts) {
     const o = opts || {};
@@ -402,10 +435,10 @@
       const cat = cats[dept.cat];
       const field = cat ? cat.field : '';
       if (o.field && field !== o.field) return;
-      const c = isNum(dept[ut.cut]) ? dept[ut.cut] : null;
-      const r = classify(x, c, t.id);
+      const sc = cutFor(univ, dept, t.id, o.strict);
+      const r = classify(x, sc.c, t.id);
       const item = {
-        name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: c, gRef: isNum(dept.g) ? dept.g : null,
+        name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: sc.c, cRaw: sc.raw, capped: sc.capped, gRef: sc.ref,
         d: r.d, level: r.level, index: index, deptNote: deptNote(dept, t.id, univ), odd: isOdd(dept, t.id, univ),
       };
       (r.undisclosed ? undisclosed : judged).push(item);
@@ -421,7 +454,7 @@
    * 고른 학과(모집단위)마다 그 학과의 70%컷으로 판정한다.
    * @param refs  [{univIndex, deptIndex}] — dept-search.js의 unitsFor 결과
    * @param x     판정에 쓰는 내 9등급 환산값 (judgeX로 만든 값)
-   * @param opts  {track, region, group, field} — 빈 값이면 전체
+   * @param opts  {track, region, group, field, strict} — 빈 값이면 전체 (strict false면 종합도 원래 컷)
    * @returns {{
    *   track, x, total, univCount,      // total: 필터에 맞는 학과 수, univCount: 그 학과들의 대학 수
    *   levels: {safe: [], fit: [], reach: [], challenge: []},   // 각각 컷 오름차순
@@ -429,7 +462,7 @@
    *   undisclosed: [],                 // 컷 없음: reason 'no-track'(그 대학에 전형 없음) | 'undisclosed'(등급 미공개)
    *   shown
    * }}
-   * 항목: {univ, dept, univIndex, deptIndex, id, univName, name, cat, catName, field, region, group, trackName, substitute, note, deptNote, odd, c, gRef, d, level, reason}
+   * 항목: {univ, dept, univIndex, deptIndex, id, univName, name, cat, catName, field, region, group, trackName, substitute, note, deptNote, odd, c, cRaw, capped, gRef, d, level, reason}
    * (note = 대학 비고, deptNote = 그 학과·전형 비고, odd = 출처로 확인한 이례적 입결)
    */
   function judgeUnits(data, refs, x, opts) {
@@ -458,8 +491,8 @@
         seenUniv[ref.univIndex] = true;
         out.univCount++;
       }
-      const c = isNum(dept[ut.cut]) ? dept[ut.cut] : null;
-      const r = classify(x, c, t.id);
+      const sc = cutFor(u, dept, t.id, o.strict);
+      const r = classify(x, sc.c, t.id);
       const item = {
         univ: u,
         dept: dept,
@@ -478,8 +511,10 @@
         note: u.note || null,
         deptNote: deptNote(dept, t.id, u),
         odd: isOdd(dept, t.id, u),
-        c: c,
-        gRef: isNum(dept.g) ? dept.g : null, // 같은 학과의 교과 컷 (종합 ‘후한 컷’ 경고용)
+        c: sc.c, // 판정 컷 (종합 계열은 일반고 기준)
+        cRaw: sc.raw, // 원래 70%컷 (universities.json 값)
+        capped: sc.capped, // 교과 컷으로 낮췄는지
+        gRef: sc.ref, // 같은 학과의 교과 컷 (종합 계열만, 서울대는 교과 대용)
         d: r.d,
         level: r.level,
         reason: null,
@@ -512,10 +547,9 @@
     topX: topX,
     topInfo: topInfo,
     topKind: topKind,
-    LENIENT_GAP: LENIENT_GAP,
     estimateLevel: estimateLevel,
-    lenientCut: lenientCut,
-    lenientUnit: lenientUnit,
+    strictCut: strictCut,
+    cutFor: cutFor,
     getTrack: getTrack,
     trackOf: trackOf,
     rulesFor: rulesFor,

@@ -29,11 +29,17 @@
   const TRACK_TAB = { gyogwa: '학생부교과', jonghap: '학생부종합', jonghap2: '종합 2' };
   const TRACK_NOTE = {
     gyogwa: '서울대는 교과전형이 없어서 지역균형(종합) 컷을 교과 대용으로 써요. 지역균형은 교과만 보는 전형이 아니라 참고로만 보세요.',
-    jonghap: '(참고) 서류·면접 비중이 커서 내신만으로 판단할 수 없어요. 특목·자사고 합격자도 포함된 컷이라 참고로만 보세요. ' +
-      '종합 컷이 같은 학과 교과 컷보다 ' + J.LENIENT_GAP.toFixed(1) + '등급 이상 후한 곳은 ‘후한 컷 주의’로 표시해요.',
-    jonghap2: '(지역균형) 서울대 지역균형, 고려대 계열적합처럼 두 번째 종합 전형이 있는 대학만 나와요. 판정 기준은 학생부종합과 같고, 내신만으로 판단할 수 없어요. ' +
+    jonghap: '(참고) 서류·면접 비중이 커서 내신만으로 판단할 수 없어요. ' + 'STRICT_NOTE',
+    jonghap2: '(지역균형) 서울대 지역균형, 고려대 계열적합처럼 두 번째 종합 전형이 있는 대학만 나와요. 판정 기준은 학생부종합과 같고, 내신만으로 판단할 수 없어요. ' + 'STRICT_NOTE ' +
       '다른 대학의 지역균형·농어촌(기회균형) 전형은 공개된 70%컷 자료를 찾지 못해 아직 넣지 못했어요.',
   };
+  // 학생부종합 계열 ‘일반고 기준’ 안내 (judge.js strictCut)
+  const STRICT_TEXT = '어디가 70%컷에는 내신이 낮은 자사고·특목고 합격자가 섞여 있어서, 일반고 기준으로 더 엄격하게 판정해요: ' +
+    '종합 컷이 같은 학과 교과 컷(대학은 교과 대표값)보다 나쁘면 교과 컷으로 판정하고 ‘일반고 기준’으로 표시해요. ' +
+    '학과별 일반고만의 컷은 공개되지 않아 교과 컷으로 대신한 거라, 실제 일반고 합격선보다 조금 빡빡할 수 있어요.';
+  Object.keys(TRACK_NOTE).forEach((k) => {
+    TRACK_NOTE[k] = TRACK_NOTE[k].replace('STRICT_NOTE', STRICT_TEXT);
+  });
   const CARD_FIRST = 8; // 판정 묶음마다 처음에 보여 줄 카드 수
   const CARD_STEP = 20; // '더 보기'를 누를 때마다 더 보여 줄 카드 수
   function reasonText(ui, key) {
@@ -56,29 +62,36 @@
     return el('span', { class: 'chip lv-' + (level || 'out'), text: level ? J.levelLabel(level) : '범위 밖' });
   }
 
-  /** 판정 배지 + 추가 배지(올1 표시·후한 컷 주의) */
+  /** 판정 배지 + 추가 배지(올1 표시·일반고 기준) */
   function chips(level, extras) {
     const more = (extras || []).filter(Boolean);
     if (!more.length) return chip(level);
     return el('span', { class: 'uc-chips' }, [chip(level)].concat(more));
   }
 
-  /** 학생부종합 ‘후한 컷’ 경고: 판정은 그대로, 같은 학과(대학) 교과 컷과 비교해 알려 준다 */
-  function lenientOf(ui, c, gRef) {
-    return J.lenientCut(c, gRef, ui.track);
+  /** 학생부종합 ‘일반고 기준’: 종합 컷 대신 같은 학과(대학) 교과 컷으로 판정한 칸 */
+  function strictChip() {
+    return el('span', { class: 'chip warn-chip strict-chip', text: '일반고 기준' });
   }
 
-  function warnChip() {
-    return el('span', { class: 'chip warn-chip', text: '후한 컷 주의' });
+  function refName(item, isUniv) {
+    const sub = item.univ && J.trackOf(item.univ, 'gyogwa').substitute;
+    if (isUniv) return sub ? '이 대학 교과 대용(지역균형) 대표값' : '이 대학 교과 대표값';
+    return sub ? '같은 학과 교과 대용(지역균형) 컷' : '같은 학과 교과 컷';
   }
 
-  function warnLine(w, c, isUniv) {
-    if (!w) return null;
+  function strictLine(item, isUniv) {
+    if (!item.capped) return null;
     return el('span', {
       class: 'uc-note warn-line',
-      text: '※ 종합 컷(' + fmt2(c) + ')이 ' + (isUniv ? '이 대학 교과 대표값(' : '같은 학과 교과 컷(') + fmt2(w.g) + ')보다 ' + w.gap.toFixed(2) +
-        '등급 후해요. 서류 위주 전형이라 특목·자사고 합격생 때문에 내신 컷이 실제보다 쉬워 보일 수 있어요. 일반고라면 교과 컷도 함께 보세요.',
+      text: '※ 일반고 기준: 어디가 ' + (isUniv ? '대표값' : '컷') + '(' + fmt2(item.cRaw) + ')은 자사고·특목고 합격자가 섞여 후하게 잡혀서, ' +
+        refName(item, isUniv) + '(' + fmt2(item.c) + ')을 기준으로 판정했어요.',
     });
+  }
+
+  function cutEl(item) {
+    return el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { class: 'uc-cut', text: fmt2(item.c) }),
+      item.capped ? el('span', { class: 'uc-raw muted', text: ' (원래 ' + fmt2(item.cRaw) + ')' }) : null]);
   }
 
   function gapText(d) {
@@ -631,23 +644,22 @@
 
   function uniCard(ui, item, x) {
     const kind = topKindOf(ui, item.c);
-    const warn = lenientOf(ui, item.c, item.gRef);
     const details = el('details', {
-      class: 'uni-card lv-' + item.level, 'data-id': item.id, 'data-topkind': kind || null, 'data-lenient': warn ? '1' : null,
+      class: 'uni-card lv-' + item.level, 'data-id': item.id, 'data-topkind': kind || null, 'data-capped': item.capped ? '1' : null,
       open: ui.open[item.id] ? true : null,
     });
     const summary = el('summary', {}, [
-      el('span', { class: 'uc-top' }, [el('span', { class: 'uc-name', text: item.name }), chips(item.level, [kind ? topChip(kind) : null, warn ? warnChip() : null])]),
+      el('span', { class: 'uc-top' }, [el('span', { class: 'uc-name', text: item.name }), chips(item.level, [kind ? topChip(kind) : null, item.capped ? strictChip() : null])]),
       el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · ' + item.trackName : '') }),
       el('span', { class: 'uc-line' }, [
-        el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { class: 'uc-cut', text: fmt2(item.c) })]),
+        cutEl(item),
         ' · ',
         gapFor(ui, item.d, kind),
         ' ',
         el('span', { class: 'uc-basis nowrap', text: '(' + basisText(item) + ')' }),
       ]),
       topLine(ui, kind),
-      warnLine(warn, item.c, true),
+      strictLine(item, true),
       item.substitute ? el('span', { class: 'uc-note uc-sub', text: '※ 교과전형이 없어 지역균형(종합) 컷으로 판정해요' }) : null,
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
       el('span', { class: 'uc-more', text: '학과별 판정 보기' }),
@@ -670,22 +682,21 @@
   /** 학과 카드: 대학, 학과, 전형명, 70%컷, 내 환산값과의 차이, 학과·전형 비고(이례적 입결 경고), 대학 note */
   function unitCard(ui, item) {
     const kind = topKindOf(ui, item.c);
-    const warn = J.lenientUnit(item, ui.track);
     return el('article', {
-      class: 'unit-card lv-' + item.level, 'data-id': item.id, 'data-topkind': kind || null, 'data-lenient': warn ? '1' : null, tabindex: '-1',
+      class: 'unit-card lv-' + item.level, 'data-id': item.id, 'data-topkind': kind || null, 'data-capped': item.capped ? '1' : null, tabindex: '-1',
     }, [
       el('div', { class: 'uc-top' }, [
         el('span', { class: 'uc-name' }, [el('span', { class: 'uc-univ', text: item.univName }), ' ', el('span', { class: 'uc-dept', text: item.name })]),
-        chips(item.level, [kind ? topChip(kind) : null, warn ? warnChip() : null]),
+        chips(item.level, [kind ? topChip(kind) : null, item.capped ? strictChip() : null]),
       ]),
       el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · ' + TRACK_SHORT[ui.track] + ' ' + item.trackName : '') }),
       el('span', { class: 'uc-line' }, [
-        el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { class: 'uc-cut', text: fmt2(item.c) })]),
+        cutEl(item),
         ' · ',
         gapFor(ui, item.d, kind),
       ]),
       topLine(ui, kind),
-      warnLine(warn, item.c, false),
+      strictLine(item, false),
       deptNoteEl(item),
       item.substitute ? el('span', { class: 'uc-note uc-sub', text: '※ 교과전형이 없어 지역균형(종합) 컷으로 판정해요' }) : null,
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
@@ -703,25 +714,25 @@
     const outRange = r.judged.filter((d) => !d.level);
     const rows = inRange.map((d) => {
       const kind = topKindOf(ui, d.c);
-      const warn = J.lenientUnit(d, ui.track);
-      return el('li', { class: 'dept-row', 'data-level': d.level, 'data-topkind': kind || null, 'data-lenient': warn ? '1' : null }, [
+      return el('li', { class: 'dept-row', 'data-level': d.level, 'data-topkind': kind || null, 'data-capped': d.capped ? '1' : null }, [
         el('span', { class: 'dept-name' }, [
           d.name, d.odd ? el('span', { class: 'tag-odd', text: '이례적 입결' }) : null,
-          kind ? ' ' : null, kind ? topChip(kind) : null, warn ? ' ' : null, warn ? warnChip() : null,
+          kind ? ' ' : null, kind ? topChip(kind) : null, d.capped ? ' ' : null, d.capped ? strictChip() : null,
         ]),
         el('span', { class: 'dept-gap', text: gapText(d.d) }),
-        el('span', { class: 'dept-cut', text: fmt2(d.c) }),
+        el('span', { class: 'dept-cut', text: fmt2(d.c), title: d.capped ? '원래 70%컷 ' + fmt2(d.cRaw) + ' → 교과 컷 ' + fmt2(d.c) : null }),
         chip(d.level),
       ]);
     });
     setChildren(body, [
-      el('p', { class: 'small muted', text: '학과마다 각자의 70%컷으로 다시 판정했어요' + (field ? ' (' + field + ' 계열만)' : '') + '. 숫자는 70%컷이에요.' }),
+      el('p', { class: 'small muted', text: '학과마다 각자의 70%컷으로 다시 판정했어요' + (field ? ' (' + field + ' 계열만)' : '') + '. 숫자는 70%컷이에요.' +
+        (rows.length && inRange.some((d) => d.capped) ? ' ‘일반고 기준’ 학과는 원래 종합 컷 대신 같은 학과 교과 컷으로 판정한 값이에요.' : '') }),
       rows.length ? el('ul', { class: 'dept-list' }, rows) : el('p', { class: 'small muted', text: '판정 범위(안정~도전)에 드는 학과가 없어요.' }),
       inRange.some((d) => d.deptNote) ? el('div', { class: 'dept-notes' }, inRange.map((d) => deptNoteEl(d, true))) : null,
       outRange.length
         ? el('details', { class: 'dept-out small' }, [
           el('summary', { text: '판정 범위 밖 학과 ' + outRange.length + '개 (' + J.describeRules(ui.track).hiddenText + ')' }),
-          el('p', { class: 'muted', text: outRange.map((d) => d.name + ' ' + fmt2(d.c) + topSuffix(topKindOf(ui, d.c)) + (d.odd ? '(이례적 입결)' : '')).join(' · ') }),
+          el('p', { class: 'muted', text: outRange.map((d) => d.name + ' ' + fmt2(d.c) + (d.capped ? '(원래 ' + fmt2(d.cRaw) + ')' : '') + topSuffix(topKindOf(ui, d.c)) + (d.odd ? '(이례적 입결)' : '')).join(' · ') }),
         ])
         : null,
       r.undisclosed.length

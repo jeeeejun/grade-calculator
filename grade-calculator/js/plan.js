@@ -109,16 +109,18 @@
   }
 
   /**
-   * 목표의 70%컷 (9등급제, universities.json 값 그대로).
-   * dept가 있으면 그 학과의 전형 칸(g·j·j2), 없으면 대학 대표값(summary 중앙값 — 결과 화면의 대학 판정과 같은 값).
+   * 목표의 판정 컷 (9등급제). 결과 화면과 같은 judge.js cutFor를 쓴다.
+   * dept가 있으면 그 학과의 전형 칸(g·j·j2), 없으면 대학 대표값(summary 중앙값).
+   * 학생부종합 계열은 일반고 기준(3-5): 같은 학과(대학) 교과 컷보다 나쁘면 교과 컷.
    * 그 대학에 전형이 없거나 등급이 공개되지 않았으면 null.
    */
   function cutOf(univ, dept, trackId) {
-    if (!univ) return null;
-    const t = J().trackOf(univ, trackId);
-    if (dept) return isNum(dept[t.cut]) ? dept[t.cut] : null;
-    const s = univ.summary ? univ.summary[t.summary] : null;
-    return s && isNum(s.median) ? s.median : null;
+    return cutInfo(univ, dept, trackId).c;
+  }
+
+  /** {c, raw, ref, capped} — raw = universities.json의 원래 컷, capped = 일반고 기준으로 교과 컷을 썼는지 */
+  function cutInfo(univ, dept, trackId) {
+    return J().cutFor(univ, dept || null, trackId);
   }
 
   /** 5학기 최종 평균 → 9등급 환산 (x = 판정에 쓰는 화면 표시값) */
@@ -309,6 +311,7 @@
     stepFor: stepFor,
     curve: curve,
     cutOf: cutOf,
+    cutInfo: cutInfo,
     nineOf: nineOf,
     judgeFinal: judgeFinal,
     stepsAt: stepsAt,
