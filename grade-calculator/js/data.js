@@ -3,6 +3,7 @@
  *
  * 세 파일을 fetch로 한꺼번에 읽는다. 숫자는 손대지 않고 그대로 넘긴다.
  * 목표 계획 페이지(goal.html)는 상승폭 추정(growth.json)을 loadGrowth로 따로 읽는다.
+ * 계산기 결과의 사관학교 참고 카드는 academies.json을 loadAcademies로 따로 읽는다(못 읽어도 계산기는 그대로).
  * 브라우저는 파일을 더블클릭해서 연 페이지(file://)의 fetch를 막으므로,
  * GitHub Pages 주소나 로컬 서버로 열어야 한다. 실패하면 그 안내를 보여 준다.
  */
@@ -15,6 +16,7 @@
     departments: 'data/departments.json',
   };
   const GROWTH_FILE = 'data/growth.json';
+  const ACADEMY_FILE = 'data/academies.json'; // 사관학교 참고 정보(비공식 추정 포함)
 
   function fetchJson(path) {
     return fetch(path, { cache: 'no-cache' }).then((res) => {
@@ -58,6 +60,22 @@
     });
   }
 
+  /**
+   * 사관학교 참고 정보 (data/academies.json). 형식만 확인한다.
+   * 계산기 결과의 ‘사관학교(참고)’ 카드에만 쓰고, 대학 판정(universities.json)과 섞지 않는다.
+   */
+  function loadAcademies() {
+    return fetchJson(ACADEMY_FILE).then((a) => {
+      const list = a && Array.isArray(a.academies) ? a.academies : [];
+      const ids = (a && Array.isArray(a.sources) ? a.sources : []).map((s) => s.id);
+      const ok = list.length > 0 && list.every((x) => x.id && x.name && Array.isArray(x.selection) &&
+        (x.estimate === null || (x.estimate && typeof x.estimate.low === 'number' && typeof x.estimate.high === 'number' &&
+          (x.estimate.sources || []).every((id) => ids.indexOf(id) >= 0))));
+      if (!ok) throw new Error('academies.json 형식이 예상과 다릅니다');
+      return a;
+    });
+  }
+
   /** 화면에 보여 줄 실패 안내 */
   function errorMessage(err) {
     if (root.location && root.location.protocol === 'file:') {
@@ -82,7 +100,10 @@
     };
   }
 
-  const api = { FILES: FILES, GROWTH_FILE: GROWTH_FILE, loadAll: loadAll, loadGrowth: loadGrowth, errorMessage: errorMessage, summary: summary };
+  const api = {
+    FILES: FILES, GROWTH_FILE: GROWTH_FILE, ACADEMY_FILE: ACADEMY_FILE,
+    loadAll: loadAll, loadGrowth: loadGrowth, loadAcademies: loadAcademies, errorMessage: errorMessage, summary: summary,
+  };
 
   const GC = (root.GC = root.GC || {});
   GC.data = api;

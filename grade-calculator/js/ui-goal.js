@@ -183,9 +183,9 @@
   /** 그 대학에 있는 전형과 목표의 70%컷 (컷이 없으면 cut null) */
   function trackOptions(univ, dept) {
     return TRACK_IDS.map((id) => {
-      const t = J.getTrack(id);
+      const t = J.trackOf(univ, id);
       if (!univ[t.nameField]) return null;
-      return { id: id, label: t.label, name: univ[t.nameField], cut: P.cutOf(univ, dept, id), odd: dept ? J.isOdd(dept, id) : false };
+      return { id: id, label: t.label, name: univ[t.nameField], cut: P.cutOf(univ, dept, id), substitute: !!t.substitute, odd: dept ? J.isOdd(dept, id, univ) : false };
     }).filter(Boolean);
   }
 
@@ -286,6 +286,16 @@
     renderResults(ui);
   }
 
+  /** 사관학교를 찾으면: 70%컷이 공개되지 않아 목표 계획을 만들 수 없다 → 계산기의 참고 카드로 안내 */
+  function academyHint(ui) {
+    if (!/사관|육사|공사/.test(ui.query)) return null;
+    return el('p', { class: 'result-msg academy-hint' }, [
+      '사관학교(육사·공사)는 학생부 70%컷을 공개하지 않아 목표 계획을 만들 수 없어요. ',
+      el('a', { href: 'index.html#academy-section', text: '계산기 결과 맨 아래 ‘사관학교 (참고)’ 카드' }),
+      '에서 선발 방식과 비공식 내신 추정을 볼 수 있어요.',
+    ]);
+  }
+
   function renderResults(ui) {
     const univs = univList(ui);
     let only = ui.univFilter >= 0 ? ui.univFilter : null;
@@ -301,6 +311,8 @@
       if (r.synonym && units.length) {
         children.push(el('p', { class: 'small muted', text: '‘' + r.synonym.from + '’를 ‘' + r.synonym.to + '’로도 찾았어요.' }));
       }
+      const hint = academyHint(ui);
+      if (hint) children.push(hint);
     } else if (only != null) {
       units = univs[only].depts
         .map((d, i) => ({ univIndex: only, deptIndex: i, name: d.name }))
@@ -327,6 +339,8 @@
 
     if (!units.length) {
       renderNotFound(ui, q, only);
+      const hint = academyHint(ui);
+      if (hint) ui.resultsEl.insertBefore(hint, ui.resultsEl.firstChild);
       return;
     }
 
@@ -376,7 +390,7 @@
     const univ = univList(ui)[univIndex];
     const sm = univ.summary || {};
     const parts = TRACK_IDS.map((id) => {
-      const t = J.getTrack(id);
+      const t = J.trackOf(univ, id);
       const v = sm[t.summary];
       return v && isNum(v.median) ? TRACK_SHORT[id] + ' ' + fmt2(v.median) : null;
     }).filter(Boolean);
@@ -449,7 +463,7 @@
     });
 
     const n = (id) => {
-      const v = univ.summary ? univ.summary[J.getTrack(id).summary] : null;
+      const v = univ.summary ? univ.summary[J.trackOf(univ, id).summary] : null;
       return v ? v.n : 0;
     };
     const meta = dept
@@ -463,12 +477,13 @@
       }, [
         el('span', { class: 'opt-check', 'aria-hidden': 'true', text: on ? '✓' : '' }),
         el('span', { class: 'opt-text' }, [
-          el('span', { class: 'opt-label', text: o.label + ' · ' + o.name }),
+          el('span', { class: 'opt-label', text: o.label + ' · ' + o.name + (o.substitute ? ' (교과 대용)' : '') }),
           el('span', {
             class: 'opt-meta',
             text: o.cut == null
               ? '이 학과는 등급이 공개되지 않아 고를 수 없어요'
-              : '70%컷 ' + fmt2(o.cut) + ' (9등급제)' + (dept ? '' : ' · 학과 ' + n(o.id) + '개 중앙값') + (o.odd ? ' · 이례적 입결' : ''),
+              : '70%컷 ' + fmt2(o.cut) + ' (9등급제)' + (dept ? '' : ' · 학과 ' + n(o.id) + '개 중앙값') +
+                (o.substitute ? ' · 교과전형이 없어 지역균형 컷으로 봐요' : '') + (o.odd ? ' · 이례적 입결' : ''),
           }),
         ]),
       ]);
@@ -486,8 +501,8 @@
 
     const notes = [];
     if (!opts.length || opts.every((o) => o.cut == null)) notes.push(['warn', '이 목표는 공개된 70%컷이 없어 계산할 수 없어요. 다른 학과를 골라 주세요.']);
-    const dNote = dept ? J.deptNote(dept, track.id) : null;
-    const dOdd = dept ? J.isOdd(dept, track.id) : false;
+    const dNote = dept ? J.deptNote(dept, track.id, univ) : null;
+    const dOdd = dept ? J.isOdd(dept, track.id, univ) : false;
     if (dNote && dOdd) notes.push(['warn', '이례적 입결: ' + dNote + ' 이 컷을 목표로 잡으면 실제보다 쉬워 보일 수 있어요.']);
     if (track.rules === 'jonghap') notes.push(['warn', JONGHAP_NOTICE]);
     if (univ.note) notes.push(['info', '※ ' + univ.note]);
@@ -522,7 +537,7 @@
     const b = P.basis(sum.done, sum.doneCredits);
     const futureKeys = G.KEYS.filter((k) => sum.completedKeys.indexOf(k) < 0);
     const ctx = {
-      kind: 'ok', univ: univ, dept: dept, track: track, cut: cut, b: b, sum: sum, odd: dept ? J.isOdd(dept, track.id) : false,
+      kind: 'ok', univ: univ, dept: dept, track: track, cut: cut, b: b, sum: sum, odd: dept ? J.isOdd(dept, track.id, univ) : false,
       futureKeys: futureKeys, labels: sum.completedKeys.concat(futureKeys),
     };
     if (cut == null) {
@@ -633,14 +648,19 @@
     const t0 = g.targets[0];
     const t1 = g.targets[1];
     const safeLabel = J.levelLabel(t1.level) + '권까지';
+    // 목표선이 5학기 올1의 환산값보다 좋으면 ‘올1 영역’: 누구도 내신 평균만으로는 닿지 않는다 (CLAUDE.md 3-5 올1 표시)
+    const beyond = (t) => isBeyond(ui, ctx, t);
+    const BEYOND_VALUE = '올1 영역';
+    const BEYOND_SUB = '올1로도 내신 평균만으로는 못 닿아요';
     sec.setAttribute('data-state', b.done.length ? t0.status : 'no-input');
+    sec.setAttribute('data-beyond', beyond(t0) ? '1' : '0');
     const children = [h, targetLine(ctx), el('p', { class: 'small muted', text: '내 5등급 평균을 5학기 기준 9등급으로 바꿔 이 컷과 비교해요.' })];
 
     if (!b.done.length) {
       children.push(
         el('div', { class: 'result-stats need-stats' }, [
-          stat('main', '70%컷까지', t0.final == null ? '닿기 어려워요' : fmtTarget(t0.final), t0.final == null ? '1.00으로도 모자라요' : '5학기 평균 이하', chip(t0.level)),
-          stat('', safeLabel, t1.final == null ? '—' : fmtTarget(t1.final), t1.final == null ? '1.00으로도 모자라요' : '5학기 평균 이하', chip(t1.level)),
+          stat('main', '70%컷까지', t0.final == null ? BEYOND_VALUE : fmtTarget(t0.final), t0.final == null ? BEYOND_SUB : '5학기 평균 이하', chip(t0.level)),
+          stat('', safeLabel, t1.final == null ? BEYOND_VALUE : fmtTarget(t1.final), t1.final == null ? BEYOND_SUB : '5학기 평균 이하', chip(t1.level)),
         ]),
         el('p', { class: 'verdict' }, ['아직 넣은 학기가 없어서 5학기 전체 평균으로 보여 줘요. 2번에서 내신을 넣으면 남은 학기 목표와 상승 곡선이 나와요.'])
       );
@@ -655,11 +675,11 @@
       );
     } else {
       const needValue = (t) => {
-        if (t.status === 'impossible') return '닿기 어려워요';
+        if (t.status === 'impossible') return beyond(t) ? BEYOND_VALUE : '닿기 어려워요';
         return t.need >= 5 ? '5.00' : fmtTarget(t.need);
       };
       const needSub = (t) => {
-        if (t.status === 'impossible') return '남은 학기를 1.00으로 받아도 모자라요';
+        if (t.status === 'impossible') return beyond(t) ? BEYOND_SUB : '남은 학기를 1.00으로 받아도 모자라요';
         if (t.need >= 5) return '남은 학기에 어떤 성적이어도 닿아요';
         return '남은 ' + b.remaining + '학기 평균 이하';
       };
@@ -684,6 +704,11 @@
     setChildren(sec, children);
   }
 
+  /** 목표선(컷 + maxD)이 5학기 올1의 판정값보다 좋은지: ‘올1 영역’ */
+  function isBeyond(ui, ctx, t) {
+    return ctx.cut + t.maxD < J.topX(ui.data.conversion, 5) - J.EPS;
+  }
+
   /** 목표에 닿는 가장 쉬운 계획을 한 문장으로 */
   function verdictEl(ui, ctx) {
     const g = ctx.goal;
@@ -693,7 +718,14 @@
     const share = (id) => P.effortOf(ui.growth, id).share;
     let kind = 'good';
     let text;
-    if (t0.status === 'impossible') {
+    if (t0.status === 'impossible' && isBeyond(ui, ctx, t0)) {
+      // 올1 영역: 내신이 모자라서가 아니라, 5등급제 올1로는 닿지 않는 컷
+      kind = 'top';
+      const top5 = J.topX(ui.data.conversion, 5);
+      text = '이 컷(' + fmt2(ctx.cut) + ')은 5학기 올1의 9등급 환산값(' + fmt2(top5) + ')보다 좋아서, 남은 학기를 모두 1.00으로 받아도 ' +
+        '내신 평균만으로는 닿지 않는 ‘올1 영역’이에요. 합격자 대부분이 올1 수준이라 서류·면접·수능 최저 같은 다른 요소로 갈려요. ' +
+        '내신 목표는 남은 학기 올1이고, 나머지는 다른 준비로 채워야 해요.';
+    } else if (t0.status === 'impossible') {
       const top = g.plans.filter((p) => p.id === 'ceiling')[0];
       kind = 'bad';
       text = '남은 학기를 모두 1.00으로 받아도 5학기 최종 ' + fmt2(top.final) + ' → 9등급 ' + fmt2(top.judge.nine) +

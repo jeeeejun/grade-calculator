@@ -409,7 +409,7 @@
   // ---------------------------------------------------------------------------
   /**
    * @param ctx {sum, data, deptMode, countAt(x) → {total, levels: {safe, fit, reach, challenge}}}
-   * @returns null(A탭) | {state, x: null} (계산할 수 없음) | {state: 'ready', x, nine, tag, text, attrs}
+   * @returns null(A탭) | {state, x: null} (계산할 수 없음) | {state: 'ready', x, nine, avg5, n, tag, text, attrs}
    */
   function render(ui, ctx) {
     const tab = ui.state.tab;
@@ -502,6 +502,8 @@
       state: 'ready',
       x: sel.x,
       nine: sel.conv.nine,
+      avg5: sel.result.final, // 올1 표시용: 판정값을 만든 5등급 평균과 학기 수
+      n: 5,
       tag: 'B',
       text: shortName(sel.mode) + ' · 5학기 최종 9등급',
       attrs: { scenario: sel.mode, final: C.round(sel.result.final, 4) },
@@ -737,6 +739,8 @@
       state: 'ready',
       x: nextX,
       nine: next.nine,
+      avg5: r.next,
+      n: r.semesters,
       tag: 'C',
       text: nextKey + ' 목표 ' + fmt2(parsed.value) + ' 달성 시 · ' + r.semesters + '학기 누적 9등급',
       attrs: { target: parsed.value, next: C.round(r.next, 4) },

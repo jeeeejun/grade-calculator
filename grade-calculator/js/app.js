@@ -16,6 +16,7 @@
   const FILTER_KEY = GC.storage.KEYS.filters;
   const DEPT_KEY = GC.storage.KEYS.depts;
   const SCENARIO_KEY = GC.storage.KEYS.scenario;
+  const TRACK_KEY = GC.storage.KEYS.track;
 
   function count(x) {
     return x.toLocaleString('ko-KR') + '개';
@@ -69,6 +70,10 @@
       onEditSelection: () => {
         if (dept) dept.openSearch();
       },
+      track: GC.storage.load(TRACK_KEY, null),
+      onTrackChange: (track) => {
+        if (storageOk) GC.storage.save(TRACK_KEY, track);
+      },
       scenario: GC.storage.load(SCENARIO_KEY, null),
       onScenarioChange: (state) => {
         if (storageOk) GC.storage.save(SCENARIO_KEY, state);
@@ -99,6 +104,15 @@
     });
     GC.app.input = input.getSummary();
     result.setInput(GC.app.input);
+
+    // 사관학교 참고 카드: 따로 읽고, 못 읽어도 계산기는 그대로 쓴다
+    GC.data.loadAcademies().then(
+      (info) => {
+        GC.app.academies = info;
+        result.setAcademies(info);
+      },
+      () => {}
+    );
 
     GC.data.loadAll().then(
       (data) => {

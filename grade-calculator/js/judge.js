@@ -70,9 +70,95 @@
     return convertApi().round(nine, 2);
   }
 
+  // ---------------------------------------------------------------------------
+  // 올1 표시 (판정 묶음은 3-5 그대로, 보여 주는 말만 다르게)
+  // 5등급제에서 가장 좋은 평균은 1.00(올1)이다. 그런데 9등급제 70%컷 중에는 올1을 9등급으로 바꾼 값보다
+  // 좋은 컷(예: 1.00)이 있어서, 올1 학생도 ‘소신·도전’이 된다. 이런 곳은 내신 평균으로는 더 가를 수 없다.
+  // ---------------------------------------------------------------------------
+  /** 5등급 평균 1.00을 n학기 받았을 때의 판정값 x. 5등급제로는 이보다 좋은 x가 나오지 않는다 */
+  function topX(conv, n) {
+    return judgeX(convertApi().toNine(1.0, n, conv).nine);
+  }
+
+  /**
+   * 올1 기준값.
+   * @param avg5 판정값을 만든 5등급 평균(누적·최종), n 그 평균의 학기 수(시나리오 최종은 5)
+   * @returns {{n, top: boolean, topN, top5}}
+   *   top: 내 평균이 1.00(올1), topN: n학기 올1의 x, top5: 5학기 올1의 x(5등급제로 닿을 수 있는 가장 좋은 x)
+   */
+  function topInfo(avg5, n, conv) {
+    return { n: n, top: isNum(avg5) && avg5 <= 1 + EPS, topN: topX(conv, n), top5: topX(conv, 5) };
+  }
+
+  /**
+   * 카드 하나의 올1 표시.
+   * @returns 'beyond' | 'keep' | null
+   *   beyond: 컷이 5학기 올1의 x보다 좋다 → ‘올1 영역’(올1로도 내신 평균만으로는 닿지 않는다)
+   *   keep:   내가 올1이고 아직 못 닿았지만, 남은 학기도 올1이면 닿는 컷 → ‘올1 유지’
+   *   null:   그 밖 (컷이 없음, 이미 닿음, 내신을 올리면 닿는 보통의 경우)
+   */
+  function topKind(c, x, info) {
+    if (!info || !isNum(c) || !isNum(x)) return null;
+    if (c < info.top5 - EPS) return 'beyond';
+    if (info.top && x - c > EPS) return 'keep';
+    return null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 사관학교 참고 판정 (data/academies.json)
+  // 사관학교는 학생부 70%컷을 공개하지 않아 안정~도전 판정을 하지 않는다. 비공식 추정 범위 [low, high](9등급)와
+  // 내 판정값 x를 비교해 범위보다 좋은지·안인지·낮은지만 ‘참고’로 알려 준다.
+  // ---------------------------------------------------------------------------
+  /** @returns 'better' | 'within' | 'worse' | null */
+  function estimateLevel(x, est) {
+    if (!est || !isNum(x) || !isNum(est.low) || !isNum(est.high)) return null;
+    if (x < est.low - EPS) return 'better';
+    if (x <= est.high + EPS) return 'within';
+    return 'worse';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 학생부종합 ‘후한 컷’ 경고 (판정은 3-5 그대로, 경고만 붙인다)
+  // 서류 위주 종합 전형은 내신이 낮은 특목·자사고 합격생 때문에 내신 70%컷이 높게(후하게) 잡힌다.
+  // 같은 학과(대학 카드는 같은 범위의 대표값)의 교과 컷보다 LENIENT_GAP 이상 나쁘면 경고한다.
+  // ---------------------------------------------------------------------------
+  const LENIENT_GAP = 1.0;
+
+  /**
+   * @param c 종합 전형 컷, g 같은 학과·대학의 교과 컷, trackId 전형
+   * @returns {gap, g}|null — 종합 계열 전형이고 c − g ≥ LENIENT_GAP이면 경고
+   */
+  function lenientCut(c, g, trackId) {
+    if (getTrack(trackId).rules !== 'jonghap' || !isNum(c) || !isNum(g)) return null;
+    const gap = c - g;
+    return gap >= LENIENT_GAP - EPS ? { gap: gap, g: g } : null;
+  }
+
+  /**
+   * 학과 칸(judgeUnits·judgeDepartments 항목)의 ‘후한 컷 주의’.
+   * 출처로 확인한 이례적 입결 칸은 그 설명에 같은 학과 교과 컷과의 비교가 들어 있어 따로 달지 않는다.
+   */
+  function lenientUnit(item, trackId) {
+    return item && !item.odd ? lenientCut(item.c, item.gRef, trackId) : null;
+  }
+
   function getTrack(id) {
     const t = TRACKS[id || 'gyogwa'];
     if (!t) throw new Error('알 수 없는 전형: ' + id);
+    return t;
+  }
+
+  /**
+   * 이 대학에서 실제로 읽을 전형.
+   * 교과전형이 없고 두 번째 종합 전형(서울대 지역균형)이 있으면, 교과 탭에서는 그 컷을 교과 대용값으로 쓴다(substitute: true).
+   * 판정 기준은 교과 그대로, 컷·전형 이름·대학 대표값만 두 번째 종합 전형 칸에서 읽는다. 데이터 숫자는 바꾸지 않는다.
+   */
+  function trackOf(univ, id) {
+    const t = getTrack(id);
+    const alt = TRACKS.jonghap2;
+    if (t.id === 'gyogwa' && univ && !univ[t.nameField] && univ[alt.nameField]) {
+      return { id: t.id, label: t.label, cut: alt.cut, summary: alt.summary, nameField: alt.nameField, rules: t.rules, substitute: true };
+    }
     return t;
   }
 
@@ -159,15 +245,15 @@
     return c ? c.field : '';
   }
 
-  /** 학과의 그 전형 칸 비고 (원자료 다섯째 칸, 없으면 null) */
-  function deptNote(dept, trackId) {
-    const k = getTrack(trackId).cut;
+  /** 학과의 그 전형 칸 비고 (원자료 다섯째 칸, 없으면 null). univ를 주면 실제로 읽는 칸(서울대 교과 대용 = j2)을 본다 */
+  function deptNote(dept, trackId, univ) {
+    const k = trackOf(univ, trackId).cut;
     return dept && dept.notes && dept.notes[k] ? dept.notes[k] : null;
   }
 
-  /** 그 전형 값이 출처로 확인한 이례적 입결인가 (값은 그대로 판정에 쓰고 화면에 경고만 붙인다) */
-  function isOdd(dept, trackId) {
-    const k = getTrack(trackId).cut;
+  /** 그 전형 값이 출처로 확인한 이례적 입결인가 (값은 그대로 판정에 쓰고 화면에 경고만 붙인다). univ는 deptNote와 같다 */
+  function isOdd(dept, trackId, univ) {
+    const k = trackOf(univ, trackId).cut;
     return !!(dept && Array.isArray(dept.odd) && dept.odd.indexOf(k) >= 0);
   }
 
@@ -240,21 +326,26 @@
       if (o.region && u.region !== o.region) return;
       if (o.group && u.group !== o.group) return;
       const depts = u.depts || [];
+      const ut = trackOf(u, t.id);
       let c;
       let n;
       let deptCount;
+      let gRef; // 같은 범위의 교과 대표값 (종합 ‘후한 컷’ 경고용)
       if (o.field) {
         const inField = depts.filter((d) => fieldOf(cats, d) === o.field);
         if (!inField.length) return; // 그 계열 학과가 없는 대학은 결과에서 뺀다
-        const cuts = inField.map((d) => d[t.cut]).filter(isNum);
+        const cuts = inField.map((d) => d[ut.cut]).filter(isNum);
         c = median(cuts);
         n = cuts.length;
         deptCount = inField.length;
+        gRef = median(inField.map((d) => d.g).filter(isNum));
       } else {
-        const s = u.summary ? u.summary[t.summary] : null;
+        const s = u.summary ? u.summary[ut.summary] : null;
         c = s && isNum(s.median) ? s.median : null;
         n = s ? s.n : 0;
         deptCount = depts.length;
+        const sg = u.summary ? u.summary.gyogwa : null;
+        gRef = sg && isNum(sg.median) ? sg.median : null;
       }
       out.total++;
       const r = classify(x, c, t.id);
@@ -265,9 +356,11 @@
         name: u.name,
         region: u.region,
         group: u.group,
-        trackName: u[t.nameField] || null,
+        trackName: u[ut.nameField] || null,
+        substitute: !!ut.substitute,
         note: u.note || null,
         c: c,
+        gRef: gRef,
         n: n,
         deptCount: deptCount,
         basis: o.field ? 'field' : 'summary',
@@ -276,7 +369,7 @@
         reason: null,
       };
       if (r.undisclosed) {
-        item.reason = u[t.nameField] == null ? 'no-track' : 'undisclosed';
+        item.reason = u[ut.nameField] == null ? 'no-track' : 'undisclosed';
         out.undisclosed.push(item);
       } else if (r.level) {
         out.levels[r.level].push(item);
@@ -296,11 +389,12 @@
    * 한 대학의 학과별 판정 (대학 카드를 펼쳤을 때)
    * @param opts {track, field} — field가 있으면 그 계열 학과만
    * @returns {{judged: [], undisclosed: []}} judged는 컷 오름차순, level null = 판정 범위 밖
-   *   항목: {name, cat, catName, field, c, d, level, index, deptNote, odd}
+   *   항목: {name, cat, catName, field, c, gRef, d, level, index, deptNote, odd}
    */
   function judgeDepartments(data, univ, x, opts) {
     const o = opts || {};
     const t = getTrack(o.track);
+    const ut = trackOf(univ, t.id);
     const cats = categoryIndex(data);
     const judged = [];
     const undisclosed = [];
@@ -308,11 +402,11 @@
       const cat = cats[dept.cat];
       const field = cat ? cat.field : '';
       if (o.field && field !== o.field) return;
-      const c = isNum(dept[t.cut]) ? dept[t.cut] : null;
+      const c = isNum(dept[ut.cut]) ? dept[ut.cut] : null;
       const r = classify(x, c, t.id);
       const item = {
-        name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: c, d: r.d, level: r.level, index: index,
-        deptNote: deptNote(dept, t.id), odd: isOdd(dept, t.id),
+        name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: c, gRef: isNum(dept.g) ? dept.g : null,
+        d: r.d, level: r.level, index: index, deptNote: deptNote(dept, t.id, univ), odd: isOdd(dept, t.id, univ),
       };
       (r.undisclosed ? undisclosed : judged).push(item);
     });
@@ -335,7 +429,7 @@
    *   undisclosed: [],                 // 컷 없음: reason 'no-track'(그 대학에 전형 없음) | 'undisclosed'(등급 미공개)
    *   shown
    * }}
-   * 항목: {univ, dept, univIndex, deptIndex, id, univName, name, cat, catName, field, region, group, trackName, note, deptNote, odd, c, d, level, reason}
+   * 항목: {univ, dept, univIndex, deptIndex, id, univName, name, cat, catName, field, region, group, trackName, substitute, note, deptNote, odd, c, gRef, d, level, reason}
    * (note = 대학 비고, deptNote = 그 학과·전형 비고, odd = 출처로 확인한 이례적 입결)
    */
   function judgeUnits(data, refs, x, opts) {
@@ -353,6 +447,7 @@
       const u = univs[ref.univIndex];
       const dept = u && u.depts ? u.depts[ref.deptIndex] : null;
       if (!dept) return;
+      const ut = trackOf(u, t.id);
       if (o.region && u.region !== o.region) return;
       if (o.group && u.group !== o.group) return;
       const cat = cats[dept.cat];
@@ -363,7 +458,7 @@
         seenUniv[ref.univIndex] = true;
         out.univCount++;
       }
-      const c = isNum(dept[t.cut]) ? dept[t.cut] : null;
+      const c = isNum(dept[ut.cut]) ? dept[ut.cut] : null;
       const r = classify(x, c, t.id);
       const item = {
         univ: u,
@@ -378,17 +473,19 @@
         field: field,
         region: u.region,
         group: u.group,
-        trackName: u[t.nameField] || null,
+        trackName: u[ut.nameField] || null,
+        substitute: !!ut.substitute,
         note: u.note || null,
-        deptNote: deptNote(dept, t.id),
-        odd: isOdd(dept, t.id),
+        deptNote: deptNote(dept, t.id, u),
+        odd: isOdd(dept, t.id, u),
         c: c,
+        gRef: isNum(dept.g) ? dept.g : null, // 같은 학과의 교과 컷 (종합 ‘후한 컷’ 경고용)
         d: r.d,
         level: r.level,
         reason: null,
       };
       if (r.undisclosed) {
-        item.reason = u[t.nameField] == null ? 'no-track' : 'undisclosed';
+        item.reason = u[ut.nameField] == null ? 'no-track' : 'undisclosed';
         out.undisclosed.push(item);
       } else if (r.level) {
         out.levels[r.level].push(item);
@@ -412,7 +509,15 @@
     FIELD_ORDER: FIELD_ORDER,
     EPS: EPS,
     judgeX: judgeX,
+    topX: topX,
+    topInfo: topInfo,
+    topKind: topKind,
+    LENIENT_GAP: LENIENT_GAP,
+    estimateLevel: estimateLevel,
+    lenientCut: lenientCut,
+    lenientUnit: lenientUnit,
     getTrack: getTrack,
+    trackOf: trackOf,
     rulesFor: rulesFor,
     levelLabel: levelLabel,
     classify: classify,

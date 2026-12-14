@@ -114,8 +114,8 @@
    * 그 대학에 전형이 없거나 등급이 공개되지 않았으면 null.
    */
   function cutOf(univ, dept, trackId) {
-    const t = J().getTrack(trackId);
     if (!univ) return null;
+    const t = J().trackOf(univ, trackId);
     if (dept) return isNum(dept[t.cut]) ? dept[t.cut] : null;
     const s = univ.summary ? univ.summary[t.summary] : null;
     return s && isNum(s.median) ? s.median : null;

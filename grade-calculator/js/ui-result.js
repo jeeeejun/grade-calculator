@@ -23,10 +23,29 @@
   const DS = GC.deptSearch;
   const fmt2 = C.fmt2;
 
-  const TRACK = 'gyogwa'; // 이번 화면은 학생부교과만 (학생부종합 탭은 따로 붙인다)
+  // 전형 탭: 학생부교과 · 학생부종합(참고) · 학생부종합 2(서울대 지역균형·고려대 계열적합)
+  const TRACK_IDS = ['gyogwa', 'jonghap', 'jonghap2'];
+  const TRACK_SHORT = { gyogwa: '교과', jonghap: '종합', jonghap2: '종합 2' };
+  const TRACK_TAB = { gyogwa: '학생부교과', jonghap: '학생부종합', jonghap2: '종합 2' };
+  const TRACK_NOTE = {
+    gyogwa: '서울대는 교과전형이 없어서 지역균형(종합) 컷을 교과 대용으로 써요. 지역균형은 교과만 보는 전형이 아니라 참고로만 보세요.',
+    jonghap: '(참고) 서류·면접 비중이 커서 내신만으로 판단할 수 없어요. 특목·자사고 합격자도 포함된 컷이라 참고로만 보세요. ' +
+      '종합 컷이 같은 학과 교과 컷보다 ' + J.LENIENT_GAP.toFixed(1) + '등급 이상 후한 곳은 ‘후한 컷 주의’로 표시해요.',
+    jonghap2: '(지역균형) 서울대 지역균형, 고려대 계열적합처럼 두 번째 종합 전형이 있는 대학만 나와요. 판정 기준은 학생부종합과 같고, 내신만으로 판단할 수 없어요. ' +
+      '다른 대학의 지역균형·농어촌(기회균형) 전형은 공개된 70%컷 자료를 찾지 못해 아직 넣지 못했어요.',
+  };
   const CARD_FIRST = 8; // 판정 묶음마다 처음에 보여 줄 카드 수
   const CARD_STEP = 20; // '더 보기'를 누를 때마다 더 보여 줄 카드 수
-  const REASON = { 'no-track': '교과전형 없음', undisclosed: '등급 미공개' };
+  function reasonText(ui, key) {
+    return key === 'no-track' ? TRACK_SHORT[ui.track] + '전형 없음' : '등급 미공개';
+  }
+  /** 이 전형에 없는 대학(no-track)을 목록에서 뺄지: 종합 2는 두 대학만 있어서 나머지를 줄줄이 적지 않는다 */
+  function hideNoTrack(ui) {
+    return ui.track === 'jonghap2';
+  }
+  function visibleUndisclosed(ui, list) {
+    return hideNoTrack(ui) ? list.filter((it) => it.reason !== 'no-track') : list;
+  }
   const RESEARCH_URL = 'docs/research.html'; // GitHub Pages가 docs/research.md를 이 주소로 보여 준다
 
   function count(n) {
@@ -35,6 +54,31 @@
 
   function chip(level) {
     return el('span', { class: 'chip lv-' + (level || 'out'), text: level ? J.levelLabel(level) : '범위 밖' });
+  }
+
+  /** 판정 배지 + 추가 배지(올1 표시·후한 컷 주의) */
+  function chips(level, extras) {
+    const more = (extras || []).filter(Boolean);
+    if (!more.length) return chip(level);
+    return el('span', { class: 'uc-chips' }, [chip(level)].concat(more));
+  }
+
+  /** 학생부종합 ‘후한 컷’ 경고: 판정은 그대로, 같은 학과(대학) 교과 컷과 비교해 알려 준다 */
+  function lenientOf(ui, c, gRef) {
+    return J.lenientCut(c, gRef, ui.track);
+  }
+
+  function warnChip() {
+    return el('span', { class: 'chip warn-chip', text: '후한 컷 주의' });
+  }
+
+  function warnLine(w, c, isUniv) {
+    if (!w) return null;
+    return el('span', {
+      class: 'uc-note warn-line',
+      text: '※ 종합 컷(' + fmt2(c) + ')이 ' + (isUniv ? '이 대학 교과 대표값(' : '같은 학과 교과 컷(') + fmt2(w.g) + ')보다 ' + w.gap.toFixed(2) +
+        '등급 후해요. 서류 위주 전형이라 특목·자사고 합격생 때문에 내신 컷이 실제보다 쉬워 보일 수 있어요. 일반고라면 교과 컷도 함께 보세요.',
+    });
   }
 
   function gapText(d) {
@@ -62,6 +106,8 @@
    *   section          결과 영역 요소
    *   filters          처음 필터 값(저장값, 비었거나 망가져도 됨)
    *   onFiltersChange  (filters) => void — 사용자가 필터를 바꿀 때마다
+   *   track            처음 전형(저장값): 'gyogwa' | 'jonghap' | 'jonghap2'
+   *   onTrackChange    (track) => void — 전형 탭을 바꿀 때마다
    *   onEditSelection  () => void — '학과 바꾸기'·'학과 고르기'를 누를 때 (시작 화면의 학과 선택으로)
    *   scenario         계산 방식 탭과 B·C 값의 저장값 (없거나 망가져도 됨)
    *   onScenarioChange (state) => void — 탭이나 B·C 값을 바꿀 때마다
@@ -69,6 +115,8 @@
   function mount(opts) {
     const ui = {
       section: opts.section,
+      track: TRACK_IDS.indexOf(opts.track) >= 0 ? opts.track : 'gyogwa',
+      onTrackChange: opts.onTrackChange || function () {},
       savedFilters: opts.filters || null,
       onFiltersChange: opts.onFiltersChange || function () {},
       onEditSelection: opts.onEditSelection || function () {},
@@ -80,6 +128,7 @@
       error: null,
       input: null,
       items: [], // 시작 화면에서 고른 학과 ({type:'cat', id} | {type:'name', name})
+      academies: null, // 사관학교 참고 정보 (data/academies.json)
       options: null,
       filters: { region: '', group: '', field: '' },
       open: {}, // 펼친 대학 카드 (id → true)
@@ -112,12 +161,16 @@
         ui.more = {};
         render(ui);
       },
+      /** 사관학교 참고 정보 (data/academies.json, 못 읽었으면 null) */
+      setAcademies: (info) => {
+        ui.academies = info || null;
+        render(ui);
+      },
       getFilters: () => Object.assign({}, ui.filters),
     };
   }
 
   function build(ui) {
-    const rules = J.describeRules(TRACK);
     ui.head = el('div', { class: 'result-head' });
     ui.judgeTitle = el('h3', { id: 'judge-title' });
     ui.selLine = el('div', { class: 'sel-line' });
@@ -125,22 +178,37 @@
     ui.filtersEl = el('div', { class: 'filters' });
     ui.countEl = el('p', { class: 'result-count', 'aria-live': 'polite' });
     ui.listEl = el('div', { class: 'result-list' });
+    ui.academyEl = el('section', { class: 'academy-area', id: 'academy-section', 'aria-labelledby': 'academy-title', hidden: true });
     ui.basisEl = el('p', { class: 'basis-line', id: 'judge-basis' });
+    ui.topNote = el('div', { class: 'top-note', id: 'top-note', hidden: true });
+    ui.trackBar = el('div', { class: 'seg track-seg', role: 'group', 'aria-label': '전형' });
+    ui.trackBtns = {};
+    TRACK_IDS.forEach((id) => {
+      const b = el('button', { type: 'button', class: 'seg-btn', 'aria-pressed': 'false', 'data-track': id, text: TRACK_TAB[id] });
+      b.addEventListener('click', () => setTrack(ui, id));
+      ui.trackBar.appendChild(b);
+      ui.trackBtns[id] = b;
+    });
+    ui.trackNote = el('p', { class: 'small track-note', id: 'track-note', hidden: true });
+    ui.legendEl = el('ul', { class: 'legend', 'aria-label': '판정 기준' });
     ui.judgeArea = el('div', { class: 'judge-area', hidden: true }, [
+      ui.trackBar,
+      ui.trackNote,
       ui.judgeTitle,
       ui.basisEl,
+      ui.topNote,
       el('p', {
         class: 'small muted',
         text: '2026학년도 수시 최종등록자 70%컷(9등급제)과 내 환산값을 비교해요. 9등급은 숫자가 작을수록 좋아요. ' +
           '여유 = 컷 − 내 환산값, 부족 = 내 환산값 − 컷.',
       }),
-      el('ul', { class: 'legend', 'aria-label': '판정 기준' }, rules.levels.map((r) => el('li', {}, [chip(r.level), ' ' + r.text]))
-        .concat([el('li', {}, [chip(null), ' ' + rules.hiddenText])])),
+      ui.legendEl,
       ui.selLine,
       ui.modeNote,
       ui.filtersEl,
       ui.countEl,
       ui.listEl,
+      ui.academyEl,
     ]);
     ui.foot = el('div', { class: 'result-foot' });
 
@@ -225,7 +293,7 @@
   // 그리기
   // ---------------------------------------------------------------------------
   // 결과 영역에 붙이는 data-* (검증과 브라우저 점검용). 그릴 때마다 지우고 다시 붙인다
-  const DATA_ATTRS = ['nine', 'x', 'tab', 'scenario', 'final', 'target', 'next'];
+  const DATA_ATTRS = ['nine', 'x', 'tab', 'scenario', 'final', 'target', 'next', 'top'];
 
   function render(ui) {
     const sum = ui.input;
@@ -251,7 +319,7 @@
         return;
       }
       Object.keys(scn.attrs || {}).forEach((k) => ui.section.setAttribute('data-' + k, String(scn.attrs[k])));
-      return showJudge(ui, scn.x, scn.nine, scn.tag, scn.text);
+      return showJudge(ui, scn.x, scn.nine, scn.tag, scn.text, scn.avg5, scn.n);
     }
 
     if (!sum || !sum.completedCount) {
@@ -262,11 +330,15 @@
     const conv = C.toNine(sum.current, sum.completedCount, ui.data.conversion);
     const x = J.judgeX(conv.nine); // 판정은 화면에 보이는 환산값(소수 둘째 자리)으로
     renderHead(ui, sum, conv);
-    showJudge(ui, x, conv.nine, 'A', '지금 내신 · 끝난 ' + sum.completedCount + '학기 누적 9등급');
+    showJudge(ui, x, conv.nine, 'A', '지금 내신 · 끝난 ' + sum.completedCount + '학기 누적 9등급', sum.current, sum.completedCount);
   }
 
   /** 판정 영역을 환산값 x로 그린다. 맨 위 한 줄에 어느 탭의 어떤 값으로 판정했는지 적는다 */
-  function showJudge(ui, x, nine, tag, text) {
+  function showJudge(ui, x, nine, tag, text, avg5, n) {
+    // 올1 표시 기준: 판정값을 만든 5등급 평균이 1.00인지, 5학기 올1의 x는 얼마인지
+    ui.x = x;
+    ui.top = J.topInfo(avg5, n, ui.data.conversion);
+    ui.section.setAttribute('data-top', ui.top.top ? '1' : '0');
     setChildren(ui.basisEl, [
       el('span', { class: 'basis-label', text: '판정에 쓴 값' }),
       el('span', { class: 'basis-text' }, [el('span', { class: 'rtab-key', 'aria-hidden': 'true', text: tag }), ' ' + text + ' ', el('b', { text: fmt2(x) })]),
@@ -309,13 +381,90 @@
     ]);
   }
 
+  function setTrack(ui, id) {
+    if (id === ui.track) return;
+    ui.track = id;
+    ui.more = {};
+    ui.open = {};
+    ui.counts = {};
+    ui.countSize = 0;
+    ui.onTrackChange(id);
+    render(ui);
+  }
+
+  /** 내 평균이 올1이면: 내신은 최고점이고, 소신·도전은 내신이 모자라서가 아니라는 안내 */
+  function renderTopNote(ui) {
+    const t = ui.top;
+    ui.topNote.hidden = !(t && t.top);
+    if (ui.topNote.hidden) return;
+    const top5 = fmt2(t.top5);
+    setChildren(ui.topNote, [
+      el('p', { class: 'top-title' }, [topChip('top'), ' 평균 1.00 — 내신은 이미 최고점이에요.']),
+      el('p', {
+        text: (t.n < 5 ? '남은 학기도 올1을 지키면 5학기 환산값이 ' + top5 + '까지 좋아져요(카드의 ‘올1 유지’). ' : '') +
+          '컷이 ' + top5 + '보다 좋은 곳(‘올1 영역’)은 올1이어도 내신 평균만으로는 닿지 않아요. 그런 곳의 소신·도전은 ‘내신이 모자라다’는 뜻이 아니라, ' +
+          '합격자 대부분이 올1 수준이라 서류·면접·수능 최저 같은 다른 요소로 갈린다는 뜻이에요.',
+      }),
+    ]);
+  }
+
+  /** 올1 표시 배지: top(내가 올1) · beyond(올1 영역) · keep(올1 유지) */
+  function topChip(kind) {
+    const text = { top: '올1', beyond: '올1 영역', keep: '올1 유지' }[kind];
+    return el('span', { class: 'chip top-chip top-' + kind, text: text });
+  }
+
+  function topKindOf(ui, c) {
+    return J.topKind(c, ui.x, ui.top);
+  }
+
+  /** 카드의 올1 설명 한 줄 */
+  function topLine(ui, kind) {
+    if (!kind) return null;
+    const top5 = fmt2(ui.top.top5);
+    const text = kind === 'beyond'
+      ? '※ 올1 영역: 5학기 올1(9등급 ' + top5 + ')보다 좋은 컷이라 내신 평균만으로는 닿지 않아요. 서류·면접·수능 최저 같은 다른 요소로 갈려요.'
+      : '※ 남은 학기도 올1이면 5학기 환산 ' + top5 + '로 이 컷에 닿아요.';
+    return el('span', { class: 'uc-note top-line', text: text });
+  }
+
+  /** 차이: 내가 올1이고 올1 표시가 붙은 카드는 ‘부족’ 대신 ‘컷과 차이’ (내신으로는 더 줄일 수 없는 차이라서) */
+  function gapFor(ui, d, kind) {
+    if (kind && ui.top && ui.top.top) {
+      const g = J.gap(d);
+      return el('b', { class: 'uc-gap nowrap top-gap', text: '컷과 차이 ' + g.value.toFixed(2) });
+    }
+    return gapEl(d);
+  }
+
+  /** 범위 밖 목록·학과 줄에 붙이는 짧은 표시 */
+  function topSuffix(kind) {
+    return kind === 'beyond' ? ' · 올1 영역' : kind === 'keep' ? ' · 올1 유지' : '';
+  }
+
+  /** 전형 탭 표시·판정 기준표·안내 문구 */
+  function renderTrack(ui) {
+    TRACK_IDS.forEach((id) => ui.trackBtns[id].setAttribute('aria-pressed', id === ui.track ? 'true' : 'false'));
+    ui.section.setAttribute('data-track', ui.track);
+    const note = TRACK_NOTE[ui.track];
+    ui.trackNote.textContent = note;
+    ui.trackNote.hidden = !note;
+    const rules = J.describeRules(ui.track);
+    setChildren(ui.legendEl, rules.levels.map((r) => el('li', {}, [chip(r.level), ' ' + r.text]))
+      .concat([el('li', {}, [chip(null), ' ' + rules.hiddenText])]));
+  }
+
   function renderJudge(ui, x) {
     const deptMode = ui.items.length > 0;
     ui.section.setAttribute('data-mode', deptMode ? 'dept' : 'univ');
-    ui.judgeTitle.textContent = deptMode ? '학생부교과 학과 판정' : '학생부교과 대학 판정';
+    renderTrack(ui);
+    renderTopNote(ui);
+    ui.judgeTitle.textContent = J.TRACKS[ui.track].label + (deptMode ? ' 학과 판정' : ' 대학 판정');
     renderSelLine(ui, deptMode);
     if (deptMode) renderUnits(ui, x);
     else renderUnivs(ui, x);
+    // 사관학교 참고 카드: 안정~도전 판정과 따로, 같은 환산값으로
+    if (GC.academyUI) GC.academyUI.render(ui.academyEl, ui.academies, x);
   }
 
   /** 고른 학과 한 줄 + [학과 바꾸기] (학과를 고르지 않았으면 [학과 고르기] 안내) */
@@ -365,10 +514,10 @@
       if (items.length) children.push(levelGroup(ui, l, items, '곳', (it) => uniCard(ui, it, x)));
     });
     if (res.hidden.length) {
-      children.push(outBox('판정 범위 밖(' + J.describeRules(TRACK).hiddenText + ') 대학 ' + res.hidden.length + '곳', res.hidden,
-        (it) => [el('b', { text: it.name }), ' ' + fmt2(it.c) + ' · ' + gapText(it.d)]));
+      children.push(outBox('판정 범위 밖(' + J.describeRules(ui.track).hiddenText + ') 대학 ' + res.hidden.length + '곳', res.hidden,
+        (it) => [el('b', { text: it.name }), ' ' + fmt2(it.c) + ' · ' + gapText(it.d) + topSuffix(topKindOf(ui, it.c))]));
     }
-    if (res.undisclosed.length) children.push(undisclosedUnivs(res.undisclosed));
+    if (res.undisclosed.length) children.push(undisclosedUnivs(ui, res.undisclosed));
     setChildren(ui.listEl, children);
     setCounts(ui, res);
   }
@@ -391,13 +540,13 @@
     }
     J.LEVELS.forEach((l) => {
       const items = res.levels[l.id];
-      if (items.length) children.push(levelGroup(ui, l, items, '개', (it) => unitCard(it)));
+      if (items.length) children.push(levelGroup(ui, l, items, '개', (it) => unitCard(ui, it)));
     });
     if (res.hidden.length) {
-      children.push(outBox('판정 범위 밖(' + J.describeRules(TRACK).hiddenText + ') 학과 ' + count(res.hidden.length) + '개', res.hidden,
-        (it) => [el('b', { text: it.univName }), ' ' + it.name + ' ' + fmt2(it.c) + ' · ' + gapText(it.d) + (it.odd ? ' · 이례적 입결' : '')]));
+      children.push(outBox('판정 범위 밖(' + J.describeRules(ui.track).hiddenText + ') 학과 ' + count(res.hidden.length) + '개', res.hidden,
+        (it) => [el('b', { text: it.univName }), ' ' + it.name + ' ' + fmt2(it.c) + ' · ' + gapText(it.d) + topSuffix(topKindOf(ui, it.c)) + (it.odd ? ' · 이례적 입결' : '')]));
     }
-    if (res.undisclosed.length) children.push(undisclosedUnits(res.undisclosed));
+    if (res.undisclosed.length) children.push(undisclosedUnits(ui, res.undisclosed));
     setChildren(ui.listEl, children);
     setCounts(ui, res);
   }
@@ -405,14 +554,26 @@
   /** 환산값 x로 판정 (학과를 골랐으면 고른 학과, 아니면 대학 대표값). 지금 필터 그대로 */
   function judgeAt(ui, x) {
     const f = ui.filters;
-    const opts = { track: TRACK, region: f.region, group: f.group, field: f.field };
-    if (ui.items.length) return J.judgeUnits(ui.data, DS.unitsFor(ui.data, ui.items), x, opts);
-    return J.judgeUniversities(ui.data, x, opts);
+    const opts = { track: ui.track, region: f.region, group: f.group, field: f.field };
+    const res = ui.items.length ? J.judgeUnits(ui.data, DS.unitsFor(ui.data, ui.items), x, opts) : J.judgeUniversities(ui.data, x, opts);
+    if (hideNoTrack(ui)) {
+      // 이 전형이 없는 대학은 세지도 적지도 않는다
+      const keep = visibleUndisclosed(ui, res.undisclosed);
+      res.total -= res.undisclosed.length - keep.length;
+      res.undisclosed = keep;
+      if (res.univCount != null) {
+        const seen = {};
+        J.LEVELS.forEach((l) => res.levels[l.id].forEach((it) => { seen[it.univIndex] = true; }));
+        res.hidden.concat(keep).forEach((it) => { seen[it.univIndex] = true; });
+        res.univCount = Object.keys(seen).length;
+      }
+    }
+    return res;
   }
 
   /** B·C 비교표용: 환산값 x일 때 판정 묶음별 대학(학과) 수. 아래 판정 카드와 같은 조건으로 센다 */
   function countAt(ui, x) {
-    const key = JSON.stringify([x, ui.filters, ui.items]);
+    const key = JSON.stringify([ui.track, x, ui.filters, ui.items]);
     if (Object.prototype.hasOwnProperty.call(ui.counts, key)) return ui.counts[key];
     const res = judgeAt(ui, x);
     const levels = {};
@@ -469,17 +630,25 @@
   }
 
   function uniCard(ui, item, x) {
-    const details = el('details', { class: 'uni-card lv-' + item.level, 'data-id': item.id, open: ui.open[item.id] ? true : null });
+    const kind = topKindOf(ui, item.c);
+    const warn = lenientOf(ui, item.c, item.gRef);
+    const details = el('details', {
+      class: 'uni-card lv-' + item.level, 'data-id': item.id, 'data-topkind': kind || null, 'data-lenient': warn ? '1' : null,
+      open: ui.open[item.id] ? true : null,
+    });
     const summary = el('summary', {}, [
-      el('span', { class: 'uc-top' }, [el('span', { class: 'uc-name', text: item.name }), chip(item.level)]),
+      el('span', { class: 'uc-top' }, [el('span', { class: 'uc-name', text: item.name }), chips(item.level, [kind ? topChip(kind) : null, warn ? warnChip() : null])]),
       el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · ' + item.trackName : '') }),
       el('span', { class: 'uc-line' }, [
         el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { class: 'uc-cut', text: fmt2(item.c) })]),
         ' · ',
-        gapEl(item.d),
+        gapFor(ui, item.d, kind),
         ' ',
         el('span', { class: 'uc-basis nowrap', text: '(' + basisText(item) + ')' }),
       ]),
+      topLine(ui, kind),
+      warnLine(warn, item.c, true),
+      item.substitute ? el('span', { class: 'uc-note uc-sub', text: '※ 교과전형이 없어 지역균형(종합) 컷으로 판정해요' }) : null,
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
       el('span', { class: 'uc-more', text: '학과별 판정 보기' }),
     ]);
@@ -499,19 +668,26 @@
   }
 
   /** 학과 카드: 대학, 학과, 전형명, 70%컷, 내 환산값과의 차이, 학과·전형 비고(이례적 입결 경고), 대학 note */
-  function unitCard(item) {
-    return el('article', { class: 'unit-card lv-' + item.level, 'data-id': item.id, tabindex: '-1' }, [
+  function unitCard(ui, item) {
+    const kind = topKindOf(ui, item.c);
+    const warn = J.lenientUnit(item, ui.track);
+    return el('article', {
+      class: 'unit-card lv-' + item.level, 'data-id': item.id, 'data-topkind': kind || null, 'data-lenient': warn ? '1' : null, tabindex: '-1',
+    }, [
       el('div', { class: 'uc-top' }, [
         el('span', { class: 'uc-name' }, [el('span', { class: 'uc-univ', text: item.univName }), ' ', el('span', { class: 'uc-dept', text: item.name })]),
-        chip(item.level),
+        chips(item.level, [kind ? topChip(kind) : null, warn ? warnChip() : null]),
       ]),
-      el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · 교과 ' + item.trackName : '') }),
+      el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · ' + TRACK_SHORT[ui.track] + ' ' + item.trackName : '') }),
       el('span', { class: 'uc-line' }, [
         el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { class: 'uc-cut', text: fmt2(item.c) })]),
         ' · ',
-        gapEl(item.d),
+        gapFor(ui, item.d, kind),
       ]),
+      topLine(ui, kind),
+      warnLine(warn, item.c, false),
       deptNoteEl(item),
+      item.substitute ? el('span', { class: 'uc-note uc-sub', text: '※ 교과전형이 없어 지역균형(종합) 컷으로 판정해요' }) : null,
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
     ]);
   }
@@ -522,23 +698,30 @@
    */
   function fillDepartments(ui, body, item, x) {
     const field = ui.filters.field;
-    const r = J.judgeDepartments(ui.data, item.univ, x, { track: TRACK, field: field });
+    const r = J.judgeDepartments(ui.data, item.univ, x, { track: ui.track, field: field });
     const inRange = r.judged.filter((d) => d.level);
     const outRange = r.judged.filter((d) => !d.level);
-    const rows = inRange.map((d) => el('li', { class: 'dept-row', 'data-level': d.level }, [
-      el('span', { class: 'dept-name' }, [d.name, d.odd ? el('span', { class: 'tag-odd', text: '이례적 입결' }) : null]),
-      el('span', { class: 'dept-gap', text: gapText(d.d) }),
-      el('span', { class: 'dept-cut', text: fmt2(d.c) }),
-      chip(d.level),
-    ]));
+    const rows = inRange.map((d) => {
+      const kind = topKindOf(ui, d.c);
+      const warn = J.lenientUnit(d, ui.track);
+      return el('li', { class: 'dept-row', 'data-level': d.level, 'data-topkind': kind || null, 'data-lenient': warn ? '1' : null }, [
+        el('span', { class: 'dept-name' }, [
+          d.name, d.odd ? el('span', { class: 'tag-odd', text: '이례적 입결' }) : null,
+          kind ? ' ' : null, kind ? topChip(kind) : null, warn ? ' ' : null, warn ? warnChip() : null,
+        ]),
+        el('span', { class: 'dept-gap', text: gapText(d.d) }),
+        el('span', { class: 'dept-cut', text: fmt2(d.c) }),
+        chip(d.level),
+      ]);
+    });
     setChildren(body, [
       el('p', { class: 'small muted', text: '학과마다 각자의 70%컷으로 다시 판정했어요' + (field ? ' (' + field + ' 계열만)' : '') + '. 숫자는 70%컷이에요.' }),
       rows.length ? el('ul', { class: 'dept-list' }, rows) : el('p', { class: 'small muted', text: '판정 범위(안정~도전)에 드는 학과가 없어요.' }),
       inRange.some((d) => d.deptNote) ? el('div', { class: 'dept-notes' }, inRange.map((d) => deptNoteEl(d, true))) : null,
       outRange.length
         ? el('details', { class: 'dept-out small' }, [
-          el('summary', { text: '판정 범위 밖 학과 ' + outRange.length + '개 (' + J.describeRules(TRACK).hiddenText + ')' }),
-          el('p', { class: 'muted', text: outRange.map((d) => d.name + ' ' + fmt2(d.c) + (d.odd ? '(이례적 입결)' : '')).join(' · ') }),
+          el('summary', { text: '판정 범위 밖 학과 ' + outRange.length + '개 (' + J.describeRules(ui.track).hiddenText + ')' }),
+          el('p', { class: 'muted', text: outRange.map((d) => d.name + ' ' + fmt2(d.c) + topSuffix(topKindOf(ui, d.c)) + (d.odd ? '(이례적 입결)' : '')).join(' · ') }),
         ])
         : null,
       r.undisclosed.length
@@ -561,20 +744,20 @@
   }
 
   /** 대표값이 없어 판정하지 않은 대학 (교과전형 없음·등급 미공개) */
-  function undisclosedUnivs(items) {
+  function undisclosedUnivs(ui, items) {
     return el('details', { class: 'excluded' }, [
-      el('summary', { text: '판정하지 않은 대학 ' + items.length + '곳 (교과전형 없음·등급 미공개)' }),
+      el('summary', { text: '판정하지 않은 대학 ' + items.length + '곳 (' + TRACK_SHORT[ui.track] + '전형 없음·등급 미공개)' }),
       el('ul', {}, items.map((it) => el('li', {}, [
         el('b', { text: it.name }),
         ' ',
-        el('span', { class: 'chip lv-out', text: REASON[it.reason] }),
+        el('span', { class: 'chip lv-out', text: reasonText(ui, it.reason) }),
         it.note ? el('span', { class: 'small muted', text: ' ' + it.note }) : null,
       ]))),
     ]);
   }
 
   /** 컷이 없어 판정하지 않은 학과: 대학별로 모은다 */
-  function undisclosedUnits(items) {
+  function undisclosedUnits(ui, items) {
     const groups = [];
     const byUniv = {};
     items.forEach((it) => {
@@ -585,11 +768,11 @@
       byUniv[it.univIndex].names.push(it.name);
     });
     return el('details', { class: 'excluded' }, [
-      el('summary', { text: '판정하지 않은 학과 ' + count(items.length) + '개 (교과전형 없음·등급 미공개)' }),
+      el('summary', { text: '판정하지 않은 학과 ' + count(items.length) + '개 (' + TRACK_SHORT[ui.track] + '전형 없음·등급 미공개)' }),
       el('ul', {}, groups.map((g) => el('li', {}, [
         el('b', { text: g.name }),
         ' ',
-        el('span', { class: 'chip lv-out', text: REASON[g.reason] }),
+        el('span', { class: 'chip lv-out', text: reasonText(ui, g.reason) }),
         ' ' + g.names.join(', '),
         g.note ? el('span', { class: 'small muted', text: ' — ' + g.note }) : null,
       ]))),

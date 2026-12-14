@@ -378,6 +378,13 @@
       parts.push('분류 ' + res.categories.length + '개 · 학과명 ' + res.names.length + '개');
       ui.countEl.textContent = parts.join(' · ');
 
+      if (/사관|육사|공사/.test(ui.query)) {
+        // 사관학교는 학과로 고르지 않는다 → 결과 맨 아래 참고 카드로 안내
+        children.push(el('p', {
+          class: 'result-msg academy-hint',
+          text: '사관학교(육사·공사)는 학과로 고르지 않아요. 내신을 넣으면 결과 맨 아래 ‘사관학교 (참고)’ 카드에서 선발 방식과 비공식 내신 추정을 볼 수 있어요.',
+        }));
+      }
       if (!res.categories.length && !res.names.length) {
         children.push(el('p', { class: 'result-msg', text: '‘' + ui.query.trim() + '’에 맞는 분류·학과명이 없어요. 줄임말이나 다른 이름으로 찾아보세요.' }));
       }
