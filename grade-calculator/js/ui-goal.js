@@ -55,6 +55,13 @@
     return el('b', { class: 'uc-gap nowrap ' + g.kind, text: (g.kind === 'margin' ? '여유 ' : '부족 ') + g.value.toFixed(2) });
   }
 
+  /** 학과·전형 비고: 이례적 입결이면 눈에 띄는 경고, 아니면 작은 안내 (내신 계산기 카드와 같은 모양) */
+  function deptNoteEl(item) {
+    if (!item.deptNote) return null;
+    if (item.odd) return el('span', { class: 'uc-odd' }, [el('b', { text: '이례적 입결' }), ' ' + item.deptNote]);
+    return el('span', { class: 'uc-note', text: '※ ' + item.deptNote });
+  }
+
   /** 목표값(이하로 받아야 하는 값): 넘지 않게 내림해서 보여 준다 (plan.floor2) */
   function fmtTarget(x) {
     return P.floor2(x).toFixed(2);
@@ -178,7 +185,7 @@
     return TRACK_IDS.map((id) => {
       const t = J.getTrack(id);
       if (!univ[t.nameField]) return null;
-      return { id: id, label: t.label, name: univ[t.nameField], cut: P.cutOf(univ, dept, id) };
+      return { id: id, label: t.label, name: univ[t.nameField], cut: P.cutOf(univ, dept, id), odd: dept ? J.isOdd(dept, id) : false };
     }).filter(Boolean);
   }
 
@@ -349,7 +356,7 @@
   function unitOption(ui, ref, withinUniv) {
     const univ = univList(ui)[ref.univIndex];
     const dept = univ.depts[ref.deptIndex];
-    const cuts = trackOptions(univ, dept).map((o) => TRACK_SHORT[o.id] + ' ' + (o.cut == null ? '미공개' : fmt2(o.cut)));
+    const cuts = trackOptions(univ, dept).map((o) => TRACK_SHORT[o.id] + ' ' + (o.cut == null ? '미공개' : fmt2(o.cut) + (o.odd ? '(이례적 입결)' : '')));
     const btn = el('button', { type: 'button', class: 'opt', 'data-u': String(ref.univIndex), 'data-d': String(ref.deptIndex) }, [
       el('span', { class: 'opt-check', 'aria-hidden': 'true', text: '+' }),
       el('span', { class: 'opt-text' }, [
@@ -461,7 +468,7 @@
             class: 'opt-meta',
             text: o.cut == null
               ? '이 학과는 등급이 공개되지 않아 고를 수 없어요'
-              : '70%컷 ' + fmt2(o.cut) + ' (9등급제)' + (dept ? '' : ' · 학과 ' + n(o.id) + '개 중앙값'),
+              : '70%컷 ' + fmt2(o.cut) + ' (9등급제)' + (dept ? '' : ' · 학과 ' + n(o.id) + '개 중앙값') + (o.odd ? ' · 이례적 입결' : ''),
           }),
         ]),
       ]);
@@ -479,8 +486,12 @@
 
     const notes = [];
     if (!opts.length || opts.every((o) => o.cut == null)) notes.push(['warn', '이 목표는 공개된 70%컷이 없어 계산할 수 없어요. 다른 학과를 골라 주세요.']);
+    const dNote = dept ? J.deptNote(dept, track.id) : null;
+    const dOdd = dept ? J.isOdd(dept, track.id) : false;
+    if (dNote && dOdd) notes.push(['warn', '이례적 입결: ' + dNote + ' 이 컷을 목표로 잡으면 실제보다 쉬워 보일 수 있어요.']);
     if (track.rules === 'jonghap') notes.push(['warn', JONGHAP_NOTICE]);
     if (univ.note) notes.push(['info', '※ ' + univ.note]);
+    if (dNote && !dOdd) notes.push(['info', '※ ' + dNote]);
     if (!dept) notes.push(['info', '학과를 정하지 않아서 그 대학 학과들의 70%컷 중앙값을 목표로 해요. 실제 컷은 학과마다 달라요.']);
 
     setChildren(ui.els.target, [
@@ -511,7 +522,7 @@
     const b = P.basis(sum.done, sum.doneCredits);
     const futureKeys = G.KEYS.filter((k) => sum.completedKeys.indexOf(k) < 0);
     const ctx = {
-      kind: 'ok', univ: univ, dept: dept, track: track, cut: cut, b: b, sum: sum,
+      kind: 'ok', univ: univ, dept: dept, track: track, cut: cut, b: b, sum: sum, odd: dept ? J.isOdd(dept, track.id) : false,
       futureKeys: futureKeys, labels: sum.completedKeys.concat(futureKeys),
     };
     if (cut == null) {
@@ -593,6 +604,7 @@
       ' · ' + trackLabel(ctx) + ' 70%컷 ',
       el('b', { class: 'nowrap', text: fmt2(ctx.cut) }),
       el('span', { class: 'muted', text: ' (9등급제)' }),
+      ctx.odd ? el('span', { class: 'tag-odd', text: '이례적 입결' }) : null,
     ]);
   }
 
@@ -663,6 +675,7 @@
     }
 
     const notes = [];
+    if (ctx.odd) notes.push(['warn', '목표 컷이 이례적으로 낮게 나온 값이에요. 이 계획대로 받아도 실제 합격선에는 모자랄 수 있어요(1번 안내 참고).']);
     if (ctx.sum.gaps && ctx.sum.gaps.length) notes.push(['warn', ctx.sum.gaps.join(', ') + ' 학기가 비어 있어요. 빈 학기도 앞으로 받을 학기로 보고 계산했어요.']);
     if (b.remaining && ctx.sum.weighting === 'credits') {
       notes.push(['info', '남은 학기 학점은 끝난 학기 학점의 평균(' + GC.convert.round(b.futureWeight, 1) + '학점)으로 봤어요.']);
@@ -1164,6 +1177,7 @@
       ]),
       el('span', { class: 'uc-meta', text: item.region + ' · ' + item.group + (item.trackName ? ' · ' + item.trackName : '') }),
       el('span', { class: 'uc-line' }, [el('span', { class: 'nowrap' }, ['70%컷 ', el('b', { text: fmt2(item.c) })]), ' · ', gapEl(item.d)]),
+      deptNoteEl(item),
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
       pick,
     ]);

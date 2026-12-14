@@ -113,11 +113,49 @@ def parse():
                 univs.append(cur)
                 continue
             p = line.split("|")
-            assert len(p) == 4, f"{path}: {line}"
+            assert len(p) >= 4, f"{path}: {line}"
             g, j, j2 = num(p[1]), num(p[2]), num(p[3])
             assert any(v is not None for v in (g, j, j2)), line
-            cur["depts"].append({"name": p[0].strip(), "cat": classify(p[0]), "g": g, "j": j, "j2": j2})
+            dept = {"name": p[0].strip(), "cat": classify(p[0]), "g": g, "j": j, "j2": j2}
+            # 다섯째 칸부터: 전형별 비고 "g:…" / "j:…" / "j2:…" (그 전형 값이 있을 때만).
+            # "g!:…"처럼 느낌표가 붙으면 출처로 확인한 이례적 입결이다. 값은 그대로 두고 "odd"에 그 칸을 남긴다.
+            for extra in p[4:]:
+                m = re.match(r"^(g|j|j2)(!?):(.+)$", extra.strip())
+                assert m and dept[m.group(1)] is not None, f"{path}: 비고 형식 {extra}"
+                dept.setdefault("notes", {})[m.group(1)] = m.group(3).strip()
+                if m.group(2):
+                    dept.setdefault("odd", []).append(m.group(1))
+            cur["depts"].append(dept)
     return univs
+
+
+# ---------------------------------------------------------------------------
+# 2-1. 이례적 입결 후보 (CLAUDE.md 3-5): 같은 대학·같은 전형 학과 컷의 중앙값과 비교해
+#      (1) 의약계열인데 중앙값보다 나쁘거나 (2) 어느 학과든 중앙값보다 ODD_GAP 등급 이상 나쁘면
+#      출력만 한다. 값은 바꾸지 않는다. 출처와 대조해 실제 값이면 원자료에 "g!:설명"을 달고,
+#      잘못 옮긴 값이면 원자료 숫자를 출처대로 고친다 (docs/research.md 5-1).
+#      js/test.js도 같은 기준으로 후보가 모두 표시됐는지 점검한다.
+# ---------------------------------------------------------------------------
+ODD_CATS = {"med", "dent", "kmed", "vet", "pharm"}
+ODD_MIN_N = 5  # 학과가 이보다 적으면 중앙값이 흔들려서 보지 않는다
+ODD_GAP = 3.0  # 2026 자료에서 이 차이를 넘는 값은 둘뿐이고, 그다음은 2.77이다
+
+
+def odd_candidates(univs):
+    found = []
+    for u in univs:
+        for key in ("g", "j", "j2"):
+            vals = [d[key] for d in u["depts"] if d[key] is not None]
+            if len(vals) < ODD_MIN_N:
+                continue
+            med = statistics.median(vals)
+            for d in u["depts"]:
+                v = d[key]
+                if v is None:
+                    continue
+                if (d["cat"] in ODD_CATS and v > med) or v - med >= ODD_GAP:
+                    found.append((u["name"], d["name"], key, v, round(med, 2), key in d.get("odd", [])))
+    return found
 
 
 def summarize(values):
@@ -199,6 +237,9 @@ def to_nine(avg5, semesters):
 # ---------------------------------------------------------------------------
 def main():
     univs = parse()
+    for name, dept, key, v, med, marked in odd_candidates(univs):
+        state = "이례적 입결로 표시됨" if marked else "확인 필요: 출처와 대조해 주세요"
+        print(f"이례적 입결 후보: {name} {dept} {key} {v} (같은 전형 중앙값 {med}) — {state}")
     for u in univs:
         u["summary"] = {
             "gyogwa": summarize(d["g"] for d in u["depts"]),
@@ -209,7 +250,10 @@ def main():
         "source": "대입정보포털 어디가 2026학년도 수시 최종등록자 70%컷(9등급제), gradeup.kr 정리본에서 수집. 동국대 교과는 대학 공개 입시결과 PDF의 전과목 평균",
         "collectedAt": "2026-12-13",
         "scale": "9등급제 평균 등급 (낮을수록 우수)",
-        "fields": {"g": "학생부교과 대표 전형 70%컷", "j": "학생부종합 대표 전형 70%컷", "j2": "두 번째 종합 전형 70%컷(있을 때만)"},
+        "fields": {"g": "학생부교과 대표 전형 70%컷", "j": "학생부종합 대표 전형 70%컷", "j2": "두 번째 종합 전형 70%컷(있을 때만)",
+                   "notes": "전형별 비고 {g|j|j2: 글}(있을 때만). 그 전형 카드에 함께 보여 준다",
+                   "odd": "출처로 확인한 이례적 입결인 전형 칸 목록(있을 때만). 값은 그대로 판정·대표값에 쓰고 화면에 경고를 붙인다"},
+        "checkedAt": "2026-12-14",
         "warning": "2028학년도부터 내신 5등급제·전형 변화가 있어 이 값은 '9등급 환산 후 비교용 참고치'입니다.",
     }
     json.dump({"meta": meta, "universities": univs}, open(os.path.join(ROOT, "data", "universities.json"), "w", encoding="utf-8"),

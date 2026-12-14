@@ -47,6 +47,13 @@
     return el('b', { class: 'uc-gap nowrap ' + J.gap(d).kind, text: gapText(d) });
   }
 
+  /** 학과·전형 비고: 이례적 입결이면 눈에 띄는 경고, 아니면 작은 안내. withName이면 학과 이름을 앞에 붙인다 */
+  function deptNoteEl(item, withName) {
+    if (!item.deptNote) return null;
+    if (item.odd) return el('span', { class: 'uc-odd' }, [el('b', { text: (withName ? item.name + ' · ' : '') + '이례적 입결' }), ' ' + item.deptNote]);
+    return el('span', { class: 'uc-note' }, [withName ? el('b', { text: item.name }) : '※', ' ' + item.deptNote]);
+  }
+
   // ---------------------------------------------------------------------------
   // 만들기
   // ---------------------------------------------------------------------------
@@ -388,7 +395,7 @@
     });
     if (res.hidden.length) {
       children.push(outBox('판정 범위 밖(' + J.describeRules(TRACK).hiddenText + ') 학과 ' + count(res.hidden.length) + '개', res.hidden,
-        (it) => [el('b', { text: it.univName }), ' ' + it.name + ' ' + fmt2(it.c) + ' · ' + gapText(it.d)]));
+        (it) => [el('b', { text: it.univName }), ' ' + it.name + ' ' + fmt2(it.c) + ' · ' + gapText(it.d) + (it.odd ? ' · 이례적 입결' : '')]));
     }
     if (res.undisclosed.length) children.push(undisclosedUnits(res.undisclosed));
     setChildren(ui.listEl, children);
@@ -491,7 +498,7 @@
     return details;
   }
 
-  /** 학과 카드: 대학, 학과, 전형명, 70%컷, 내 환산값과의 차이, note */
+  /** 학과 카드: 대학, 학과, 전형명, 70%컷, 내 환산값과의 차이, 학과·전형 비고(이례적 입결 경고), 대학 note */
   function unitCard(item) {
     return el('article', { class: 'unit-card lv-' + item.level, 'data-id': item.id, tabindex: '-1' }, [
       el('div', { class: 'uc-top' }, [
@@ -504,6 +511,7 @@
         ' · ',
         gapEl(item.d),
       ]),
+      deptNoteEl(item),
       item.note ? el('span', { class: 'uc-note', text: '※ ' + item.note }) : null,
     ]);
   }
@@ -518,7 +526,7 @@
     const inRange = r.judged.filter((d) => d.level);
     const outRange = r.judged.filter((d) => !d.level);
     const rows = inRange.map((d) => el('li', { class: 'dept-row', 'data-level': d.level }, [
-      el('span', { class: 'dept-name', text: d.name }),
+      el('span', { class: 'dept-name' }, [d.name, d.odd ? el('span', { class: 'tag-odd', text: '이례적 입결' }) : null]),
       el('span', { class: 'dept-gap', text: gapText(d.d) }),
       el('span', { class: 'dept-cut', text: fmt2(d.c) }),
       chip(d.level),
@@ -526,10 +534,11 @@
     setChildren(body, [
       el('p', { class: 'small muted', text: '학과마다 각자의 70%컷으로 다시 판정했어요' + (field ? ' (' + field + ' 계열만)' : '') + '. 숫자는 70%컷이에요.' }),
       rows.length ? el('ul', { class: 'dept-list' }, rows) : el('p', { class: 'small muted', text: '판정 범위(안정~도전)에 드는 학과가 없어요.' }),
+      inRange.some((d) => d.deptNote) ? el('div', { class: 'dept-notes' }, inRange.map((d) => deptNoteEl(d, true))) : null,
       outRange.length
         ? el('details', { class: 'dept-out small' }, [
           el('summary', { text: '판정 범위 밖 학과 ' + outRange.length + '개 (' + J.describeRules(TRACK).hiddenText + ')' }),
-          el('p', { class: 'muted', text: outRange.map((d) => d.name + ' ' + fmt2(d.c)).join(' · ') }),
+          el('p', { class: 'muted', text: outRange.map((d) => d.name + ' ' + fmt2(d.c) + (d.odd ? '(이례적 입결)' : '')).join(' · ') }),
         ])
         : null,
       r.undisclosed.length
@@ -599,6 +608,10 @@
       el('ul', { class: 'source-list small muted' }, [
         meta.source ? el('li', { text: '대학 70%컷: ' + meta.source + (meta.collectedAt ? ' (수집일 ' + meta.collectedAt + ')' : '') }) : null,
         el('li', { text: '70%컷은 최종 등록자를 성적순으로 세웠을 때 상위 70%에 해당하는 학생의 등급이에요(10명이면 7등).' }),
+        meta.checkedAt ? el('li', {
+          text: '학과별 값은 ' + meta.checkedAt + '에 대학별 공개 자료와 다시 맞춰 보고 잘못 옮긴 값을 고쳤어요. ' +
+            '숫자는 출처와 같지만 같은 대학의 다른 학과와 크게 동떨어진 값은 지우지 않고 카드에 ‘이례적 입결’로 표시해요.',
+        }) : null,
         el('li', {
           text: '9등급 환산: 두 제도 사이에 공식 환산표가 없어요. 5등급 평균을 같은 학년 안 누적 상위 %로 바꾼 뒤, ' +
             '같은 누적 %에 있던 9등급제 선배들의 평균으로 바꿨어요(경기진학지도협의회·부산진로진학지원센터 실측 자료).',

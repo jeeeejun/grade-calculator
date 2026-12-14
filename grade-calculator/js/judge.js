@@ -159,6 +159,18 @@
     return c ? c.field : '';
   }
 
+  /** 학과의 그 전형 칸 비고 (원자료 다섯째 칸, 없으면 null) */
+  function deptNote(dept, trackId) {
+    const k = getTrack(trackId).cut;
+    return dept && dept.notes && dept.notes[k] ? dept.notes[k] : null;
+  }
+
+  /** 그 전형 값이 출처로 확인한 이례적 입결인가 (값은 그대로 판정에 쓰고 화면에 경고만 붙인다) */
+  function isOdd(dept, trackId) {
+    const k = getTrack(trackId).cut;
+    return !!(dept && Array.isArray(dept.odd) && dept.odd.indexOf(k) >= 0);
+  }
+
   /**
    * 필터에 쓸 목록 (데이터에서 만든다)
    * regions: 지역 (데이터에 나오는 순서), groups: [{id, regions[]}], fields: 계열
@@ -284,7 +296,7 @@
    * 한 대학의 학과별 판정 (대학 카드를 펼쳤을 때)
    * @param opts {track, field} — field가 있으면 그 계열 학과만
    * @returns {{judged: [], undisclosed: []}} judged는 컷 오름차순, level null = 판정 범위 밖
-   *   항목: {name, cat, catName, field, c, d, level, index}
+   *   항목: {name, cat, catName, field, c, d, level, index, deptNote, odd}
    */
   function judgeDepartments(data, univ, x, opts) {
     const o = opts || {};
@@ -298,7 +310,10 @@
       if (o.field && field !== o.field) return;
       const c = isNum(dept[t.cut]) ? dept[t.cut] : null;
       const r = classify(x, c, t.id);
-      const item = { name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: c, d: r.d, level: r.level, index: index };
+      const item = {
+        name: dept.name, cat: dept.cat, catName: cat ? cat.name : '', field: field, c: c, d: r.d, level: r.level, index: index,
+        deptNote: deptNote(dept, t.id), odd: isOdd(dept, t.id),
+      };
       (r.undisclosed ? undisclosed : judged).push(item);
     });
     judged.sort((a, b) => a.c - b.c || a.index - b.index);
@@ -320,7 +335,8 @@
    *   undisclosed: [],                 // 컷 없음: reason 'no-track'(그 대학에 전형 없음) | 'undisclosed'(등급 미공개)
    *   shown
    * }}
-   * 항목: {univ, dept, univIndex, deptIndex, id, univName, name, cat, catName, field, region, group, trackName, note, c, d, level, reason}
+   * 항목: {univ, dept, univIndex, deptIndex, id, univName, name, cat, catName, field, region, group, trackName, note, deptNote, odd, c, d, level, reason}
+   * (note = 대학 비고, deptNote = 그 학과·전형 비고, odd = 출처로 확인한 이례적 입결)
    */
   function judgeUnits(data, refs, x, opts) {
     const o = opts || {};
@@ -364,6 +380,8 @@
         group: u.group,
         trackName: u[t.nameField] || null,
         note: u.note || null,
+        deptNote: deptNote(dept, t.id),
+        odd: isOdd(dept, t.id),
         c: c,
         d: r.d,
         level: r.level,
@@ -398,6 +416,8 @@
     rulesFor: rulesFor,
     levelLabel: levelLabel,
     classify: classify,
+    deptNote: deptNote,
+    isOdd: isOdd,
     gap: gap,
     describeRules: describeRules,
     median: median,

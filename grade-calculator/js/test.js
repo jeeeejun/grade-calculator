@@ -146,6 +146,8 @@
     const problems = [];
     const seenIds = new Set();
     let units = 0;
+    let noted = 0;
+    let odd = 0;
     univs.forEach((u) => {
       if (seenIds.has(u.id)) problems.push('대학 id 중복: ' + u.id);
       seenIds.add(u.id);
@@ -164,15 +166,31 @@
         cuts.forEach((v) => {
           if (v != null && !(typeof v === 'number' && v >= 1 && v <= 9)) problems.push(u.name + ' ' + d.name + ': 70%컷 범위 밖 ' + v);
         });
+        // 전형별 비고는 값이 있는 칸에만, 이례적 입결(odd)은 모두 설명이 있어야 한다
+        const notes = d.notes || {};
+        Object.keys(notes).forEach((k) => {
+          noted++;
+          if (['g', 'j', 'j2'].indexOf(k) < 0 || d[k] == null || !notes[k]) problems.push(u.name + ' ' + d.name + ': 비고 칸 잘못됨 ' + k);
+        });
+        (d.odd || []).forEach((k) => {
+          odd++;
+          if (!notes[k]) problems.push(u.name + ' ' + d.name + ': 이례적 입결(' + k + ')에 설명 없음');
+        });
+      });
+      // 대학 대표값은 이례적 입결까지 모든 학과 값으로 (값을 빼지 않는다)
+      [['gyogwa', 'g'], ['jonghap', 'j'], ['jonghap2', 'j2']].forEach((p) => {
+        const n = u.depts.filter((d) => d[p[1]] != null).length;
+        const s = u.summary ? u.summary[p[0]] : null;
+        if ((s ? s.n : 0) !== n) problems.push(u.name + ' ' + p[0] + ' 대표값 학과 수 ' + (s ? s.n : 0) + ' ≠ ' + n);
       });
     });
-    const head = '대학 ' + univs.length + '개 · 모집단위 ' + units.toLocaleString('ko-KR') + '개';
+    const head = '대학 ' + univs.length + '개 · 모집단위 ' + units.toLocaleString('ko-KR') + '개 · 비고 ' + noted + '개(이례적 입결 ' + odd + '개)';
     return {
       name: '대학 데이터',
       pass: problems.length === 0,
       detail: problems.length
         ? head + ' — ' + problems.slice(0, 5).join(' / ') + (problems.length > 5 ? ' 외 ' + (problems.length - 5) + '건' : '')
-        : head + ': 대학 id 중복 없음, 대학 안 학과명 중복 없음, 70%컷 모두 1~9, 학과 분류 모두 있음.',
+        : head + ': 대학 id 중복 없음, 대학 안 학과명 중복 없음, 70%컷 모두 1~9, 학과 분류 모두 있음, 비고는 값이 있는 칸에만, 이례적 입결은 모두 설명 있음, 대표값은 모든 학과 값으로.',
     };
   }
 
@@ -581,6 +599,81 @@
         return {
           pass: x === 3.3 && r.total === data.universities.universities.length,
           detail: '9등급 ' + f2(x) + ' → ' + counts + ' · 숨김 ' + r.hidden.length + ' · 판정 안 함 ' + r.undisclosed.length,
+        };
+      },
+    },
+    {
+      name: '원자료 대조로 고치거나 채운 값(docs/research.md 5-1): 홍익대 건축학전공 교과 2.60, 영남대 환경공학과 교과 4.47, ' +
+        '강원대 분자생명과학과 교과 3.92, 충남대 7개 학과 종합(일반 유형), 부산대 정보컴퓨터공학부(인공지능) 종합 6.48',
+      run: (data) => {
+        const find = (id, name) => {
+          const u = data.universities.universities.find((x) => x.id === id);
+          return u ? u.depts.find((d) => d.name === name) : null;
+        };
+        const expect = [
+          ['hongik', '건축학전공', 'g', 2.6], ['yu', '환경공학과', 'g', 4.47], ['kangwon', '분자생명과학과', 'g', 3.92],
+          ['cnu', '간호학과', 'j', 2.6], ['cnu', '신소재공학과', 'j', 3.05], ['cnu', '기계공학부', 'j', 3.07],
+          ['cnu', '반도체융합학과', 'j', 3.39], ['cnu', '행정학부', 'j', 3.26], ['cnu', '컴퓨터인공지능학부', 'j', 3.16],
+          ['cnu', '정보통신융합학부', 'j', 3.57], ['pusan', '정보컴퓨터공학부(인공지능)', 'j', 6.48],
+        ];
+        const wrong = expect.filter((e) => {
+          const d = find(e[0], e[1]);
+          return !d || d[e[2]] !== e[3];
+        });
+        return {
+          pass: wrong.length === 0,
+          detail: wrong.length ? '다름: ' + wrong.map((e) => e[0] + ' ' + e[1] + ' ' + e[2]).join(', ') : expect.length + '개 모두 출처 값과 같음',
+        };
+      },
+    },
+    {
+      name: '이례적 입결 후보(의약계열인데 같은 대학·같은 전형 중앙값보다 나쁘거나, 어느 학과든 중앙값보다 3등급 이상 나쁜 값)는 ' +
+        '모두 출처로 확인해 표시돼 있다 (build_data.py와 같은 기준)',
+      run: (data) => {
+        const MED = ['med', 'dent', 'kmed', 'vet', 'pharm'];
+        const found = [];
+        data.universities.universities.forEach((u) => {
+          ['g', 'j', 'j2'].forEach((k) => {
+            const vals = u.depts.map((d) => d[k]).filter((v) => v != null);
+            if (vals.length < 5) return;
+            const m = JG().median(vals);
+            u.depts.forEach((d) => {
+              const v = d[k];
+              if (v == null || !((MED.indexOf(d.cat) >= 0 && v > m) || v - m >= 3 - 1e-9)) return;
+              found.push({ name: u.name + ' ' + d.name + ' ' + k + ' ' + f2(v), marked: (d.odd || []).indexOf(k) >= 0 });
+            });
+          });
+        });
+        const open = found.filter((x) => !x.marked);
+        return {
+          pass: found.length > 0 && open.length === 0,
+          detail: '후보 ' + found.length + '개: ' + found.map((x) => x.name + (x.marked ? '' : '(표시 없음)')).join(' · '),
+        };
+      },
+    },
+    {
+      name: '이례적 입결(연세대 약학과 교과 1.78): 값은 그대로 3-5 규칙으로 판정하고 판정 항목에 경고·비고가 붙는다. 그 칸만 경고하고 대학 대표값에서도 빼지 않는다',
+      run: (data) => {
+        const U = data.universities.universities;
+        const ui = U.findIndex((u) => u.id === 'yonsei');
+        const di = ui < 0 ? -1 : U[ui].depts.findIndex((d) => d.name === '약학과');
+        if (di < 0) return { pass: false, detail: '연세대 약학과가 데이터에 없음' };
+        const ref = [{ univIndex: ui, deptIndex: di }];
+        const x = 1.9;
+        const expect = JG().classify(x, 1.78, 'gyogwa').level;
+        const g = allUnitItems(JG().judgeUnits(data, ref, x, {}))[0];
+        const row = JG().judgeDepartments(data, U[ui], x, {}).judged.find((d) => d.index === di);
+        const j = allUnitItems(JG().judgeUnits(data, ref, x, { track: 'jonghap' }))[0];
+        const s = U[ui].summary.gyogwa;
+        const n = U[ui].depts.filter((d) => d.g != null).length;
+        const pass = !!g && g.c === 1.78 && g.level === expect && g.odd === true && !!g.deptNote
+          && !!row && row.odd === true && row.level === expect && row.deptNote === g.deptNote
+          && !!j && j.odd === false && j.deptNote === null
+          && s.n === n && s.max >= 1.78;
+        return {
+          pass: pass,
+          detail: 'x ' + f2(x) + ' → 교과 ' + (g ? f2(g.c) + ' ' + LV_KO(g.level) + ', 경고 ' + (g.odd ? '있음' : '없음') : '없음') +
+            ' · 종합 칸 경고 ' + (j && j.odd ? '있음' : '없음') + ' · 대표값 학과 ' + s.n + '/' + n + '개',
         };
       },
     },

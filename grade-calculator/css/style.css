@@ -945,6 +945,35 @@ h3 {
   color: var(--muted);
 }
 
+/* 출처로 확인한 이례적 입결: 값은 그대로 판정하고 경고를 붙인다 */
+.uc-odd {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.tag-odd {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.dept-notes {
+  margin-top: 6px;
+}
+
 .uc-more {
   margin-top: 4px;
   color: var(--accent);
