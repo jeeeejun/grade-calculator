@@ -97,7 +97,8 @@
     "계열",
     "인문계열",
     "인문사회융합",
-    "자연과학융합"
+    "자연과학융합",
+    "학부대학"
    ]
   },
   {
@@ -537,7 +538,8 @@
     "국사",
     "한국사",
     "문화재",
-    "문화유산"
+    "문화유산",
+    "한국융합"
    ]
   },
   {
@@ -1632,6 +1634,7 @@
    "name": "공과대학(계열모집)",
    "cat": "liberal",
    "univs": [
+    "korea",
     "cau"
    ]
   },
@@ -2196,6 +2199,13 @@
    "cat": "art_design",
    "univs": [
     "hansung"
+   ]
+  },
+  {
+   "name": "글로벌한국융합학부",
+   "cat": "humanities",
+   "univs": [
+    "korea"
    ]
   },
   {
@@ -6405,6 +6415,7 @@
    "name": "응용통계학과",
    "cat": "data",
    "univs": [
+    "yonsei",
     "konkuk",
     "gachon"
    ]
@@ -8159,6 +8170,13 @@
    ]
   },
   {
+   "name": "진리자유학부(인문)",
+   "cat": "liberal",
+   "univs": [
+    "yonsei"
+   ]
+  },
+  {
    "name": "진리자유학부(자연)",
    "cat": "liberal",
    "univs": [
@@ -8897,6 +8915,13 @@
    "cat": "natsci",
    "univs": [
     "ajou"
+   ]
+  },
+  {
+   "name": "학부대학",
+   "cat": "liberal",
+   "univs": [
+    "korea"
    ]
   },
   {

@@ -1454,20 +1454,20 @@
       },
     },
     {
-      name: '자료에 없는 학과는 만들지 않음: ‘연세대 응용통계’ → 0개 · 전체 대학 ‘응용통계’ → 이름에 응용통계가 든 수록 모집단위만',
+      name: '자료에 없는 학과는 만들지 않음: ‘연세대 한의예’ → 0개 · 전체 대학 ‘한의예’ → 이름에 한의예가 든 수록 모집단위만',
       run: (data) => {
         const U = data.universities.universities;
         const yon = unitByName(data, '연세대').u;
-        const a = DS().findUnits(data, '연세대 응용통계');
-        const b = DS().findUnits(data, '응용통계');
+        const a = DS().findUnits(data, '연세대 한의예');
+        const b = DS().findUnits(data, '한의예');
         const names = b.units.map((x) => {
           const d = U[x.univIndex] ? U[x.univIndex].depts[x.deptIndex] : null;
           return d ? U[x.univIndex].name + ' ' + d.name : null;
         });
         const pass = a.typedUniv && a.univIndex === yon && a.units.length === 0 &&
-          !b.typedUniv && b.units.length > 0 && names.every((n) => n !== null && nz(n).indexOf(nz('응용통계')) >= 0) &&
+          !b.typedUniv && b.units.length > 0 && names.every((n) => n !== null && nz(n).indexOf(nz('한의예')) >= 0) &&
           b.units.every((x) => x.univIndex !== yon);
-        return { pass: pass, detail: '연세대 응용통계 → ' + a.units.length + '개 · 전체 ‘응용통계’ → ' + names.join(', ') };
+        return { pass: pass, detail: '연세대 한의예 → ' + a.units.length + '개 · 전체 ‘한의예’ → ' + names.join(', ') };
       },
     },
     {
