@@ -63,7 +63,7 @@ print("\n예시) 1학년 1·2학기 5등급 평균 2.7 →")
 print("  지금 내신(2학기) 환산:", to_nine(2.7, 2))
 for mode in ["keep", "steady", "max", "ceiling"]:
     sems, fin = project(done, mode=mode)
-    print(f"  {mode:8s} 학기별 {sems} → 최종 {fin} → 9등급 {to_nine(fin, 5)["nine"]}")
+    print(f"  {mode:8s} 학기별 {sems} → 최종 {fin} → 9등급 {to_nine(fin, 5)['nine']}")
 
 # 3) 대학 판정 예시
 def judge(x, cut, kind):

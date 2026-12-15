@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>계산 검증 · 내신 등급 계산기</title>
+  <!-- ?v=숫자: 단계마다 올려서 브라우저가 예전 CSS·JS를 쓰지 않게 한다 -->
+  <link rel="stylesheet" href="css/style.css?v=14">
+</head>
+<body>
+  <header class="site-header">
+    <p class="small"><a href="index.html">← 계산기로 돌아가기</a> · <a href="goal.html">목표 학과 계획</a></p>
+    <h1>계산 검증</h1>
+    <p class="lead">CLAUDE.md의 검증표를 <code>js/convert.js</code>·<code>js/scenario.js</code>로 직접 계산해서 맞는지 확인하고, 단계마다 만든 계산도 함께 점검합니다.</p>
+  </header>
+
+  <main>
+    <section id="summary" class="card banner" aria-live="polite" data-result="running">
+      <p class="muted">계산 중…</p>
+    </section>
+
+    <section class="card">
+      <h2>검증표</h2>
+      <p class="small muted">5등급 평균과 쌓인 학기 수로 9등급 환산값을 계산해 기대값(허용 오차 ±0.02)과 비교합니다. 마지막 줄은 남은 학기를 ‘최대 도전’으로 채운 시나리오입니다.</p>
+      <div class="table-wrap">
+        <table id="table-main" class="test-table">
+          <thead>
+            <tr><th>#</th><th>입력</th><th>기대</th><th>계산</th><th>결과</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>추가 점검</h2>
+      <ul id="extra" class="check-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>2단계 점검: 내신 입력 계산·저장</h2>
+      <p class="small muted"><code>js/grades.js</code>(학기 평균·누적 평균)와 <code>js/storage.js</code>(이 기기에 저장)를 확인합니다. 실제 저장된 입력값은 건드리지 않습니다.</p>
+      <ul id="step2" class="check-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>3단계 점검: 대학 판정</h2>
+      <p class="small muted"><code>js/judge.js</code>가 CLAUDE.md 3-5 판정 기준(안정·적정·소신·도전), 대학 대표값, 필터를 그대로 따르는지 실제 대학 데이터로 확인합니다.</p>
+      <ul id="step3" class="check-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>4단계 점검: 학과 검색·학과별 판정</h2>
+      <p class="small muted"><code>js/dept-search.js</code>(검색·줄임말·학과 선택)와 <code>js/judge.js</code>의 학과별 판정이 CLAUDE.md ‘시작 화면’과 3-5 기준을 따르는지 실제 학과 데이터로 확인합니다.</p>
+      <ul id="step4" class="check-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>5단계 점검: 목표 학과 계획</h2>
+      <p class="small muted">목표 계획 페이지(<code>goal.html</code>)의 <code>js/plan.js</code>(남은 학기 목표 역산·상승 곡선), <code>data/growth.json</code>(상승폭 추정과 근거), 대학 이름을 붙인 목표 찾기, 두 번째 종합 전형, 두 페이지의 저장 공유를 확인합니다.</p>
+      <ul id="step5" class="check-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>6단계 점검: 계산 방식 탭(B·C)</h2>
+      <p class="small muted">계산기 결과의 ‘B. 앞으로 내신 정하기’(시나리오 비교표)와 ‘C. 다음 학기 도전 내신 추천’을 <code>js/scenario.js</code>와 <code>js/ui-scenario.js</code>로 확인합니다. 시나리오 예시, ‘최대 노력’ 상승폭(<code>dmax</code>) 구간 경계, 학점 비중, 저장값 정리, 탭마다 판정에 넘기는 값을 봅니다.</p>
+      <ul id="step6" class="check-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="disclaimer">환산값은 예상치이며 실제 합격을 보장하지 않습니다. 같은 평균도 쌓인 학기 수와 지역에 따라 달라집니다.</p>
+  </footer>
+
+  <script src="js/dom.js?v=14"></script>
+  <script src="js/data.js?v=14"></script>
+  <script src="js/convert.js?v=14"></script>
+  <script src="js/scenario.js?v=14"></script>
+  <script src="js/grades.js?v=14"></script>
+  <script src="js/storage.js?v=14"></script>
+  <script src="js/judge.js?v=14"></script>
+  <script src="js/plan.js?v=14"></script>
+  <script src="js/dept-search.js?v=14"></script>
+  <script src="js/ui-scenario.js?v=14"></script>
+  <script src="js/test.js?v=14"></script>
+</body>
+</html>

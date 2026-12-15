@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>목표 학과 계획 · 내신 등급 계산기</title>
+  <meta name="description" content="목표 대학·학과의 70%컷까지 남은 학기에 받아야 할 5등급 평균과 상승 곡선, 그 계획으로 노려 볼 학과를 계산해요">
+  <!-- ?v=숫자: 단계마다 올려서 브라우저가 예전 CSS·JS를 쓰지 않게 한다 -->
+  <link rel="stylesheet" href="css/style.css?v=14">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="page-nav" aria-label="페이지">
+      <a href="index.html">내신 계산기</a>
+      <a href="goal.html" aria-current="page">목표 학과 계획</a>
+    </nav>
+    <h1>목표 학과 계획</h1>
+    <p class="lead">목표 학과의 70%컷에 닿으려면 남은 학기에 몇 등급을 받아야 하는지, 어떤 속도로 올리면 닿는지 계산해요.</p>
+    <p id="data-status" class="data-status small" data-state="loading" aria-live="polite">데이터를 불러오는 중…</p>
+  </header>
+
+  <main>
+    <section id="target-section" class="card" aria-labelledby="target-title">
+      <h2 id="target-title">1. 목표 고르기</h2>
+      <p class="muted">목표 고르기 화면을 준비하는 중…</p>
+    </section>
+
+    <section id="mine-section" class="card" aria-labelledby="mine-title">
+      <h2 id="mine-title">2. 내 내신</h2>
+      <div id="mine-summary"><p class="muted">입력 화면을 준비하는 중…</p></div>
+      <details id="input-box" class="input-box">
+        <summary>내신 넣기·고치기</summary>
+        <div id="input-section" class="embedded-input"></div>
+      </details>
+      <noscript><p>이 계산기는 JavaScript가 켜져 있어야 동작해요.</p></noscript>
+    </section>
+
+    <section id="need-section" class="card" aria-labelledby="need-title" data-state="loading">
+      <h2 id="need-title">3. 앞으로 필요한 내신</h2>
+      <p class="muted">계산을 준비하는 중…</p>
+    </section>
+
+    <section id="curve-section" class="card" aria-labelledby="curve-title" data-state="loading">
+      <h2 id="curve-title">4. 상승 곡선</h2>
+      <p class="muted">계산을 준비하는 중…</p>
+    </section>
+
+    <section id="rec-section" class="card result" aria-labelledby="rec-title" data-state="loading">
+      <h2 id="rec-title">5. 이 계획으로 노려 볼 학과</h2>
+      <p class="muted">계산을 준비하는 중…</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="disclaimer">이 계산기의 결과는 예상치이며 실제 합격을 보장하지 않습니다. 상승 곡선은 조사 자료로 만든 추정치예요.</p>
+    <p class="small"><a href="index.html">내신 계산기로 돌아가기</a> · <a href="test.html">계산 검증 페이지 보기</a></p>
+  </footer>
+
+  <script src="js/dom.js?v=14"></script>
+  <script src="js/data.js?v=14"></script>
+  <script src="js/convert.js?v=14"></script>
+  <script src="js/scenario.js?v=14"></script>
+  <script src="js/grades.js?v=14"></script>
+  <script src="js/storage.js?v=14"></script>
+  <script src="js/judge.js?v=14"></script>
+  <script src="js/plan.js?v=14"></script>
+  <script src="js/dept-search.js?v=14"></script>
+  <script src="js/ui-input.js?v=14"></script>
+  <script src="js/ui-goal.js?v=14"></script>
+  <script src="js/goal-app.js?v=14"></script>
+</body>
+</html>
