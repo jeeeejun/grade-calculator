@@ -98,7 +98,8 @@
     "인문계열",
     "인문사회융합",
     "자연과학융합",
-    "학부대학"
+    "학부대학",
+    "전공자율"
    ]
   },
   {
@@ -116,7 +117,8 @@
     "언어치료",
     "안경광학",
     "운동재활",
-    "의료산업"
+    "의료산업",
+    "의료재활"
    ]
   },
   {
@@ -209,7 +211,8 @@
     "해양시스템",
     "MSDE",
     "방위산업",
-    "정밀기계"
+    "정밀기계",
+    "헬리콥터"
    ]
   },
   {
@@ -401,7 +404,8 @@
     "안보",
     "밀리터리",
     "자치",
-    "지적재산"
+    "지적재산",
+    "항공보안"
    ]
   },
   {
@@ -502,6 +506,7 @@
     "유럽",
     "문예창작",
     "통번역",
+    "외국어",
     "ELLT",
     "TESL",
     "아프리카",
@@ -635,6 +640,13 @@
    ]
   },
   {
+   "name": "AI로보틱스학과",
+   "cat": "ai",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
    "name": "AI로봇전공",
    "cat": "ai",
    "univs": [
@@ -646,6 +658,13 @@
    "cat": "ai",
    "univs": [
     "sejong"
+   ]
+  },
+  {
+   "name": "AI모빌리티학과",
+   "cat": "ai",
+   "univs": [
+    "hanseo"
    ]
   },
   {
@@ -667,6 +686,13 @@
    "cat": "ai",
    "univs": [
     "duksung"
+   ]
+  },
+  {
+   "name": "AI융합대학(계열모집)",
+   "cat": "liberal",
+   "univs": [
+    "kau"
    ]
   },
   {
@@ -709,6 +735,13 @@
    "cat": "ai",
    "univs": [
     "gachon"
+   ]
+  },
+  {
+   "name": "AI자율주행시스템공학과",
+   "cat": "ai",
+   "univs": [
+    "kau"
    ]
   },
   {
@@ -926,7 +959,8 @@
     "chosun",
     "ulsan",
     "changwon",
-    "jeju"
+    "jeju",
+    "hanseo"
    ]
   },
   {
@@ -1635,7 +1669,8 @@
    "cat": "liberal",
    "univs": [
     "korea",
-    "cau"
+    "cau",
+    "kau"
    ]
   },
   {
@@ -1693,6 +1728,20 @@
    "cat": "liberal",
    "univs": [
     "cbnu"
+   ]
+  },
+  {
+   "name": "공학전공자율학과",
+   "cat": "liberal",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
+   "name": "공항행정학과",
+   "cat": "law_pol",
+   "univs": [
+    "hanseo"
    ]
   },
   {
@@ -3030,6 +3079,13 @@
    ]
   },
   {
+   "name": "무인항공기학과",
+   "cat": "mech",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
    "name": "문과대학자유전공학부",
    "cat": "liberal",
    "univs": [
@@ -3188,7 +3244,8 @@
    "cat": "health",
    "univs": [
     "gachon",
-    "syu"
+    "syu",
+    "hanseo"
    ]
   },
   {
@@ -3232,6 +3289,13 @@
    "cat": "media",
    "univs": [
     "cuk"
+   ]
+  },
+  {
+   "name": "미디어문예창작학과",
+   "cat": "media",
+   "univs": [
+    "hanseo"
    ]
   },
   {
@@ -3698,7 +3762,8 @@
    "name": "방사선학과",
    "cat": "health",
    "univs": [
-    "gachon"
+    "gachon",
+    "hanseo"
    ]
   },
   {
@@ -4041,7 +4106,8 @@
     "cnu",
     "kmu",
     "donga",
-    "changwon"
+    "changwon",
+    "hanseo"
    ]
   },
   {
@@ -4725,7 +4791,8 @@
    "cat": "bio",
    "univs": [
     "pknu",
-    "jeju"
+    "jeju",
+    "hanseo"
    ]
   },
   {
@@ -4854,6 +4921,13 @@
    "cat": "chem_eng",
    "univs": [
     "changwon"
+   ]
+  },
+  {
+   "name": "스마트드론공학과",
+   "cat": "mech",
+   "univs": [
+    "kau"
    ]
   },
   {
@@ -5302,6 +5376,13 @@
    "cat": "chem_eng",
    "univs": [
     "sookmyung"
+   ]
+  },
+  {
+   "name": "신소재화학공학과",
+   "cat": "chem_eng",
+   "univs": [
+    "hanseo"
    ]
   },
   {
@@ -5976,6 +6057,13 @@
    ]
   },
   {
+   "name": "영화영상학과",
+   "cat": "media",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
    "name": "예술문화영상학과",
    "cat": "media",
    "univs": [
@@ -5987,6 +6075,13 @@
    "cat": "art_design",
    "univs": [
     "hongik"
+   ]
+  },
+  {
+   "name": "예체능전공자율학과",
+   "cat": "liberal",
+   "univs": [
+    "hanseo"
    ]
   },
   {
@@ -6485,6 +6580,13 @@
    ]
   },
   {
+   "name": "의료재활학과",
+   "cat": "health",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
    "name": "의류디자인학과",
    "cat": "art_design",
    "univs": [
@@ -6807,6 +6909,13 @@
    ]
   },
   {
+   "name": "인문사회전공자율학과",
+   "cat": "liberal",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
    "name": "인문학기반자유전공학부",
    "cat": "liberal",
    "univs": [
@@ -7056,6 +7165,13 @@
    ]
   },
   {
+   "name": "자연과학전공자율학과",
+   "cat": "liberal",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
    "name": "자원환경공학과",
    "cat": "arch_civil",
    "univs": [
@@ -7127,6 +7243,13 @@
    ]
   },
   {
+   "name": "자유전공학부(공학적성)",
+   "cat": "liberal",
+   "univs": [
+    "kau"
+   ]
+  },
+  {
    "name": "자유전공학부(글로벌)",
    "cat": "liberal",
    "univs": [
@@ -7138,6 +7261,13 @@
    "cat": "liberal",
    "univs": [
     "hufs"
+   ]
+  },
+  {
+   "name": "자유전공학부(이학·사회적성)",
+   "cat": "liberal",
+   "univs": [
+    "kau"
    ]
   },
   {
@@ -7240,7 +7370,8 @@
    "cat": "health",
    "univs": [
     "donga",
-    "chosun"
+    "chosun",
+    "hanseo"
    ]
   },
   {
@@ -8425,7 +8556,8 @@
    "cat": "health",
    "univs": [
     "gachon",
-    "knu"
+    "knu",
+    "hanseo"
    ]
   },
   {
@@ -9024,10 +9156,80 @@
    ]
   },
   {
+   "name": "항공AI소프트웨어학과",
+   "cat": "ai",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
+   "name": "항공·경영대학(계열모집)",
+   "cat": "biz",
+   "univs": [
+    "kau"
+   ]
+  },
+  {
+   "name": "항공·경영대학(사회적성)",
+   "cat": "biz",
+   "univs": [
+    "kau"
+   ]
+  },
+  {
+   "name": "항공·경영대학(이학적성)",
+   "cat": "biz",
+   "univs": [
+    "kau"
+   ]
+  },
+  {
    "name": "항공관광외국어학부",
    "cat": "biz",
    "univs": [
     "syu"
+   ]
+  },
+  {
+   "name": "항공관광학과",
+   "cat": "biz",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
+   "name": "항공교통물류학과",
+   "cat": "biz",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
+   "name": "항공기계공학과",
+   "cat": "mech",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
+   "name": "항공보안학과",
+   "cat": "law_pol",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
+   "name": "항공산업공학과",
+   "cat": "industrial",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
+   "name": "항공외국어학과",
+   "cat": "lang",
+   "univs": [
+    "hanseo"
    ]
   },
   {
@@ -9053,6 +9255,35 @@
    "cat": "mech",
    "univs": [
     "gnu"
+   ]
+  },
+  {
+   "name": "항공운항학과",
+   "cat": "mech",
+   "univs": [
+    "kau",
+    "hanseo"
+   ]
+  },
+  {
+   "name": "항공전자공학과",
+   "cat": "elec",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
+   "name": "항공정비학과",
+   "cat": "mech",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
+   "name": "해양경찰학과",
+   "cat": "law_pol",
+   "univs": [
+    "hanseo"
    ]
   },
   {
@@ -9216,6 +9447,13 @@
    ]
   },
   {
+   "name": "헬리콥터조종학과",
+   "cat": "mech",
+   "univs": [
+    "hanseo"
+   ]
+  },
+  {
    "name": "혁신신약학과",
    "cat": "bio",
    "univs": [
@@ -9227,6 +9465,13 @@
    "cat": "food",
    "univs": [
     "sejong"
+   ]
+  },
+  {
+   "name": "호텔카지노관광학과",
+   "cat": "biz",
+   "univs": [
+    "hanseo"
    ]
   },
   {
@@ -9466,6 +9711,13 @@
    "cat": "chem_eng",
    "univs": [
     "smu"
+   ]
+  },
+  {
+   "name": "환경·토목·건축학과",
+   "cat": "arch_civil",
+   "univs": [
+    "hanseo"
    ]
   },
   {
